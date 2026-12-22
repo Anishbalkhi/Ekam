@@ -82,6 +82,12 @@ const Arrow = () => (
   </svg>
 );
 
+const Back = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </svg>
+);
+
 export default function HeroHouse() {
   return (
     <section className={styles.hero} id="top" aria-label="House walk-through" data-room="home" data-at="home" data-to="lounge">
@@ -94,7 +100,9 @@ export default function HeroHouse() {
         <div className={styles.fallback} aria-hidden="true" />
 
         {/* darkens the picture behind the top bar and behind the heading, so the words stay readable */}
-        <div className={styles.shade} aria-hidden="true" />
+        <div className={styles.shade} aria-hidden="true">
+          <i />
+        </div>
 
         {/* the whole logo, shown while the page loads */}
         <div className={styles.seal} aria-hidden="true">
@@ -148,19 +156,25 @@ export default function HeroHouse() {
           </p>
         ))}
 
-        {ROOMS.map((room) => (
+        {ROOMS.map((room, i) => (
           <article key={room.id} className={styles.card} data-for={room.id}>
-            <header>
+            {/* left: which room of the three and its name; right: what is in it and where to go next */}
+            <div className={styles.title}>
+              <p className={styles.count}>
+                <span className={styles.reader}>{room.count}</span>
+                <b aria-hidden="true">{String(i + 1).padStart(2, "0")}</b>
+                <i aria-hidden="true">/ {String(ROOMS.length).padStart(2, "0")}</i>
+                <CardFold className={styles.fold} />
+              </p>
               <h2>{room.title}</h2>
-              <CardFold className={styles.fold} />
-            </header>
+            </div>
             <div className={styles.more}>
-              <p className={styles.count}>{room.count}</p>
               <p className={styles.text}>{room.text}</p>
               <div className={styles.walks}>
                 {room.next ? (
                   <WalkButton to={room.next.to} className={styles.go}>
                     {room.next.label}
+                    <Arrow />
                   </WalkButton>
                 ) : (
                   <a className={styles.go} href="#contact">
@@ -169,6 +183,7 @@ export default function HeroHouse() {
                   </a>
                 )}
                 <WalkButton to={room.back.to} className={styles.back}>
+                  <Back />
                   {room.back.label}
                 </WalkButton>
               </div>

@@ -24,6 +24,8 @@
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
+  --serif: var(--font-serif), Garamond, Georgia, serif;
+  --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.2, 1);

@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cinzel, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, Cormorant_Garamond, Manrope, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 
 /* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
+/* The rooms' names in the walk-through: a fine italic serif. */
+const serif = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin"], weight: ["400", "500"], style: ["italic", "normal"] });
+/* What is said about each room, and the controls over the picture. */
+const clean = Manrope({ variable: "--font-clean", subsets: ["latin"] });
 /* The one handwritten word, "signature", on the first view. */
 const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin"], weight: "400" });
 
@@ -42,7 +46,7 @@ const RESCUE = `setTimeout(function(){var r=document.documentElement;if(r.datase
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     /* suppressHydrationWarning: RESCUE may have marked this element before React got to it */
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${clean.variable}`}>
       <body>
         {children}
         <script dangerouslySetInnerHTML={{ __html: RESCUE }} />
