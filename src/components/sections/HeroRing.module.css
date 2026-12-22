@@ -1,0 +1,384 @@
+.hero {
+  /*
+    The stage is the 3:2 frame the building and the ring are composed for.
+    --sw is its width; its height is always --sw / 1.5.
+    Wide screens: it fills the height, or 80% of the width if that is bigger.
+  */
+  --sw: max(150svh, 80vw);
+  --stage-top: 0px;
+  --shift: 0px; /* how far the stage is pushed off the left edge */
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--white);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- the stage and the ring of text ---------- */
+.stage,
+.fallback {
+  position: absolute;
+  left: calc(var(--shift) * -1);
+  top: var(--stage-top);
+  width: var(--sw);
+  height: calc(var(--sw) / 1.5);
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  left: 44.83%;
+  top: 68.44%;
+  width: calc(var(--sw) / 1.5);
+  aspect-ratio: 1;
+  /* opening: small, in the middle of the screen */
+  transform: translate(-50%, -50%)
+    translate(calc(50vw + var(--shift) - var(--sw) * 0.4483), calc(50svh - var(--stage-top) - var(--sw) * 0.4563))
+    scale(0.61);
+  animation: appear 0.7s ease both;
+}
+
+:global(html[data-stage="revealed"]) .ring {
+  transform: translate(-50%, -50%);
+  transition: transform 1.5s var(--ease-move);
+}
+
+.ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: turn 13s linear infinite;
+}
+
+.ring text {
+  font: 600 77px var(--display);
+  fill: var(--ink);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- the building ---------- */
+.building {
+  position: absolute;
+  inset: 0;
+  /* opening: waiting below the bottom-left corner */
+  transform: translate(-14%, 100%);
+}
+
+:global(html[data-stage="revealed"]) .building {
+  transform: none;
+  transition: transform 1.5s var(--ease-move);
+}
+
+/* a flat stand-in, shown only when the 3D building cannot start */
+.fallback {
+  display: none;
+  background: linear-gradient(160deg, #1b1d2e 0%, var(--ink) 60%);
+  clip-path: polygon(0 0, 25.8% 0, 18.75% 39.6%, 24.2% 44.8%, 33.3% 38.5%, 46% 35%, 58.3% 39.6%, 68.6% 51%, 99.4% 100%, 0 100%);
+}
+
+.hero[data-no3d] .fallback {
+  display: block;
+}
+
+/* ---------- the logo inside the ring while the page opens ---------- */
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(25svh, 40vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--logo-ink);
+  transform: translate(-50%, -50%);
+  animation: appear 0.7s ease 0.15s both;
+}
+
+.seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:global(html[data-stage="revealed"]) .seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  visibility: hidden;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s 0.45s;
+}
+
+/* ---------- top bar: logo, two notes, button ---------- */
+/*
+  Each of these is hidden while the page opens, then eases in.
+  Only "transform" is used for movement: the build tool folds the separate
+  "translate" and "scale" properties into it, which breaks the reveal.
+*/
+.emblem,
+.name,
+.note,
+.cta,
+.scroll {
+  opacity: 0;
+}
+
+.logo,
+.cta,
+.scroll {
+  pointer-events: none;
+}
+
+:global(html[data-stage="revealed"]) .emblem,
+:global(html[data-stage="revealed"]) .name,
+:global(html[data-stage="revealed"]) .note,
+:global(html[data-stage="revealed"]) .cta,
+:global(html[data-stage="revealed"]) .scroll {
+  opacity: 1;
+  transform: none;
+}
+
+:global(html[data-stage="revealed"]) .logo,
+:global(html[data-stage="revealed"]) .cta,
+:global(html[data-stage="revealed"]) .scroll {
+  pointer-events: auto;
+}
+
+.logo {
+  position: absolute;
+  left: 6.5vw;
+  top: 3.4svh;
+  height: 6svh;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:global(html[data-stage="revealed"]) .emblem,
+:global(html[data-stage="revealed"]) .name {
+  transition: opacity 0.8s ease 1.05s, transform 0.8s var(--ease) 1.05s;
+}
+
+/* the gold elephant, cut out of its dark background */
+.emblem {
+  flex: none;
+  width: clamp(54px, 4.6vw, 80px);
+  aspect-ratio: 360 / 186;
+  background: url(/brand/ekam-emblem.png) center / contain no-repeat;
+  transform: translateY(-12px);
+}
+
+/* white over the building, and it flips to dark wherever it leaves it */
+.name {
+  mix-blend-mode: difference;
+  transform: translateY(-12px);
+}
+
+.name b {
+  display: block;
+  font: 500 clamp(16px, 1.4vw, 24px) / 1 var(--brand);
+  letter-spacing: 0.2em;
+}
+
+.name i {
+  display: block;
+  margin-top: 5px;
+  font: 500 clamp(6.5px, 0.52vw, 9px) / 1 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.note {
+  position: absolute;
+  top: 4.4svh;
+  width: 15.2vw;
+  font-size: clamp(10px, 0.82vw, 15px);
+  line-height: 1.62;
+  color: var(--grey);
+  transform: translateY(-12px);
+}
+
+.noteA {
+  left: 32.5vw;
+}
+
+.noteB {
+  left: 52vw;
+}
+
+:global(html[data-stage="revealed"]) .noteA {
+  transition: opacity 0.8s ease 1.15s, transform 0.8s var(--ease) 1.15s;
+}
+
+:global(html[data-stage="revealed"]) .noteB {
+  transition: opacity 0.8s ease 1.25s, transform 0.8s var(--ease) 1.25s;
+}
+
+.cta {
+  position: absolute;
+  right: 7.4vw;
+  top: 4.2svh;
+  transform: translateY(-12px);
+}
+
+:global(html[data-stage="revealed"]) .cta {
+  transition: opacity 0.8s ease 1.35s, transform 0.8s var(--ease) 1.35s, background 0.3s, color 0.3s;
+}
+
+/* ---------- red scroll dot ---------- */
+.scroll {
+  position: absolute;
+  --d: clamp(60px, 6.2vw, 104px);
+  left: 88.5vw;
+  top: 86.6svh;
+  display: grid;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  transform: scale(0);
+  font: 500 clamp(10px, 0.8vw, 14px) / 1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+:global(html[data-stage="revealed"]) .scroll {
+  transition: opacity 0.5s ease 1.5s, transform 0.7s var(--ease) 1.5s;
+}
+
+:global(html[data-stage="revealed"]) .scroll:hover {
+  transform: scale(1.08);
+  transition: transform 0.3s var(--ease);
+}
+
+.scroll span {
+  position: relative;
+  top: -0.7em;
+}
+
+/* the small arrow under the word */
+.scroll i {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 1px;
+  height: 24%;
+  background: #fff;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+.scroll i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid #fff;
+  border-bottom: 1px solid #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ---------- tall screens: phones and upright tablets ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .hero {
+    /* a smaller stage, sitting on the bottom edge and pushed left so the ring arcs across the screen */
+    --sw: min(215vw, 130svh);
+    --stage-top: calc(100svh - var(--sw) / 1.5);
+    --shift: calc(var(--sw) * 0.132);
+  }
+
+  .logo {
+    left: 5vw;
+  }
+
+  .cta {
+    right: 5vw;
+    top: 3.6svh;
+    height: 36px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+
+  .name i {
+    letter-spacing: 0.12em;
+  }
+
+  .noteA {
+    left: 46vw;
+    right: 5vw;
+    top: 16svh;
+    width: auto;
+    font-size: 12px;
+  }
+
+  .noteB {
+    display: none;
+  }
+
+  .scroll {
+    left: auto;
+    right: 5vw;
+    top: auto;
+    bottom: 4svh;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring svg,
+  .scroll i {
+    animation: none;
+  }
+
+  :global(html[data-stage="revealed"]) .ring,
+  :global(html[data-stage="revealed"]) .building,
+  :global(html[data-stage="revealed"]) .emblem,
+  :global(html[data-stage="revealed"]) .name,
+  :global(html[data-stage="revealed"]) .note,
+  :global(html[data-stage="revealed"]) .cta,
+  :global(html[data-stage="revealed"]) .scroll {
+    transition: none;
+  }
+}

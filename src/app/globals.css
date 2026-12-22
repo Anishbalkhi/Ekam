@@ -1,0 +1,112 @@
+/*
+  Ekam design tokens.
+  Theme: the logo's own dark ground, cream for words, the logo's gold as the accent.
+  Type: Archivo for everything that is read, Cinzel for names (it matches the
+  logo's lettering), one script word on the first view.
+*/
+:root {
+  --logo-ink: #130e08; /* the logo file's own background: the page, the loading screen, the footer */
+  --gold: #b8893b; /* the logo's mid gold: fine lines */
+  --gold-hi: #e2bd77; /* the logo's light gold: buttons and marks on dark */
+  --gold-deep: #8a6524; /* gold dark enough for small text on a light ground */
+
+  /* used only by the two earlier versions of section 1, which are kept but not shown */
+  --page: #f4efe6;
+  --ink: #0b0c1a;
+  --stone: #6f6a5f;
+  --white: #ffffff;
+  --grey: #9c9da8;
+  --grey-light: #c3c4cc;
+  --red: #c9304a;
+  --display: "Arial Narrow", Impact, sans-serif;
+
+  --sans: var(--font-wide), "Segoe UI", system-ui, sans-serif;
+  --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
+  --brand: var(--font-brand), Georgia, serif;
+  --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--logo-ink);
+  scrollbar-color: #6a5a3c var(--logo-ink);
+  scrollbar-width: thin;
+}
+
+/* no scrolling while the intro plays */
+html.lock {
+  overflow: hidden;
+}
+
+body {
+  background: var(--logo-ink);
+  color: #f4ecd8;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--gold-hi);
+  color: var(--logo-ink);
+}
+
+/* ---------- pill button (the two earlier versions of section 1 only) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(40px, 3.2vw, 54px);
+  padding: 0 clamp(22px, 2.4vw, 44px);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--page);
+  font: 500 clamp(12px, 0.95vw, 16px) / 1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.btn:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn.gold {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn.gold:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}

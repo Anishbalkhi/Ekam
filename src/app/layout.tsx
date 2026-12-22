@@ -1,0 +1,52 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo, Cinzel, Mrs_Saint_Delafield } from "next/font/google";
+import "./globals.css";
+
+/* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
+const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
+/* The name EKAM and the room names, to match the lettering in the logo. */
+const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
+/* The one handwritten word, "signature", on the first view. */
+const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin"], weight: "400" });
+
+/*
+  The share picture (opengraph-image.jpg) and the tab icons (icon.png,
+  apple-icon.png) sit beside this file and are picked up by name.
+  metadataBase is not set: the site's real address is not known yet. Set it
+  here once it is, so the share picture gets a full link.
+*/
+export const metadata: Metadata = {
+  title: "Ekam Signature Developments LLP",
+  description: "Walk through a home in 3D, room by room: lounge, kitchen and suite. By Ekam Signature Developments LLP.",
+  openGraph: {
+    type: "website",
+    siteName: "Ekam Signature Developments LLP",
+    title: "Ekam Signature Developments LLP",
+    description: "Walk through a home in 3D, room by room.",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#414a54", // the top of the dusk sky in section 1
+  colorScheme: "dark",
+  viewportFit: "cover", // lets the page keep clear of a phone's home bar
+};
+
+/*
+  If the page's scripts never arrive, nothing would take the loading screen
+  away. This one line of plain script waits, then shows the still version of
+  section 1 instead. It does nothing when the page has started normally.
+*/
+const RESCUE = `setTimeout(function(){var r=document.documentElement;if(r.dataset.stage!=="revealed"){var s=document.getElementById("top");if(s&&!s.querySelector("canvas"))s.setAttribute("data-no3d","");r.classList.remove("lock");r.dataset.stage="revealed"}},12000)`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    /* suppressHydrationWarning: RESCUE may have marked this element before React got to it */
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable}`}>
+      <body>
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: RESCUE }} />
+      </body>
+    </html>
+  );
+}
