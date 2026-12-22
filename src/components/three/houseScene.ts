@@ -387,6 +387,32 @@ export async function buildHouse(renderer: THREE.WebGLRenderer, scene: THREE.Sce
     }
   };
 
+  /*
+    Hand the graphics chip every picture and every drawing program now, while
+    the loading screen is still up. Otherwise each is sent the first time it
+    comes into view, and the walk stops for a third of a second as it enters
+    each new part of the house.
+  */
+  const sent = new Set<THREE.Texture>();
+  const keep = (v: unknown) => {
+    if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) sent.add(v);
+  };
+  scene.traverse((o) => {
+    const mats = (o as THREE.Mesh).material;
+    if (!mats) return;
+    for (const m of Array.isArray(mats) ? mats : [mats]) {
+      for (const v of Object.values(m)) keep(v);
+      for (const u of Object.values((m as THREE.ShaderMaterial).uniforms ?? {})) keep(u.value);
+    }
+  });
+  for (const t of sent) renderer.initTexture(t);
+  await renderer.compileAsync(scene, new THREE.PerspectiveCamera());
+  if (opts.stopped()) {
+    gone = true;
+    kit.dispose();
+    throw new Error("stopped");
+  }
+
   return {
     placeWord(at, facing, width) {
       word.position.copy(at);
