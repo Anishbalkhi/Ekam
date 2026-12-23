@@ -1,5 +1,4 @@
 import Image from "next/image";
-import CardFold from "@/components/CardFold";
 import WalkButton from "@/components/WalkButton";
 import HouseCanvas from "@/components/three/HouseCanvas";
 import type { Stop } from "@/lib/walk";
@@ -56,7 +55,7 @@ const ROOMS: {
     id: "lounge",
     title: "The lounge",
     count: "Room 1 of 3",
-    text: "Glass on two sides, a wood stove in the corner and sofas around a low table.",
+    text: "Two pale sofas round a low table, a reading chair, and the stove in the corner for when it gets dark.",
     head: ["Glass", "on two sides,", "and a", "Fire"],
     next: { to: "kitchen", label: "Walk to the kitchen" },
     back: { to: "home", label: "Back outside" },
@@ -65,7 +64,7 @@ const ROOMS: {
     id: "kitchen",
     title: "The kitchen",
     count: "Room 2 of 3",
-    text: "A long table for six under one lamp, and a window that runs along the worktop.",
+    text: "Cook facing the garden, through a window that runs the length of the worktop.",
     head: ["Long", "table for six,", "under one", "Lamp"],
     next: { to: "suite", label: "Walk to the suite" },
     back: { to: "lounge", label: "Back to the lounge" },
@@ -74,7 +73,7 @@ const ROOMS: {
     id: "suite",
     title: "The suite",
     count: "Room 3 of 3",
-    text: "A low bed beside a wide window that looks out to the hills.",
+    text: "Oak boards underfoot, the bed set low, and a freestanding bath through the doorway.",
     head: ["Wake", "by a wide window,", "out to the", "Hills"],
     next: null,
     back: { to: "kitchen", label: "Back to the kitchen" },
@@ -107,15 +106,6 @@ export default function HeroHouse() {
         {/* darkens the picture behind the top bar and behind the heading, so the words stay readable */}
         <div className={styles.shade} aria-hidden="true">
           <i />
-        </div>
-
-        {/* a fine grid over the picture in the rooms, with a small star where two lines cross */}
-        <div className={styles.grid} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <b />
-          <b />
         </div>
 
         {/* the whole logo, shown while the page loads */}
@@ -170,20 +160,15 @@ export default function HeroHouse() {
           </p>
         ))}
 
-        {ROOMS.map((room, i) => (
+        {ROOMS.map((room) => (
           <article key={room.id} className={styles.card} data-for={room.id}>
-            {/* which room of the three and its name, then the headline; under it, what is in the room and where to go next */}
+            {/* the room's name for screen readers, then the headline; under it, what is in the room and where to go next */}
             <div className={styles.title}>
-              <header className={styles.count}>
-                <span className={styles.reader}>{room.count}: </span>
-                <b aria-hidden="true">{String(i + 1).padStart(2, "0")}</b>
-                <i aria-hidden="true">/ {String(ROOMS.length).padStart(2, "0")}</i>
-                <h2>{room.title}</h2>
-                <CardFold className={styles.fold} />
-              </header>
+              <h2 className={styles.reader}>
+                {room.count}: {room.title}
+              </h2>
               <p className={styles.head} aria-hidden="true">
                 <span>
-                  <em />
                   <b>{room.head[0]}</b>
                   <small>{room.head[1]}</small>
                 </span>
@@ -191,7 +176,6 @@ export default function HeroHouse() {
                   <small>{room.head[2]}</small>
                   <b>
                     {room.head[3]}
-                    <u>.</u>
                   </b>
                 </span>
               </p>
@@ -202,16 +186,22 @@ export default function HeroHouse() {
                 {room.next ? (
                   <WalkButton to={room.next.to} className={styles.go}>
                     {room.next.label}
-                    <Arrow />
+                    <span className={styles.ring}>
+                      <Arrow />
+                    </span>
                   </WalkButton>
                 ) : (
                   <a className={styles.go} href="#contact">
                     Book a visit
-                    <Arrow />
+                    <span className={styles.ring}>
+                      <Arrow />
+                    </span>
                   </a>
                 )}
                 <WalkButton to={room.back.to} className={styles.back}>
-                  <Back />
+                  <span className={styles.ring}>
+                    <Back />
+                  </span>
                   {room.back.label}
                 </WalkButton>
               </div>
