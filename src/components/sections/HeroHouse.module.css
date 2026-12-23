@@ -184,7 +184,6 @@
   position: relative;
   width: min(62vmin, 420px);
   animation: arrive 1.4s var(--ease) backwards; /* not "both": a held end state would override the leaving transition */
-  mix-blend-mode: lighten; /* the picture's dark ground gives way to the glow behind, so no square edge shows; the gold, being lighter, stays */
 }
 
 .mark img {
