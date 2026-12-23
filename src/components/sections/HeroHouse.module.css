@@ -26,9 +26,8 @@
   --low: clamp(24px, 5.6svh, 60px); /* how far the bottom-left words and cards sit above the edge */
   --bar: clamp(68px, 10svh, 104px);
   position: relative;
-  /* one screen of hero, then the walk through three rooms and the two pages that pass over it (--screens comes from lib/walk.ts) */
-  height: calc(var(--screens, 13) * 100vh);
-  height: calc(var(--screens, 13) * 100svh);
+  height: 540vh;
+  height: 540svh; /* one screen of hero, then the walk through three rooms */
   background: var(--logo-ink);
   color: #fff;
 }
@@ -209,7 +208,7 @@
 .bar {
   position: absolute;
   inset: 0 0 auto 0;
-  z-index: 5; /* above the pages that pass over the walk (HousePages) */
+  z-index: 2;
   height: var(--bar);
   padding: 0 var(--pad);
   display: grid;
@@ -1183,48 +1182,4 @@
   :global(html[data-stage="revealed"]) .script span {
     transition: none;
   }
-}
-
-/* ---------- the top bar over a light page (HousePages): dark words instead of light ---------- */
-.hero[data-light] .pill,
-.hero[data-light] .pill:hover,
-.hero[data-light] .logo,
-.hero[data-light] .name i {
-  color: #23201b;
-  text-shadow: none;
-}
-
-.hero[data-light] .pill {
-  color: rgba(35, 32, 27, 0.62);
-}
-
-.hero[data-light][data-at] .pill[aria-current] {
-  color: #23201b;
-}
-
-.hero[data-light] .name {
-  text-shadow: none;
-}
-
-/* on a phone or tablet the bar is two rows and the page's words pass under it, so it takes the page's colour */
-@media (max-width: 1024px) {
-  .hero[data-light="lounge"] .bar {
-    background: linear-gradient(#dfe4d4 78%, rgba(223, 228, 212, 0));
-  }
-
-  .hero[data-light="kitchen"] .bar {
-    background: linear-gradient(#f1ebdf 78%, rgba(241, 235, 223, 0));
-  }
-}
-
-.hero[data-light] .visit {
-  background: #23201b;
-  color: #f3efe6;
-}
-
-.pill,
-.logo,
-.name i,
-.visit {
-  transition: color 0.3s, background 0.3s;
 }
