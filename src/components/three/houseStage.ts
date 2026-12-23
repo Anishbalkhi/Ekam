@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LEGS, headingFor, nearestStop, roomAt } from "@/lib/walk";
+import { LEGS, PAGES, headingFor, nearestStop, pageAt, roomAt, walkAt } from "@/lib/walk";
 import { setFilmCurve } from "./houseLook";
 import { FLOOR, FOG, HOUSE_BOX, buildHouse, type House } from "./houseScene";
 
@@ -101,7 +101,10 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
 
   let legs: Key[][] = [];
   const back = new THREE.Vector3(); // which way "further off" is, for the opening move
+  let scrolled = 0; // how far down the section, eased (0 to 1)
   let walked = 0; // 0 = outside, 1 = the end of the walk
+  const pageShown: Record<string, number> = {};
+  let light = ""; // the light page under the top bar, if any
   let shown = -1;
   let room = "";
   let at = "";
@@ -266,9 +269,32 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     const run = box.height - window.innerHeight;
     const target = run > 4 ? clamp01(-box.top / run) : 0;
     const before = walked;
-    if (opts.reduceMotion) walked = target;
-    else walked += (target - walked) * (1 - Math.exp(-dt * 7));
-    if (Math.abs(target - walked) < 0.0003) walked = target;
+    if (opts.reduceMotion) scrolled = target;
+    else scrolled += (target - scrolled) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(target - scrolled) < 0.0002) scrolled = target;
+    walked = walkAt(scrolled);
+
+    /* the pages that pass over the walk (sections/HousePages): how far each has got, where it stands, and whether it hides the picture */
+    let covered = false;
+    let under = "";
+    for (const page of PAGES) {
+      const k = pageAt(scrolled, page.id);
+      const top = pageTop(page.id, k); // its top edge, in screen heights from the top of the screen
+      const tall = page.id === "lounge" ? 1.6 : 1;
+      if (top <= 0.001 && top + tall >= 0.999) covered = true;
+      if (top <= 0.09 && top + tall >= 0.04) under = page.id;
+      if (pageShown[page.id] === undefined || Math.abs(k - pageShown[page.id]) > 0.00015) {
+        pageShown[page.id] = k;
+        opts.section.style.setProperty(`--${page.id}`, k.toFixed(5));
+        const el = opts.section.querySelector<HTMLElement>(`[data-page="${page.id}"]`);
+        if (el) el.inert = !(k > 0 && k < 1);
+      }
+    }
+    if (under !== light) {
+      light = under;
+      if (light) opts.section.dataset.light = light;
+      else delete opts.section.dataset.light;
+    }
     if (Math.abs(walked - before) > 0.00002) forward = walked > before;
     if (Math.abs(walked - shown) > 0.0004) {
       shown = walked;
@@ -294,7 +320,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     }
 
     /* what a drag has turned, let go again once the walk goes on */
-    if (!drag && Math.abs(target - walked) > 0.004) look.toX = look.toY = 0;
+    if (!drag && Math.abs(target - scrolled) > 0.002) look.toX = look.toY = 0;
     const turn = opts.reduceMotion ? 1 : 1 - Math.exp(-dt * 9);
     look.x += (look.toX - look.x) * turn;
     look.y += (look.toY - look.y) * turn;
@@ -309,7 +335,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     const r = camera.rotation;
     const word = smooth(0.12, 0.62, settle) * (1 - smooth(0.002, 0.045, walked));
     const view = [p.x, p.y, p.z, r.x * 20, r.y * 20, pose[5], word, camera.aspect, house.changed()].map((n) => n.toFixed(3)).join();
-    if (view === drawn && (opts.reduceMotion || t - drawnAt < IDLE_GAP)) return;
+    if (covered || (view === drawn && (opts.reduceMotion || t - drawnAt < IDLE_GAP))) return; // nothing to draw under a page that fills the screen
     /* a slow graphics chip gets a slightly softer picture rather than a jerky walk */
     if (view !== drawn && t - drawnAt < 0.2 && ready && !unsettled) {
       moving++;
@@ -408,6 +434,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
       host.removeEventListener("pointercancel", onDrop);
       house?.dispose();
       opts.section.style.removeProperty("--p");
+      for (const page of PAGES) opts.section.style.removeProperty(`--${page.id}`);
       const seen = new Set<THREE.Material>();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -426,4 +453,12 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
       renderer.domElement.remove();
     },
   };
+}
+
+/* where a page's top edge is (in screen heights from the top of the screen) once it has got k of the way: must match HousePages.module.css */
+function pageTop(id: string, k: number): number {
+  if (id === "lounge") return 1 - k * 2.6; // up at the pace of the scroll
+  if (k < 0.2) return 1 - k / 0.2; // rises
+  if (k <= 0.8) return 0; // stays while it slides sideways
+  return -(k - 0.8) / 0.2; // leaves
 }

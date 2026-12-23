@@ -2,7 +2,8 @@ import Image from "next/image";
 import CardFold from "@/components/CardFold";
 import WalkButton from "@/components/WalkButton";
 import HouseCanvas from "@/components/three/HouseCanvas";
-import type { Stop } from "@/lib/walk";
+import { RUN_SCREENS, type Stop } from "@/lib/walk";
+import HousePages from "./HousePages";
 import styles from "./HeroHouse.module.css";
 
 /*
@@ -95,7 +96,15 @@ const Back = () => (
 
 export default function HeroHouse() {
   return (
-    <section className={styles.hero} id="top" aria-label="House walk-through" data-room="home" data-at="home" data-to="lounge">
+    <section
+      className={styles.hero}
+      id="top"
+      aria-label="House walk-through"
+      data-room="home"
+      data-at="home"
+      data-to="lounge"
+      style={{ "--screens": RUN_SCREENS + 1 } as React.CSSProperties}
+    >
       <div className={styles.pin}>
         <div className={styles.scene}>
           <HouseCanvas />
@@ -218,6 +227,9 @@ export default function HeroHouse() {
             </div>
           </article>
         ))}
+
+        {/* a page rises over the walk at the lounge, another at the kitchen */}
+        <HousePages />
       </div>
     </section>
   );

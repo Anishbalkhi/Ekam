@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { STOPS, type Stop } from "@/lib/walk";
+import { STOPS, scrollFor, type Stop } from "@/lib/walk";
 
 /* keys that scroll the page: pressing one hands the walk back to the visitor */
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Escape"]);
@@ -42,7 +42,7 @@ export default function WalkButton({
 
     const run = section.offsetHeight - window.innerHeight;
     const from = window.scrollY;
-    const goal = section.offsetTop + run * STOPS[to];
+    const goal = section.offsetTop + run * scrollFor(STOPS[to]);
     if (run < 8 || Math.abs(goal - from) < 4) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
