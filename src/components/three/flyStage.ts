@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { LEGS, cameraFor, flightFor, linesAt, orbitAt, viewAt, type Orbit } from "./flyPath";
 import { groundAt, seeded } from "./houseLand";
 import { setFilmCurve } from "./houseLook";
+import { addRoofDeck } from "./roofDeck";
 import { buildHouse, type House } from "./houseScene";
 
 /*
@@ -422,6 +423,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       if (gone) return built.dispose();
       house = built;
       dressUp(built);
+      addRoofDeck(scene, built);
       layout();
       /* the reflections are worked out a step at a time while the browser is idle, before the section is reached,
          rather than in the first frames of the flight, where each step would be a visible stall */

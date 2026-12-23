@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { LEGS, headingFor, nearestStop, roomAt } from "@/lib/walk";
 import { setFilmCurve } from "./houseLook";
+import { addRoofDeck } from "./roofDeck";
 import { FLOOR, FOG, HOUSE_BOX, buildHouse, type House } from "./houseScene";
 
 /*
@@ -382,6 +383,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     (built) => {
       if (gone) return built.dispose();
       house = built;
+      addRoofDeck(scene, built);
       layout();
       raf = requestAnimationFrame(frame);
     },
@@ -417,6 +419,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
           if (seen.has(m)) continue;
           seen.add(m);
           (m as THREE.MeshStandardMaterial).map?.dispose();
+          (m as THREE.MeshBasicMaterial).alphaMap?.dispose();
           m.dispose();
         }
       });
