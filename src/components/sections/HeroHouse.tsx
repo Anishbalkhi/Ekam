@@ -1,5 +1,6 @@
 import Image from "next/image";
 import WalkButton from "@/components/WalkButton";
+import { FLOW } from "@/content/site";
 import HouseCanvas from "@/components/three/HouseCanvas";
 import type { Stop } from "@/lib/walk";
 import styles from "./HeroHouse.module.css";
@@ -25,12 +26,8 @@ import styles from "./HeroHouse.module.css";
   are ready.
 */
 
-const STOPS_MENU: { stop: Stop; label: string }[] = [
-  { stop: "home", label: "Outside" },
-  { stop: "lounge", label: "Lounge" },
-  { stop: "kitchen", label: "Kitchen" },
-  { stop: "suite", label: "Suite" },
-];
+/* the company's menu, from the page's flow: About, Our homes, Why Ekam, Amenities */
+const MENU = FLOW.filter((c) => c.menu && c.kind !== "walkthrough" && c.kind !== "flyover");
 
 /* shown between rooms: where the walk is heading */
 const WAYS: { to: Stop; label: string }[] = [
@@ -107,11 +104,11 @@ export default function HeroHouse() {
         </div>
 
         <header className={styles.bar}>
-          <nav className={styles.pills} aria-label="House tour">
-            {STOPS_MENU.map((p) => (
-              <WalkButton key={p.stop} to={p.stop} className={styles.pill}>
-                {p.label}
-              </WalkButton>
+          <nav className={styles.pills} aria-label="Ekam Signature Developments">
+            {MENU.map((c) => (
+              <a key={c.id} href={`#${c.id}`} className={styles.pill}>
+                {c.menu}
+              </a>
             ))}
           </nav>
 
@@ -126,7 +123,7 @@ export default function HeroHouse() {
           </WalkButton>
 
           <a className={styles.visit} href="#contact">
-            Book a visit
+            Enquire now
             <Arrow />
           </a>
         </header>
@@ -135,11 +132,11 @@ export default function HeroHouse() {
         <div className={styles.lead}>
           <h1>
             <span className={styles.reader}>Ekam Signature Developments: </span>
-            Walk through an Ekam home
+            Signature homes, thoughtfully built
           </h1>
           <p className={styles.how}>
             <i aria-hidden="true" />
-            Scroll to step inside, or pick a room. Drag to look around.
+            Tour our show home: scroll to step inside, drag to look around.
           </p>
           <p className={styles.cannot}>The 3D walk-through cannot run in this browser.</p>
         </div>

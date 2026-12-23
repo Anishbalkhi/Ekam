@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import Intro from "@/components/Intro";
-import FlowMarker from "@/components/FlowMarker";
 import Flyover from "@/components/sections/Flyover";
 import HeroHouse from "@/components/sections/HeroHouse";
 import Highlights from "@/components/sections/Highlights";
@@ -47,7 +46,6 @@ export default function Home() {
         })}
       </main>
       <SiteFoot />
-      <FlowMarker />
     </>
   );
 }

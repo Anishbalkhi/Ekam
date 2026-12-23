@@ -5,7 +5,7 @@ import styles from "./SiteFoot.module.css";
 
 /*
   The end of the page, the last chapter of the flow: the gold logo and the
-  invitation to visit, then the house lit at night (taken from the 3D model),
+  invitation to a site visit, then a house lit at night (a free Unsplash photo, a stand-in until Ekam's own),
   rising out of the dark under them. "Book a visit" in the top
   bar lands here (#contact).
 
@@ -35,8 +35,7 @@ const ROOMS = [
   { label: "Suite", to: "suite" },
 ] as const;
 
-const NIGHT_ALT =
-  "The house at night from its front corner: the glass lounge lit, the terrace on the roof above.";
+const NIGHT_ALT = "A modern villa lit warm at night, its glass front and pool glowing.";
 
 export default function SiteFoot() {
   const reach = [
@@ -64,13 +63,13 @@ export default function SiteFoot() {
           height={840}
           sizes="200px"
         />
-        <h2 className={styles.head}>Book a visit</h2>
+        <h2 className={styles.head}>Book a site visit</h2>
         <p className={styles.text}>
-          See an Ekam home for yourself: walk the rooms, meet the team and ask us anything.
+          Meet our team, see the plans and tour a show home before you decide.
         </p>
         <div className={styles.acts}>
           <a className={styles.main} href="#top">
-            Walk through again
+            Tour the show home
             <svg viewBox="0 0 12 12" aria-hidden="true">
               <path
                 d="M6 10.5V1.5M2 5.5l4-4 4 4"
@@ -81,7 +80,7 @@ export default function SiteFoot() {
             </svg>
           </a>
           <a className={styles.ghost} href="#rooms">
-            See the rooms
+            Our homes
           </a>
         </div>
         {reach.length > 0 && (
@@ -100,14 +99,14 @@ export default function SiteFoot() {
       <div className={styles.night}>
         <Image
           className={styles.wide}
-          src="/house/foot-night.webp"
+          src="/photos/estate-villa-night.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"
         />
         <Image
           className={styles.tall}
-          src="/house/foot-night-tall.webp"
+          src="/photos/estate-villa-night-tall.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"

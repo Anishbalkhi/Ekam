@@ -22,12 +22,12 @@ const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin
 */
 export const metadata: Metadata = {
   title: "Ekam Signature Developments LLP",
-  description: "Ekam Signature Developments builds homes around the way people live in them. Walk through one in 3D and see how every Ekam home is planned and built.",
+  description: "Ekam Signature Developments is a real-estate developer building thoughtfully planned residential projects. Tour our show home in 3D and book a site visit.",
   openGraph: {
     type: "website",
     siteName: "Ekam Signature Developments LLP",
     title: "Ekam Signature Developments LLP",
-    description: "Homes built around the way people live in them. Walk through one in 3D.",
+    description: "Residential projects by Ekam Signature Developments. Tour our show home in 3D.",
   },
 };
 

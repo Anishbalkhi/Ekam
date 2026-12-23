@@ -12,9 +12,12 @@
 .highlights,
 .quote,
 .space {
-  --paper: #f2ece1;
-  --paper-ink: #22201b;
-  --quiet: #5c564c;
+  /* the logo's colours: a deep warm espresso ground, porcelain words, gold accents */
+  --paper: #1b150f;
+  --paper-ink: #f3ece0;
+  --quiet: rgba(243, 236, 224, 0.62);
+  --frame: #2a2118; /* behind a photo while it loads */
+  --accent: var(--gold-hi);
   --pad: clamp(18px, 3.2vw, 60px);
   position: relative;
   background: var(--paper);
@@ -62,7 +65,7 @@
   display: block;
   font: 500 clamp(11px, 0.85vw, 13px) / 1.2 var(--clean);
   letter-spacing: 0.02em;
-  color: var(--gold-deep);
+  color: var(--accent);
 }
 
 .hide {
@@ -218,7 +221,7 @@
   position: relative;
   padding-bottom: 14px;
   font: 400 clamp(20px, 1.6vw, 26px) / 1 var(--brand);
-  color: var(--gold-deep);
+  color: var(--accent);
 }
 
 /* the gold rule under each numeral */
@@ -292,7 +295,7 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #e9e0d0;
+  background: var(--frame);
 }
 
 .zigPic img {
@@ -436,28 +439,40 @@
   font: 600 clamp(10px, 0.8vw, 12px) / 1.2 var(--sans);
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold-deep);
+  color: var(--accent);
 }
 
-.giant {
+/* the strip of photographs: one row, sliding left as the page goes down */
+.strip {
   display: flex;
-  align-items: center;
+  gap: clamp(12px, 1.4vw, 24px);
   width: max-content;
   margin-top: clamp(50px, 9svh, 110px);
-  white-space: nowrap;
-  font: 500 clamp(110px, 15vw, 270px) / 1 var(--brand);
-  letter-spacing: 0.02em;
-  color: var(--logo-ink);
-  transform: translateX(calc(var(--p, 0) * -45% + 5%));
+  padding-left: 6vw;
+  transform: translateX(calc(var(--p, 0) * -38%));
   will-change: transform;
 }
 
-.giant i {
-  width: 0.14em;
-  height: 0.14em;
-  margin: 0 0.4em;
-  background: var(--gold);
-  transform: rotate(45deg);
+.stripPic {
+  position: relative;
+  flex: none;
+  width: clamp(200px, 22vw, 400px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--frame);
+}
+
+.stripWide {
+  width: clamp(300px, 36vw, 640px);
+  aspect-ratio: 16 / 10;
+  align-self: center;
+}
+
+/* each photo drifts the other way inside its frame */
+.stripPic img {
+  object-fit: cover;
+  transform: scale(1.14) translateX(calc((var(--p, 0) - 0.5) * 9%));
 }
 
 /* ---------- Space: a dome rising over the lounge, the words inside ---------- */
@@ -516,7 +531,7 @@
   clip-path: inset(-0.3em calc((1 - var(--w)) * 100%) -0.3em 0);
   font: 400 clamp(76px, 10vw, 190px) / 1 var(--script);
   text-transform: none;
-  color: var(--gold-deep);
+  color: var(--accent);
 }
 
 /* ---------- phones, and tablets held upright ---------- */

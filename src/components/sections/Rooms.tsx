@@ -37,8 +37,8 @@ const FACES: Face[] = [
     name: "The house",
     arch: "/rooms/photo-house-arch.webp",
     archAt: "50% 50%",
-    title: "Planned as one",
-    text: "Every Ekam home is worked out whole before a wall goes up: the plot, the light and the way you move through it.",
+    title: "Master-planned",
+    text: "Every Ekam project is planned whole before construction begins: the site, the light, the access and every home in it.",
   },
   {
     pic: "/rooms/photo-living.webp",
@@ -169,7 +169,7 @@ export default function Rooms() {
   return (
     <section ref={section} className={styles.rooms} id="rooms" aria-label="The house, room by room">
       <div className={styles.pin}>
-        <h2 className={styles.reader}>Ekam homes, room by room</h2>
+        <h2 className={styles.reader}>Our homes, room by room</h2>
         <div className={`${styles.rolls} ${styles.photo}`}>
           <div ref={pics} className={styles.cube}>
             {FACES.map((f, i) => (

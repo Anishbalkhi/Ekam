@@ -7,7 +7,9 @@
 
   For Ekam: every line below is a draft written for the layout, to be confirmed
   by Ekam before launch. Nothing here is a fact about a real project (no prices,
-  sizes, places or dates); add those only from Ekam's own material.
+  sizes, places or dates); add those only from Ekam's own material. The
+  photographs in public/photos are free Unsplash stock, stand-ins until Ekam's
+  own project photos are ready.
 */
 
 /** The kinds of section the template has. The first three show the 3D house; the rest are plain pages any project can fill. */
@@ -24,35 +26,30 @@ export type SectionKind =
 export type Chapter = {
   /** which section to show */
   kind: SectionKind;
-  /** the section's id on the page, for links (#about) and for the chapter marker */
+  /** the section's id on the page, for links (#about) */
   id: string;
-  /** the one word the chapter marker shows while this section is on screen */
-  chapter: string;
   /** the link's words in the footer's menu; leave out to keep the chapter out of the menu */
   menu?: string;
 };
 
 /**
  * The flow: the order the visitor meets the sections in, read as one visit
- * to the home. The footer ("Book a visit", id "contact") always ends the page.
- *   arrive → who builds it → inside → outside → why → the details → belief → last word → visit
+ * to a real-estate company. The footer ("Book a site visit", id "contact") always ends the page.
+ *   show home → about the company → our homes → architecture → why Ekam → amenities → promise → last word → enquiry
  */
 export const FLOW: Chapter[] = [
-  { kind: "walkthrough", id: "top", chapter: "Arrive", menu: "Walk-through" },
-  { kind: "about", id: "about", chapter: "About", menu: "About" },
-  { kind: "rooms", id: "rooms", chapter: "Inside", menu: "Room by room" },
-  { kind: "flyover", id: "outside", chapter: "Outside", menu: "Outside" },
-  { kind: "reasons", id: "reasons", chapter: "Why us", menu: "Why Ekam" },
-  { kind: "highlights", id: "highlights", chapter: "Details", menu: "Details" },
-  { kind: "quote", id: "quote", chapter: "Belief" },
-  { kind: "closing", id: "space", chapter: "Home" },
+  { kind: "walkthrough", id: "top", menu: "Show home" },
+  { kind: "about", id: "about", menu: "About" },
+  { kind: "rooms", id: "rooms", menu: "Our homes" },
+  { kind: "flyover", id: "outside", menu: "Architecture" },
+  { kind: "reasons", id: "reasons", menu: "Why Ekam" },
+  { kind: "highlights", id: "highlights", menu: "Amenities" },
+  { kind: "quote", id: "quote" },
+  { kind: "closing", id: "space" },
 ];
 
-/** The footer is always the last chapter. */
-export const VISIT_CHAPTER = { id: "contact", chapter: "Visit" };
-
 export const BRAND = {
-  /** the short name, run large across the screen in the quote section */
+  /** the short name */
   short: "Ekam Signature",
   /** the full name, used as the quote's credit */
   full: "Ekam Signature Developments",
@@ -63,69 +60,80 @@ export const BRAND = {
 /** A few large lines about the developer; a picture grows from under them to fill the screen. */
 export const ABOUT = {
   tag: "About Ekam",
-  text: "Ekam Signature Developments is a real-estate developer that builds homes around the way people live in them: planned with care, built with honest materials and finished down to the last detail before the keys are handed over.",
-  image: "/house/biz-terrace.webp",
-  alt: "An Ekam house from above at dusk: the roof terrace with its chairs, the glass rooms lit below.",
+  text: "Ekam Signature Developments is a real-estate developer creating residential projects for people who want more from where they live: thoughtfully planned homes, honest construction and a clear process from booking to possession.",
+  image: "/photos/estate-about.webp",
+  alt: "A modern residential tower at dusk, its balconies catching the evening light.",
 };
 
 /** A dome rises over a picture, its title set along the curve; three reasons below. */
 export const REASONS = {
   title: "Three reasons to choose Ekam",
   /** best when it is the view the section before ends on, so the two meet without a cut */
-  image: "/house/biz-front.webp",
+  image: "/photos/estate-reasons.webp",
   items: [
     {
-      title: "Design comes first",
-      text: "Every project starts with the people who will live in it, not with the floor area.",
+      title: "Design-led projects",
+      text: "Every project is planned around how people live, not only around the built-up area.",
     },
     {
-      title: "Built with care",
-      text: "Honest materials, skilled builders and checks at every stage of construction.",
+      title: "Quality construction",
+      text: "Trusted materials, skilled teams and checks at every stage of the build.",
     },
     {
-      title: "Clear to the keys",
-      text: "Open, steady communication from your first visit to the day you move in.",
+      title: "A transparent process",
+      text: "Clear plans, clear paperwork and steady updates from booking to possession.",
     },
   ],
 };
 
 /** Numbered entries stepping from side to side down the page. Four reads best. */
 export const HIGHLIGHTS = {
-  tag: "Every Ekam home",
-  title: "Made to be lived in",
+  tag: "Amenities and features",
+  title: "Living, well planned",
   items: [
     {
-      title: "Light in every room",
-      text: "Plans arranged around daylight, so no room is left in the dark.",
-      image: "/house/biz-lounge.webp",
+      title: "Light-filled residences",
+      text: "Layouts arranged around daylight and fresh air, so every room feels open.",
+      image: "/photos/estate-light.webp",
     },
     {
-      title: "Space outdoors",
-      text: "A garden, a deck or a terrace, so every home has room to breathe.",
-      image: "/house/biz-terrace.webp",
+      title: "Landscaped open spaces",
+      text: "Gardens, decks and leisure areas that give every home room to breathe.",
+      image: "/photos/estate-outdoors.webp",
     },
     {
-      title: "Kitchens to gather in",
-      text: "The heart of the home, planned for cooking, eating and talking together.",
-      image: "/house/biz-kitchen.webp",
+      title: "Modern kitchens",
+      text: "Well-planned kitchens with room to cook, store and gather.",
+      image: "/photos/estate-kitchen.webp",
     },
     {
       title: "Welcoming after dark",
-      text: "Lighting designed inside and out, so the home glows in the evening.",
-      image: "/house/foot-night.webp",
+      text: "Thoughtful lighting across homes and shared spaces, so coming home feels good at any hour.",
+      image: "/photos/estate-evening.webp",
     },
   ],
 };
 
 /** One line the developer stands by. Its credit is BRAND.full. Never a made-up customer review. */
 export const QUOTE = {
-  text: "A house becomes a home when it is built around the people who live in it.",
+  text: "We don't just build houses. We build homes people are proud to come back to.",
 };
+
+/** A strip of photographs under the quote, sliding sideways as the page scrolls. Six to eight reads best. */
+export const STRIP = [
+  { image: "/photos/estate-outdoors.webp", wide: true },
+  { image: "/rooms/photo-living.webp" },
+  { image: "/photos/estate-about.webp" },
+  { image: "/rooms/photo-kitchen.webp", wide: true },
+  { image: "/photos/estate-evening.webp" },
+  { image: "/rooms/photo-bedroom.webp" },
+  { image: "/photos/estate-light.webp", wide: true },
+];
 
 /** The last word before the footer: a dome rises over a picture, the final words in the script hand. */
 export const CLOSING = {
   lines: ["The space", "to"],
   script: "live in",
-  image: "/house/biz-lounge.webp",
-  alt: "The lounge of an Ekam house: a wood stove, two sofas on a rug, a wall of glass onto the garden.",
+  image: "/photos/estate-space.webp",
+  alt: "A warm, open living room with a grey sofa, leather stools and tall windows onto greenery.",
 };

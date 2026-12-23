@@ -1,18 +1,20 @@
 "use client";
 
 import type React from "react";
-import { Fragment, useRef } from "react";
-import { BRAND, QUOTE } from "@/content/site";
+import Image from "next/image";
+import { useRef } from "react";
+import { BRAND, QUOTE, STRIP } from "@/content/site";
 import { useScrub } from "@/lib/useScrub";
 import styles from "./Business.module.css";
 
 const WORDS = `“${QUOTE.text}”`.split(" ");
 
 /*
-  After Realevate: one line set as a large centred quotation, then the name
-  in very large letters running across the screen, moved by the scroll. The
+  After Realevate and Era Residence: one line set as a large centred
+  quotation, then a strip of photographs of homes sliding sideways with the
+  scroll, each drifting a little inside its frame. The
   quotation lights up word by word as it comes up the screen.
-  The words come from content/site.ts.
+  The words and photographs come from content/site.ts.
 */
 export default function Quote({ id }: { id: string }) {
   const box = useRef<HTMLElement>(null);
@@ -38,14 +40,25 @@ export default function Quote({ id }: { id: string }) {
         </p>
         <footer>{BRAND.full}</footer>
       </blockquote>
-      <p className={styles.giant} aria-hidden="true">
-        {[0, 1, 2].map((n) => (
-          <Fragment key={n}>
-            {n > 0 && <i />}
-            <span>{BRAND.short}</span>
-          </Fragment>
+      <div className={styles.strip} aria-hidden="true">
+        {STRIP.map((s) => (
+          <div
+            key={s.image}
+            className={
+              s.wide
+                ? `${styles.stripPic} ${styles.stripWide}`
+                : styles.stripPic
+            }
+          >
+            <Image
+              src={s.image}
+              alt=""
+              fill
+              sizes="(max-width: 860px) 70vw, 30vw"
+            />
+          </div>
         ))}
-      </p>
+      </div>
     </section>
   );
 }

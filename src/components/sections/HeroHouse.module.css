@@ -972,3 +972,15 @@
     transition: none;
   }
 }
+
+/* the company's menu in the top bar: links to the chapters, underlined on hover */
+a.pill {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+a.pill:hover::before,
+a.pill:focus-visible::before {
+  transform: none;
+}
