@@ -16,8 +16,8 @@ import styles from "./HeroHouse.module.css";
 
   The section is several screens tall and the picture stays pinned. Scrolling
   walks the camera up to the house, in through the glass and on through three
-  rooms (see three/houseStage.ts). At each room a card comes up with a line
-  about it, a button to walk on and one to go back. Between rooms a short line
+  rooms (see three/houseStage.ts). At each room its name comes up in big words
+  with a line about it. Between rooms a short line
   says where the walk is heading.
 
   The house is a stand-in drawn in code, and the words about its rooms describe
@@ -45,50 +45,35 @@ const ROOMS: {
   title: string;
   count: string;
   text: string;
-  /* the headline: a big word, small words beside it, then small words and a big word on the next line */
-  head: [string, string, string, string];
-  /* the main button walks on; after the last room it goes to the contact block instead */
-  next: { to: Stop; label: string } | null;
-  back: { to: Stop; label: string };
+  /* the headline: two big words, the second on the next line, set in a step */
+  head: [string, string];
 }[] = [
   {
     id: "lounge",
     title: "The lounge",
     count: "Room 1 of 3",
     text: "Two pale sofas round a low table, a reading chair, and the stove in the corner for when it gets dark.",
-    head: ["Glass", "on two sides,", "and a", "Fire"],
-    next: { to: "kitchen", label: "Walk to the kitchen" },
-    back: { to: "home", label: "Back outside" },
+    head: ["Glass", "Fire"],
   },
   {
     id: "kitchen",
     title: "The kitchen",
     count: "Room 2 of 3",
     text: "Cook facing the garden, through a window that runs the length of the worktop.",
-    head: ["Long", "table for six,", "under one", "Lamp"],
-    next: { to: "suite", label: "Walk to the suite" },
-    back: { to: "lounge", label: "Back to the lounge" },
+    head: ["Long", "Lamp"],
   },
   {
     id: "suite",
     title: "The suite",
     count: "Room 3 of 3",
     text: "Oak boards underfoot, the bed set low, and a freestanding bath through the doorway.",
-    head: ["Wake", "by a wide window,", "out to the", "Hills"],
-    next: null,
-    back: { to: "kitchen", label: "Back to the kitchen" },
+    head: ["Wake", "Hills"],
   },
 ];
 
 const Arrow = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
-const Back = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M19 12H5M11 6l-6 6 6 6" />
   </svg>
 );
 
@@ -162,7 +147,7 @@ export default function HeroHouse() {
 
         {ROOMS.map((room) => (
           <article key={room.id} className={styles.card} data-for={room.id}>
-            {/* the room's name for screen readers, then the headline; under it, what is in the room and where to go next */}
+            {/* the room's name for screen readers, then the headline; under it, what is in the room */}
             <div className={styles.title}>
               <h2 className={styles.reader}>
                 {room.count}: {room.title}
@@ -170,41 +155,14 @@ export default function HeroHouse() {
               <p className={styles.head} aria-hidden="true">
                 <span>
                   <b>{room.head[0]}</b>
-                  <small>{room.head[1]}</small>
                 </span>
                 <span>
-                  <small>{room.head[2]}</small>
-                  <b>
-                    {room.head[3]}
-                  </b>
+                  <b>{room.head[1]}</b>
                 </span>
               </p>
             </div>
             <div className={styles.more}>
               <p className={styles.text}>{room.text}</p>
-              <div className={styles.walks}>
-                {room.next ? (
-                  <WalkButton to={room.next.to} className={styles.go}>
-                    {room.next.label}
-                    <span className={styles.ring}>
-                      <Arrow />
-                    </span>
-                  </WalkButton>
-                ) : (
-                  <a className={styles.go} href="#contact">
-                    Book a visit
-                    <span className={styles.ring}>
-                      <Arrow />
-                    </span>
-                  </a>
-                )}
-                <WalkButton to={room.back.to} className={styles.back}>
-                  <span className={styles.ring}>
-                    <Back />
-                  </span>
-                  {room.back.label}
-                </WalkButton>
-              </div>
             </div>
           </article>
         ))}
