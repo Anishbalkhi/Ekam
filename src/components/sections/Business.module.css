@@ -132,20 +132,24 @@
 /* ---------- Reasons: a dome rising over the picture, words along its curve ---------- */
 .reasons {
   --r: clamp(0, calc(var(--p, 0) * 1.8), 1);
+  position: relative;
   overflow: hidden;
   background: var(--paper);
 }
 
+/* the picture lies under the whole section and stays on screen until the
+   section ends, so the dome always rises over it and no hard edge shows */
 .reasonsPic {
+  position: absolute;
+  inset: 0;
+}
+
+.reasonsFill {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
-}
-
-.reasonsFill {
-  position: absolute;
-  inset: 0;
+  overflow: hidden;
 }
 
 .reasonsFill img {
@@ -165,84 +169,119 @@
   position: relative;
   z-index: 1;
   width: min(1500px, 150vw);
-  margin: -62svh auto 0;
-  margin-left: 50%;
-  padding: 0 0 clamp(80px, 12svh, 140px);
+  margin: 38svh 0 0 50%;
+  padding: clamp(40px, 6svh, 70px) 0 clamp(90px, 14svh, 160px);
   border-radius: 50% 50% 0 0 / min(750px, 75vw) min(750px, 75vw) 0 0;
   background: var(--paper);
+  /* a hairline of gold along the curve */
+  box-shadow: inset 0 1px 0 rgba(226, 189, 119, 0.35);
   text-align: center;
   transform: translateX(-50%) translateY(calc((1 - var(--r)) * 30svh));
 }
 
 .arc {
   display: block;
-  width: min(1000px, 100vw);
+  width: min(860px, 92vw);
   margin: 0 auto;
   overflow: visible;
-  /* the title swings into place along the curve as the dome rises */
-  transform: rotate(calc((1 - var(--r)) * -26deg + (var(--p, 0) - 0.5) * 8deg));
+  /* the title swings into place along the curve as the dome rises, then rests upright */
+  transform: rotate(calc((1 - var(--r)) * -24deg));
   transform-origin: 50% 100%;
   opacity: clamp(0, calc(var(--r) * 1.5), 1);
 }
 
 .arc text {
-  font: 400 54px var(--serif);
-  letter-spacing: 0.06em;
+  font: 400 46px var(--serif);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   fill: var(--paper-ink);
 }
 
+/* the emblem between two gold rules, closing the curve's title */
+.seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: -6px auto 0;
+}
+
+.seal::before,
+.seal::after {
+  content: "";
+  width: clamp(60px, 8vw, 120px);
+  height: 1px;
+  background: linear-gradient(to var(--to, right), transparent, var(--gold));
+}
+
+.seal::after {
+  --to: left;
+}
+
 .domeMark {
   display: block;
-  width: 56px;
-  height: 56px;
-  margin: 18px auto 0;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 
+/* the three reasons: equal columns, their numerals, titles and lines lined up across,
+   a gold hairline between columns */
 .reasonList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 72px);
-  max-width: 1100px;
-  margin: clamp(40px, 7svh, 80px) auto 0;
+  grid-template-rows: auto auto auto;
+  max-width: 1260px;
+  margin: clamp(36px, 6svh, 64px) auto 0;
   padding: 0 var(--pad);
   list-style: none;
 }
 
 .reasonList li {
   display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   justify-items: center;
-  gap: 12px;
+  align-items: start;
+  row-gap: 18px;
+  padding: 8px clamp(18px, 2.2vw, 36px);
 }
 
-/* a thin rule above each reason, under its numeral */
+.reasonList li + li {
+  border-left: 1px solid rgba(226, 189, 119, 0.22);
+}
+
+/* the numeral, with a short gold rule under it */
 .reasonList span {
   position: relative;
-  padding-bottom: 14px;
-  font: 400 clamp(20px, 1.6vw, 26px) / 1 var(--brand);
+  padding-bottom: 16px;
+  font: 400 clamp(22px, 1.8vw, 30px) / 1 var(--brand);
+  letter-spacing: 0.08em;
   color: var(--accent);
 }
 
-/* the gold rule under each numeral */
 .reasonList span::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  width: 40px;
   height: 1px;
+  margin: 0 auto;
   background: var(--gold);
 }
 
 .reasonList h3 {
-  font: 400 clamp(26px, 2.2vw, 38px) / 1.05 var(--serif);
+  font: 400 clamp(24px, 2vw, 34px) / 1.1 var(--serif);
+  text-wrap: balance;
 }
 
 .reasonList p {
-  max-width: 28ch;
-  font: 400 clamp(14px, 1.05vw, 17px) / 1.6 var(--clean);
+  max-width: 30ch;
+  font: 400 clamp(14px, 1.05vw, 17px) / 1.65 var(--clean);
   color: var(--quiet);
+  text-wrap: pretty;
 }
 
 /* ---------- Highlights: numbered entries stepping from side to side ---------- */
@@ -353,21 +392,21 @@
     .reasonList li {
       animation: rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
+      animation-range: entry 0% cover 18%;
     }
 
     .reasonList li:nth-child(2) {
-      animation-range: entry 15% cover 34%;
+      animation-range: entry 20% cover 18%;
     }
 
     .reasonList li:nth-child(3) {
-      animation-range: entry 30% cover 38%;
+      animation-range: entry 40% cover 18%;
     }
 
     .reasonList span::after {
       animation: draw linear both;
       animation-timeline: view();
-      animation-range: entry 40% cover 40%;
+      animation-range: entry 40% cover 18%;
     }
   }
 }
@@ -549,16 +588,30 @@
 
   .dome {
     width: 190vw;
-    margin-top: -45svh;
+    margin-top: 55svh;
   }
 
   .arc text {
-    font-size: 44px;
-    letter-spacing: 0.02em;
+    font-size: 40px;
+    letter-spacing: 0.06em;
   }
 
   .reasonList {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    max-width: 420px;
+  }
+
+  .reasonList li {
+    grid-row: auto;
+    grid-template-rows: none;
+    row-gap: 12px;
+    padding: 28px 0;
+  }
+
+  .reasonList li + li {
+    border-left: 0;
+    border-top: 1px solid rgba(226, 189, 119, 0.22);
   }
 
   .zigItem,

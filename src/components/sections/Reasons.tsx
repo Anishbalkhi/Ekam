@@ -43,13 +43,15 @@ export default function Reasons({ id }: { id: string }) {
         <h2 id={`${id}-title`} className={styles.hide}>
           {REASONS.title}
         </h2>
-        <Image
-          className={styles.domeMark}
-          src={BRAND.mark}
-          alt=""
-          width={56}
-          height={56}
-        />
+        <div className={styles.seal}>
+          <Image
+            className={styles.domeMark}
+            src={BRAND.mark}
+            alt=""
+            width={56}
+            height={56}
+          />
+        </div>
         <ol className={styles.reasonList}>
           {REASONS.items.map((r, i) => (
             <li key={r.title}>
