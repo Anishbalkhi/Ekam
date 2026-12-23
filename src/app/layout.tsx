@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cinzel, Cormorant_Garamond, Manrope, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, DM_Serif_Display, Manrope, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 
 /* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
-/* The rooms' names in the walk-through: a fine italic serif. */
-const serif = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin"], weight: ["400", "500"], style: ["italic", "normal"] });
+/* The big words of each room's headline in the walk-through: a high-contrast display serif. */
+const serif = DM_Serif_Display({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
 /* What is said about each room, and the controls over the picture. */
 const clean = Manrope({ variable: "--font-clean", subsets: ["latin"] });
 /* The one handwritten word, "signature", on the first view. */

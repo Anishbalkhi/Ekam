@@ -46,6 +46,8 @@ const ROOMS: {
   title: string;
   count: string;
   text: string;
+  /* the headline: a big word, small words beside it, then small words and a big word on the next line */
+  head: [string, string, string, string];
   /* the main button walks on; after the last room it goes to the contact block instead */
   next: { to: Stop; label: string } | null;
   back: { to: Stop; label: string };
@@ -55,6 +57,7 @@ const ROOMS: {
     title: "The lounge",
     count: "Room 1 of 3",
     text: "Glass on two sides, a wood stove in the corner and sofas around a low table.",
+    head: ["Glass", "on two sides,", "and a", "Fire"],
     next: { to: "kitchen", label: "Walk to the kitchen" },
     back: { to: "home", label: "Back outside" },
   },
@@ -63,6 +66,7 @@ const ROOMS: {
     title: "The kitchen",
     count: "Room 2 of 3",
     text: "A long table for six under one lamp, and a window that runs along the worktop.",
+    head: ["Long", "table for six,", "under one", "Lamp"],
     next: { to: "suite", label: "Walk to the suite" },
     back: { to: "lounge", label: "Back to the lounge" },
   },
@@ -71,6 +75,7 @@ const ROOMS: {
     title: "The suite",
     count: "Room 3 of 3",
     text: "A low bed beside a wide window that looks out to the hills.",
+    head: ["Wake", "by a wide window,", "out to the", "Hills"],
     next: null,
     back: { to: "kitchen", label: "Back to the kitchen" },
   },
@@ -102,6 +107,15 @@ export default function HeroHouse() {
         {/* darkens the picture behind the top bar and behind the heading, so the words stay readable */}
         <div className={styles.shade} aria-hidden="true">
           <i />
+        </div>
+
+        {/* a fine grid over the picture in the rooms, with a small star where two lines cross */}
+        <div className={styles.grid} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <b />
+          <b />
         </div>
 
         {/* the whole logo, shown while the page loads */}
@@ -158,15 +172,29 @@ export default function HeroHouse() {
 
         {ROOMS.map((room, i) => (
           <article key={room.id} className={styles.card} data-for={room.id}>
-            {/* left: which room of the three and its name; right: what is in it and where to go next */}
+            {/* which room of the three and its name, then the headline; under it, what is in the room and where to go next */}
             <div className={styles.title}>
-              <p className={styles.count}>
-                <span className={styles.reader}>{room.count}</span>
+              <header className={styles.count}>
+                <span className={styles.reader}>{room.count}: </span>
                 <b aria-hidden="true">{String(i + 1).padStart(2, "0")}</b>
                 <i aria-hidden="true">/ {String(ROOMS.length).padStart(2, "0")}</i>
+                <h2>{room.title}</h2>
                 <CardFold className={styles.fold} />
+              </header>
+              <p className={styles.head} aria-hidden="true">
+                <span>
+                  <em />
+                  <b>{room.head[0]}</b>
+                  <small>{room.head[1]}</small>
+                </span>
+                <span>
+                  <small>{room.head[2]}</small>
+                  <b>
+                    {room.head[3]}
+                    <u>.</u>
+                  </b>
+                </span>
               </p>
-              <h2>{room.title}</h2>
             </div>
             <div className={styles.more}>
               <p className={styles.text}>{room.text}</p>
