@@ -27,6 +27,15 @@
   --serif: var(--font-serif), "Didot", Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
+  /* the rooms and the sections after the walk-through */
+  --porcelain: #f3efe6; /* words on dark */
+  --mist: rgba(243, 239, 230, 0.78); /* quieter words on dark */
+  --sage: #b7c4a1; /* the one accent on dark */
+  --sage-deep: #5f6e4b; /* the same accent, dark enough for words on paper */
+  --night: #12100d; /* the dark ground */
+  --paper: #eee8dc; /* the light ground */
+  --ink-warm: #23201b; /* words on paper */
+
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.2, 1);
 }

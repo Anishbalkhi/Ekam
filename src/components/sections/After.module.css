@@ -1,0 +1,632 @@
+/*
+  The sections after the walk-through: the name, the idea, five things in the
+  house, the arch drawn as one line, and the invitation to visit.
+
+  Each section is taller than the screen; its contents stay pinned (.stick)
+  while the visitor scrolls through it, and useStage() writes --s on the
+  section: 0 when its top reaches the top of the screen, 1 at its end. What
+  moves is worked out from --s in this file, with "transform", "opacity" and
+  "clip-path" only.
+*/
+
+.name,
+.story,
+.details,
+.line,
+.visit {
+  --s: 0;
+  position: relative;
+}
+
+.stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+}
+
+/* the small line over each section's heading: a number or a word in sage, then a word or two */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 11.5px / 1 var(--clean);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.eyebrow span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sage);
+}
+
+.eyebrow span::after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* ---------- 2. the name: "One" and "home" open on a picture of the house ---------- */
+.name {
+  --g: clamp(0, calc((var(--s) - 0.06) / 0.62), 1); /* how far the picture has opened */
+  height: 280vh;
+  height: 280svh;
+  background: var(--night);
+  color: var(--porcelain);
+}
+
+.name .eyebrow {
+  position: absolute;
+  top: clamp(28px, 6svh, 64px);
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  opacity: calc(1 - var(--g) * 3);
+}
+
+.opening {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc((1 - var(--g)) * 33svh) calc((1 - var(--g)) * 39vw) round calc((1 - var(--g)) * 8px));
+}
+
+.opening img {
+  object-fit: cover;
+  transform: scale(calc(1.2 - var(--g) * 0.2));
+}
+
+/* the picture darkens towards its foot once it is open, for the words on it */
+.name .stick::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(0deg, rgba(10, 8, 6, 0.72), rgba(10, 8, 6, 0));
+  opacity: var(--g);
+  pointer-events: none;
+}
+
+.pair span {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  font: 400 clamp(72px, 12.5vw, 240px) / 1 var(--serif);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.pair span:first-child {
+  right: calc(50% + 12.5vw);
+  transform: translate(calc(var(--g) * -62vw), -52%);
+}
+
+.pair span:last-child {
+  left: calc(50% + 12.5vw);
+  font-style: italic;
+  transform: translate(calc(var(--g) * 62vw), -52%);
+}
+
+.caption {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 60px);
+  bottom: clamp(28px, 7svh, 72px);
+  z-index: 2;
+  font: 400 clamp(26px, 2.6vw, 44px) / 1.15 var(--serif);
+  opacity: clamp(0, calc((var(--g) - 0.82) * 6), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--g) - 0.82) * 6), 1)) * 18px));
+}
+
+/* ---------- 3. the idea: one paragraph whose words light up in turn ---------- */
+.story {
+  height: 260vh;
+  height: 260svh;
+  background: var(--night);
+  color: var(--porcelain);
+}
+
+.storyText {
+  position: absolute;
+  left: clamp(18px, 8vw, 150px);
+  top: 50%;
+  z-index: 1;
+  width: min(880px, 56vw);
+  transform: translateY(-50%);
+}
+
+.storyText h2 {
+  margin-top: clamp(20px, 3svh, 32px);
+  font: 400 clamp(30px, 3.7vw, 66px) / 1.16 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* each word is dim until the scroll reaches it */
+.storyText h2 span {
+  opacity: clamp(0.16, calc((var(--s) * 1.3 - 0.08) * var(--n) - var(--i)), 1);
+}
+
+.drift {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+.drift img {
+  object-fit: cover;
+}
+
+.driftA {
+  right: 4vw;
+  top: 8svh;
+  width: clamp(150px, 19vw, 340px);
+  aspect-ratio: 4 / 5;
+  transform: translateY(calc((0.5 - var(--s)) * 60svh));
+}
+
+.driftB {
+  right: 24vw;
+  bottom: -6svh;
+  width: clamp(110px, 13vw, 240px);
+  aspect-ratio: 3 / 4;
+  transform: translateY(calc((0.5 - var(--s)) * 110svh));
+}
+
+/* ---------- 4. five things in the house: a list, and a framed picture that follows it ---------- */
+.details {
+  height: 460vh;
+  height: 460svh;
+  background: #1a1612;
+  color: var(--porcelain);
+}
+
+.details .stick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 6vw, 120px);
+  padding: clamp(40px, 9svh, 100px) clamp(18px, 3.2vw, 60px) clamp(32px, 7svh, 80px);
+}
+
+.detailsHead {
+  grid-column: 1;
+}
+
+.detailsHead h2 {
+  margin-top: 18px;
+  font: 400 clamp(36px, 3.6vw, 64px) / 1.04 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.detailsHead h2 i {
+  display: block;
+  color: var(--mist);
+}
+
+.things {
+  grid-column: 1;
+  align-self: end;
+  list-style: none;
+  border-top: 1px solid rgba(243, 239, 230, 0.14);
+}
+
+.things li {
+  border-bottom: 1px solid rgba(243, 239, 230, 0.14);
+}
+
+.things button {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(14px, 1.6vw, 26px);
+  width: 100%;
+  min-height: 44px;
+  padding: clamp(10px, 1.6svh, 16px) 0;
+  border: 0;
+  background: none;
+  color: var(--porcelain);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.38;
+  transition: opacity 0.4s ease;
+}
+
+.things button:hover {
+  opacity: 0.8;
+}
+
+.things button span {
+  flex: none;
+  width: 2.4em;
+  font: 400 13px / 1 var(--clean);
+  letter-spacing: 0.12em;
+}
+
+.things button b {
+  font: 400 clamp(22px, 2.1vw, 36px) / 1.1 var(--serif);
+}
+
+/* the line's words open under its name while it is the one shown */
+.things p {
+  display: grid;
+  grid-template-rows: 0fr;
+  max-width: 40ch;
+  padding-left: calc(2.4em * 13 / 15 + clamp(14px, 1.6vw, 26px));
+  font: 400 clamp(14.5px, 1.04vw, 16px) / 1.6 var(--clean);
+  color: var(--mist);
+  opacity: 0;
+  transition: grid-template-rows 0.5s var(--ease), opacity 0.4s ease, padding-bottom 0.5s var(--ease);
+}
+
+.details[data-step="0"] .things li[data-i="0"] :is(button, p),
+.details[data-step="1"] .things li[data-i="1"] :is(button, p),
+.details[data-step="2"] .things li[data-i="2"] :is(button, p),
+.details[data-step="3"] .things li[data-i="3"] :is(button, p),
+.details[data-step="4"] .things li[data-i="4"] :is(button, p) {
+  opacity: 1;
+}
+
+.details[data-step="0"] .things li[data-i="0"] p,
+.details[data-step="1"] .things li[data-i="1"] p,
+.details[data-step="2"] .things li[data-i="2"] p,
+.details[data-step="3"] .things li[data-i="3"] p,
+.details[data-step="4"] .things li[data-i="4"] p {
+  grid-template-rows: 1fr;
+  padding-bottom: clamp(12px, 2svh, 20px);
+}
+
+.details[data-step="0"] .things li[data-i="0"] span,
+.details[data-step="1"] .things li[data-i="1"] span,
+.details[data-step="2"] .things li[data-i="2"] span,
+.details[data-step="3"] .things li[data-i="3"] span,
+.details[data-step="4"] .things li[data-i="4"] span {
+  color: var(--sage);
+}
+
+.frame {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0f0d0a;
+}
+
+.framePic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.7s ease, transform 1.2s var(--ease);
+}
+
+.framePic img {
+  object-fit: cover;
+}
+
+.details[data-step="0"] .framePic[data-i="0"],
+.details[data-step="1"] .framePic[data-i="1"],
+.details[data-step="2"] .framePic[data-i="2"],
+.details[data-step="3"] .framePic[data-i="3"],
+.details[data-step="4"] .framePic[data-i="4"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* "03 / 05" in the frame's corner */
+.frameCount {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 300 clamp(26px, 2.4vw, 40px) / 1 var(--clean);
+  color: var(--porcelain);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+}
+
+.frameCount span {
+  display: none;
+}
+
+.details[data-step="0"] .frameCount span[data-i="0"],
+.details[data-step="1"] .frameCount span[data-i="1"],
+.details[data-step="2"] .frameCount span[data-i="2"],
+.details[data-step="3"] .frameCount span[data-i="3"],
+.details[data-step="4"] .frameCount span[data-i="4"] {
+  display: inline;
+}
+
+.frameCount i {
+  font: 400 13px / 1 var(--clean);
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: var(--mist);
+}
+
+/* ---------- 5. the arch, drawn as one line ---------- */
+.line {
+  --d: clamp(0, calc((var(--s) - 0.04) / 0.6), 1); /* how much of the line is drawn */
+  --show: clamp(0, calc((var(--s) - 0.62) * 5), 1); /* the house inside, and the last line of words */
+  height: 240vh;
+  height: 240svh;
+  background: var(--paper);
+  color: var(--ink-warm);
+}
+
+.line .stick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 96px);
+  padding: 0 clamp(18px, 8vw, 150px);
+}
+
+.line .eyebrow {
+  color: rgba(35, 32, 27, 0.62);
+}
+
+.line .eyebrow span {
+  color: var(--sage-deep);
+}
+
+.lineText h2 {
+  margin-top: 20px;
+  font: 400 clamp(44px, 5.4vw, 100px) / 1 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.lineText h2 i {
+  display: block;
+  color: var(--sage-deep);
+}
+
+.lineAfter {
+  margin-top: clamp(18px, 3svh, 32px);
+  font: 400 clamp(16px, 1.25vw, 20px) / 1.5 var(--clean);
+  color: rgba(35, 32, 27, 0.78);
+  opacity: var(--show);
+  transform: translateY(calc((1 - var(--show)) * 14px));
+}
+
+.arch {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 52svh, 520px);
+  aspect-ratio: 400 / 520;
+}
+
+.arch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arch path {
+  fill: none;
+  stroke: var(--ink-warm);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  /* each stroke draws in its own share of the scroll, one after another (10 strokes) */
+  stroke-dashoffset: calc(1 - clamp(0, var(--d) * 10 - var(--k), 1));
+}
+
+/* the house, seen through the opening between the pillars */
+.archPic {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 28.8%;
+  bottom: 8.7%;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 24.6% 24.6% 0 0;
+  opacity: var(--show);
+}
+
+.archPic img {
+  object-fit: cover;
+  transform: scale(calc(1.15 - var(--show) * 0.15));
+}
+
+/* ---------- 6. the invitation: a framed picture grows to fill the screen ---------- */
+.visit {
+  --g: clamp(0, calc(var(--s) / 0.58), 1);
+  --show: clamp(0, calc((var(--s) - 0.6) * 5), 1);
+  height: 230vh;
+  height: 230svh;
+  background: var(--night);
+  color: var(--porcelain);
+}
+
+.grow {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc((1 - var(--g)) * 30svh) calc((1 - var(--g)) * 33vw) round calc((1 - var(--g)) * 8px));
+}
+
+.grow img {
+  object-fit: cover;
+  transform: scale(calc(1.15 - var(--g) * 0.15));
+}
+
+.visit .stick::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(0deg, rgba(10, 8, 6, 0.8), rgba(10, 8, 6, 0));
+  opacity: var(--g);
+  pointer-events: none;
+}
+
+.visitText {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 60px);
+  bottom: clamp(32px, 8svh, 84px);
+  z-index: 1;
+  max-width: 640px;
+  opacity: var(--show);
+  transform: translateY(calc((1 - var(--show)) * 20px));
+  visibility: hidden;
+}
+
+/* reachable by keyboard only once it can be seen (steps of a fifth: 3 and 4 are past 0.6) */
+.visit[data-step="3"] .visitText,
+.visit[data-step="4"] .visitText {
+  visibility: visible;
+}
+
+.visitText h2 {
+  margin-top: 18px;
+  font: 400 clamp(48px, 6vw, 112px) / 0.98 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.visitText h2 i {
+  color: var(--sage);
+}
+
+.visitText > p:not(.eyebrow) {
+  margin-top: 16px;
+  font: 400 clamp(16px, 1.25vw, 20px) / 1.5 var(--clean);
+  color: var(--mist);
+}
+
+.visitGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  margin-top: 26px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--porcelain);
+  color: #1d1c19;
+  font: 600 15px / 1 var(--clean);
+  text-decoration: none;
+  transition: background 0.25s;
+}
+
+.visitGo svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s var(--ease);
+}
+
+.visitGo:hover {
+  background: #fff;
+}
+
+.visitGo:hover svg {
+  transform: translateX(3px);
+}
+
+.visitGo:active {
+  background: var(--sage);
+}
+
+/* ---------- tall screens: phones, and tablets held upright ---------- */
+@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+  .opening {
+    clip-path: inset(calc((1 - var(--g)) * 28svh) calc((1 - var(--g)) * 22vw) round calc((1 - var(--g)) * 8px));
+  }
+
+  /* the two words sit above and below the opening, and leave up and down */
+  .pair span {
+    font-size: clamp(64px, 21vw, 150px);
+  }
+
+  .pair span:first-child {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(72svh - 0px);
+    transform: translate(-50%, calc(var(--g) * -40svh));
+  }
+
+  .pair span:last-child {
+    top: 72svh;
+    left: 50%;
+    transform: translate(-50%, calc(var(--g) * 40svh));
+  }
+
+  .name .eyebrow {
+    top: max(24px, env(safe-area-inset-top));
+  }
+
+  .storyText {
+    left: 18px;
+    width: calc(100% - 36px);
+  }
+
+  .drift {
+    opacity: 0.35;
+  }
+
+  .driftA {
+    right: -6vw;
+    width: 36vw;
+  }
+
+  .driftB {
+    right: auto;
+    left: -4vw;
+    width: 28vw;
+  }
+
+  .details .stick {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 18px;
+    padding-top: max(28px, env(safe-area-inset-top));
+  }
+
+  .frame {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .things {
+    grid-row: 3;
+  }
+
+  .things button {
+    padding: 8px 0;
+  }
+
+  .things button b {
+    font-size: 21px;
+  }
+
+  .line .stick {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: center;
+    padding: max(36px, env(safe-area-inset-top)) 18px 28px;
+  }
+
+  .arch {
+    width: min(78vw, 46svh);
+  }
+
+  .grow {
+    clip-path: inset(calc((1 - var(--g)) * 26svh) calc((1 - var(--g)) * 18vw) round calc((1 - var(--g)) * 8px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .framePic,
+  .things p,
+  .things button {
+    transition: none;
+  }
+}
