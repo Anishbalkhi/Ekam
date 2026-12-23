@@ -23,13 +23,13 @@ import styles from "./Flyover.module.css";
 */
 
 const VIEW_WORDS: { id: ViewId; head: [string, string]; text: string }[] = [
-  { id: "above", head: ["Roof", "Line"], text: "The house, its path and its garden, seen whole from above." },
-  { id: "terrace", head: ["Roof", "Terrace"], text: "A teak deck with two chairs and a table, planters along a steel rail." },
-  { id: "front", head: ["Glass", "Front"], text: "Timber and glass under one long roof, and a path straight to the door." },
-  { id: "side", head: ["Tall", "Block"], text: "The suite has a block of its own, set apart from the living rooms." },
-  { id: "back", head: ["Quiet", "Side"], text: "Timber walls and two windows: the calm side of the house." },
-  { id: "glass", head: ["Open", "Corner"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
-  { id: "dusk", head: ["Last", "Light"], text: "The front corner at dusk, every room lit and the terrace above." },
+  { id: "above", head: ["Roof", "Line"], text: "Every plot is studied from above first: the sun, the trees and the way to the door." },
+  { id: "terrace", head: ["Roof", "Terrace"], text: "Outdoor rooms on the roof, so the sky becomes part of the home." },
+  { id: "front", head: ["Glass", "Front"], text: "Clean lines of timber and glass that give each home a calm presence." },
+  { id: "side", head: ["Private", "Wing"], text: "Private rooms set apart from living spaces, so the home works for every age." },
+  { id: "back", head: ["Quiet", "Side"], text: "Closed where neighbours are near, open where the view is." },
+  { id: "glass", head: ["Open", "Corner"], text: "Living spaces that open fully to the garden, so inside and out become one." },
+  { id: "dusk", head: ["Last", "Light"], text: "Lit to welcome you home, with warm light inside and out after dark." },
 ];
 
 export default function Flyover() {

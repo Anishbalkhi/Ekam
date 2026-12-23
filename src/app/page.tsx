@@ -1,27 +1,53 @@
+import type { ComponentType } from "react";
 import Intro from "@/components/Intro";
-import HeroHouse from "@/components/sections/HeroHouse";
-import Rooms from "@/components/sections/Rooms";
+import FlowMarker from "@/components/FlowMarker";
 import Flyover from "@/components/sections/Flyover";
+import HeroHouse from "@/components/sections/HeroHouse";
+import Highlights from "@/components/sections/Highlights";
+import Quote from "@/components/sections/Quote";
+import Reasons from "@/components/sections/Reasons";
+import Rooms from "@/components/sections/Rooms";
 import SiteFoot from "@/components/sections/SiteFoot";
+import Space from "@/components/sections/Space";
+import Statement from "@/components/sections/Statement";
+import { FLOW, type SectionKind } from "@/content/site";
 
 /*
-  The site is built one section at a time. Section 1 is the house walk-through,
-  section 2 the house room by room on two rolling boxes, section 3 a flight
-  up over the roof and round the outside, and the footer ends the page ("Book
-  a visit" in the top bar lands on it; it waits for Ekam's contact details).
-  Two earlier versions of section 1 are kept, unused: the arch gate
-  (sections/Hero.tsx) and the ring of words (sections/HeroRing.tsx).
+  The page is drawn from FLOW in content/site.ts: the order the visitor
+  meets the sections in, read as one visit to the home (arrive, who builds
+  it, inside, outside, why, the details, belief, the last word), and the
+  footer, "Book a visit", always ends it. To reorder the page, or reuse it
+  for another project, change content/site.ts; TEMPLATE.md explains how.
+
+  The 3D sections (walk-through, rooms, flyover) are built round this
+  house's model and keep their own ids (top, rooms, outside). The rest take
+  the id given in FLOW. Two earlier versions of the walk-through are kept,
+  unused: the arch gate (sections/Hero.tsx) and the ring of words
+  (sections/HeroRing.tsx).
 */
+const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
+  walkthrough: HeroHouse,
+  about: Statement,
+  rooms: Rooms,
+  flyover: Flyover,
+  reasons: Reasons,
+  highlights: Highlights,
+  quote: Quote,
+  closing: Space,
+};
+
 export default function Home() {
   return (
     <>
       <Intro />
       <main>
-        <HeroHouse />
-        <Rooms />
-        <Flyover />
+        {FLOW.map(({ kind, id }) => {
+          const Section = SECTIONS[kind];
+          return <Section key={id} id={id} />;
+        })}
       </main>
       <SiteFoot />
+      <FlowMarker />
     </>
   );
 }

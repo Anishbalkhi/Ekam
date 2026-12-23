@@ -38,7 +38,7 @@ const FACES: Face[] = [
     arch: "/rooms/photo-house-arch.webp",
     archAt: "50% 50%",
     title: "Planned as one",
-    text: "Ekam Signature Developments plans each home whole: the plot, the light and every room worked out together before a wall goes up.",
+    text: "Every Ekam home is worked out whole before a wall goes up: the plot, the light and the way you move through it.",
   },
   {
     pic: "/rooms/photo-living.webp",
@@ -46,8 +46,8 @@ const FACES: Face[] = [
     name: "Living",
     arch: "/rooms/photo-living-arch.webp",
     archAt: "50% 50%",
-    title: "Rooms that open out",
-    text: "Living rooms laid out around daylight and the garden, so the space grows with the evening.",
+    title: "Designed for daylight",
+    text: "We lay out living spaces around the sun and the view, so each home feels open from morning to night.",
   },
   {
     pic: "/rooms/photo-kitchen.webp",
@@ -56,7 +56,7 @@ const FACES: Face[] = [
     arch: "/rooms/photo-kitchen-arch.webp",
     archAt: "50% 50%",
     title: "Made for every day",
-    text: "Kitchens planned for the way a family really cooks, eats and gathers.",
+    text: "Practical plans for real families: storage, kitchens and spaces that work as hard as you do.",
   },
   {
     pic: "/rooms/photo-bedroom.webp",
@@ -64,8 +64,8 @@ const FACES: Face[] = [
     name: "Suite",
     arch: "/rooms/photo-bedroom-arch.webp",
     archAt: "50% 50%",
-    title: "Quiet at the end of the day",
-    text: "Bedrooms set apart from the busy rooms, with space to rest and light to wake to.",
+    title: "Quiet where it matters",
+    text: "In every plan, bedrooms sit apart from the busy rooms, for rest and privacy.",
   },
 ];
 
@@ -169,7 +169,7 @@ export default function Rooms() {
   return (
     <section ref={section} className={styles.rooms} id="rooms" aria-label="The house, room by room">
       <div className={styles.pin}>
-        <h2 className={styles.reader}>The house, room by room</h2>
+        <h2 className={styles.reader}>Ekam homes, room by room</h2>
         <div className={`${styles.rolls} ${styles.photo}`}>
           <div ref={pics} className={styles.cube}>
             {FACES.map((f, i) => (

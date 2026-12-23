@@ -1,0 +1,578 @@
+/*
+  The sections about Ekam as a business, after the flight round the house,
+  each modelled on an award-winning property site the client chose:
+  Statement and Highlights and Quote after Realevate (Awwwards SOTD),
+  Reasons and Space after Era Residence (Awwwards SOTD). Moved by scrolling:
+  lib/useScrub writes --p (0 to 1) on the section, these rules turn it into
+  motion. Ekam's own colours and type: the logo's ink and gold on warm
+  paper, DM Serif Display, Manrope, Archivo, and the script hand.
+*/
+.statement,
+.reasons,
+.highlights,
+.quote,
+.space {
+  --paper: #f2ece1;
+  --paper-ink: #22201b;
+  --quiet: #5c564c;
+  --pad: clamp(18px, 3.2vw, 60px);
+  position: relative;
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/*
+  A section that rises over the one before with a rounded top, the curve
+  flattening as it arrives: the same dome as Reasons and Space, so the joins
+  between chapters read as one movement rather than cuts.
+*/
+.rise {
+  z-index: 2;
+  margin-top: -14svh;
+  overflow: clip;
+  border-radius: 50% 50% 0 0 / 14svh 14svh 0 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: flatten linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes flatten {
+  to {
+    border-radius: 0 0 0 0 / 0 0 0 0;
+  }
+}
+
+/* the small label in brackets, as Realevate sets them */
+.tag {
+  display: block;
+  font: 500 clamp(11px, 0.85vw, 13px) / 1.2 var(--clean);
+  letter-spacing: 0.02em;
+  color: var(--gold-deep);
+}
+
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Statement: words, then a picture that grows to fill the screen ---------- */
+.statement {
+  --t: clamp(0, calc(var(--p, 0) / 0.28), 1); /* the words light up */
+  --q: clamp(
+    0,
+    calc((var(--p, 0) - 0.3) * 1.6),
+    1
+  ); /* then the picture opens */
+  height: 320vh;
+}
+
+/* one word of a sentence that lights up as it is read; --i its place, --n how many */
+.word {
+  --o: clamp(0, calc(var(--t) * (var(--n) + 4) - var(--i)), 1);
+  display: inline-block;
+  white-space: pre;
+  opacity: calc(0.14 + var(--o) * 0.86);
+  transform: translateY(calc((1 - var(--o)) * 0.22em));
+}
+
+.statementWords {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(120px, 0.3fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(80px, 13svh, 140px) var(--pad) 0;
+  opacity: calc(1 - var(--q) * 2.4);
+  transform: translateY(calc(var(--q) * -10svh));
+}
+
+.statementText {
+  max-width: 34ch;
+  font: 400 clamp(24px, 2.7vw, 46px) / 1.22 var(--clean);
+  letter-spacing: -0.02em;
+}
+
+/* the picture: small under the words, then the whole screen */
+.grow {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(52% - var(--q) * 52%) calc(37% - var(--q) * 37%)
+      calc(8% - var(--q) * 8%) calc(37% - var(--q) * 37%) round
+      calc((1 - var(--q)) * 22px)
+  );
+  will-change: clip-path;
+}
+
+.grow img {
+  object-fit: cover;
+  transform: scale(calc(1.25 - var(--q) * 0.25));
+}
+
+/* ---------- Reasons: a dome rising over the picture, words along its curve ---------- */
+.reasons {
+  --r: clamp(0, calc(var(--p, 0) * 1.8), 1);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.reasonsPic {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.reasonsFill {
+  position: absolute;
+  inset: 0;
+}
+
+.reasonsFill img {
+  object-fit: cover;
+  transform: scale(calc(1.12 - var(--r) * 0.12));
+}
+
+/* the picture dims a little as the dome comes up over it */
+.reasonsFill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(19 14 8 / calc(var(--r) * 0.42));
+}
+
+.dome {
+  position: relative;
+  z-index: 1;
+  width: min(1500px, 150vw);
+  margin: -62svh auto 0;
+  margin-left: 50%;
+  padding: 0 0 clamp(80px, 12svh, 140px);
+  border-radius: 50% 50% 0 0 / min(750px, 75vw) min(750px, 75vw) 0 0;
+  background: var(--paper);
+  text-align: center;
+  transform: translateX(-50%) translateY(calc((1 - var(--r)) * 30svh));
+}
+
+.arc {
+  display: block;
+  width: min(1000px, 100vw);
+  margin: 0 auto;
+  overflow: visible;
+  /* the title swings into place along the curve as the dome rises */
+  transform: rotate(calc((1 - var(--r)) * -26deg + (var(--p, 0) - 0.5) * 8deg));
+  transform-origin: 50% 100%;
+  opacity: clamp(0, calc(var(--r) * 1.5), 1);
+}
+
+.arc text {
+  font: 400 54px var(--serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--paper-ink);
+}
+
+.domeMark {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 18px auto 0;
+  object-fit: contain;
+}
+
+.reasonList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 72px);
+  max-width: 1100px;
+  margin: clamp(40px, 7svh, 80px) auto 0;
+  padding: 0 var(--pad);
+  list-style: none;
+}
+
+.reasonList li {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+/* a thin rule above each reason, under its numeral */
+.reasonList span {
+  position: relative;
+  padding-bottom: 14px;
+  font: 400 clamp(20px, 1.6vw, 26px) / 1 var(--brand);
+  color: var(--gold-deep);
+}
+
+/* the gold rule under each numeral */
+.reasonList span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--gold);
+}
+
+.reasonList h3 {
+  font: 400 clamp(26px, 2.2vw, 38px) / 1.05 var(--serif);
+}
+
+.reasonList p {
+  max-width: 28ch;
+  font: 400 clamp(14px, 1.05vw, 17px) / 1.6 var(--clean);
+  color: var(--quiet);
+}
+
+/* ---------- Highlights: numbered entries stepping from side to side ---------- */
+.highlights {
+  padding: clamp(100px, 16svh, 180px) var(--pad) clamp(80px, 12svh, 140px);
+}
+
+.highlightsHead {
+  display: grid;
+  gap: 14px;
+  max-width: 1320px;
+  margin: 0 auto clamp(56px, 10svh, 120px);
+  font: 400 clamp(46px, 6vw, 110px) / 0.98 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.zig {
+  display: grid;
+  gap: clamp(60px, 12svh, 150px);
+  max-width: 1320px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.zigItem {
+  display: grid;
+  grid-template-columns: minmax(180px, 22vw) minmax(0, 340px);
+  gap: clamp(22px, 2.6vw, 44px);
+  align-items: start;
+}
+
+/* every other one steps over to the right */
+.zigItem:nth-child(4n + 1) {
+  margin-left: 8%;
+}
+
+.zigItem:nth-child(4n + 2) {
+  margin-left: 46%;
+}
+
+.zigItem:nth-child(4n + 3) {
+  margin-left: 22%;
+}
+
+.zigItem:nth-child(4n + 4) {
+  margin-left: 58%;
+}
+
+.zigPic {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #e9e0d0;
+}
+
+.zigPic img {
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+.zigWords h3 {
+  margin: 14px 0 12px;
+  font: 400 clamp(26px, 2.3vw, 40px) / 1.05 var(--serif);
+}
+
+.zigWords p {
+  font: 400 clamp(14px, 1.05vw, 16px) / 1.6 var(--clean);
+  color: var(--quiet);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the heading slides in from the left as it comes up */
+    .highlightsHead {
+      animation: slide linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    /* each picture is uncovered from the foot up, and drifts inside its frame */
+    .zigPic {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 40%;
+    }
+
+    .zigPic img {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+
+    /* then its number, title and line rise in one after another */
+    .zigWords > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 38%;
+    }
+
+    .zigWords > :nth-child(2) {
+      animation-range: entry 45% cover 42%;
+    }
+
+    .zigWords > :nth-child(3) {
+      animation-range: entry 60% cover 46%;
+    }
+
+    /* the three reasons rise in one after another, each rule drawn out from the middle */
+    .reasonList li {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .reasonList li:nth-child(2) {
+      animation-range: entry 15% cover 34%;
+    }
+
+    .reasonList li:nth-child(3) {
+      animation-range: entry 30% cover 38%;
+    }
+
+    .reasonList span::after {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 40%;
+    }
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-6vw);
+  }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.12) translateY(-7%);
+  }
+
+  to {
+    transform: scale(1.12) translateY(7%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+
+/* ---------- Quote: a large quotation, then the name running across ---------- */
+.quote {
+  padding: clamp(100px, 16svh, 180px) 0 clamp(60px, 10svh, 120px);
+  overflow: hidden;
+}
+
+.quoteText {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  text-align: center;
+}
+
+.quoteText {
+  --t: clamp(0, calc((var(--p, 0) - 0.04) / 0.3), 1);
+}
+
+.quoteText p {
+  font: 400 clamp(32px, 3.8vw, 68px) / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.quoteText footer {
+  margin-top: 26px;
+  font: 600 clamp(10px, 0.8vw, 12px) / 1.2 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.giant {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin-top: clamp(50px, 9svh, 110px);
+  white-space: nowrap;
+  font: 500 clamp(110px, 15vw, 270px) / 1 var(--brand);
+  letter-spacing: 0.02em;
+  color: var(--logo-ink);
+  transform: translateX(calc(var(--p, 0) * -45% + 5%));
+  will-change: transform;
+}
+
+.giant i {
+  width: 0.14em;
+  height: 0.14em;
+  margin: 0 0.4em;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* ---------- Space: a dome rising over the lounge, the words inside ---------- */
+.space {
+  --s: clamp(0, calc(var(--p, 0) * 1.5), 1); /* the dome rises */
+  --w: clamp(
+    0,
+    calc((var(--p, 0) - 0.5) * 3.4),
+    1
+  ); /* the script words are written in */
+  height: 240vh;
+}
+
+.spacePic {
+  position: absolute;
+  inset: 0;
+}
+
+.spacePic img {
+  object-fit: cover;
+  transform: scale(calc(1.15 - var(--s) * 0.1));
+}
+
+.spaceDome {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  display: grid;
+  place-items: start center;
+  width: max(115vw, 125svh);
+  aspect-ratio: 1;
+  padding-top: clamp(70px, 14svh, 150px);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translate(-50%, calc(var(--s) * -84svh));
+  will-change: transform;
+}
+
+.spaceDome h2 {
+  display: grid;
+  justify-items: center;
+  font: 400 clamp(64px, 9vw, 170px) / 0.9 var(--serif);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* each line trails the dome a little, the later ones further */
+.spaceDome h2 span {
+  transform: translateY(calc((1 - var(--s)) * var(--i) * 16svh));
+  opacity: clamp(0, calc(var(--s) * 2.2 - var(--i) * 0.5), 1);
+}
+
+.spaceDome em {
+  margin-top: -0.12em;
+  padding: 0 0.15em;
+  clip-path: inset(-0.3em calc((1 - var(--w)) * 100%) -0.3em 0);
+  font: 400 clamp(76px, 10vw, 190px) / 1 var(--script);
+  text-transform: none;
+  color: var(--gold-deep);
+}
+
+/* ---------- phones, and tablets held upright ---------- */
+@media (max-aspect-ratio: 9 / 10), (max-width: 860px) {
+  .statementWords {
+    grid-template-columns: 1fr;
+  }
+
+  .grow {
+    clip-path: inset(
+      calc(55% - var(--q) * 55%) calc(14% - var(--q) * 14%)
+        calc(10% - var(--q) * 10%) calc(14% - var(--q) * 14%)
+    );
+  }
+
+  .dome {
+    width: 190vw;
+    margin-top: -45svh;
+  }
+
+  .arc text {
+    font-size: 44px;
+    letter-spacing: 0.02em;
+  }
+
+  .reasonList {
+    grid-template-columns: 1fr;
+  }
+
+  .zigItem,
+  .zigItem:nth-child(n) {
+    grid-template-columns: 1fr;
+    max-width: 78%;
+  }
+
+  .zigItem:nth-child(odd) {
+    margin-left: 0;
+  }
+
+  .zigItem:nth-child(even) {
+    margin-left: 22%;
+  }
+
+  .spaceDome {
+    width: 170vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statement,
+  .space {
+    height: auto;
+  }
+
+  .statement .stick,
+  .space .stick {
+    position: relative;
+  }
+}

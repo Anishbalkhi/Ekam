@@ -8,10 +8,30 @@
   --mist: rgba(243, 239, 230, 0.72);
   --pad: clamp(18px, 3.2vw, 60px);
   position: relative;
+  z-index: 2;
   isolation: isolate;
   overflow: hidden;
+  /* it rises over the last section with a rounded top that flattens as it arrives */
+  margin-top: -14svh;
+  border-radius: 50% 50% 0 0 / 14svh 14svh 0 0;
   background: var(--logo-ink);
   color: var(--porcelain);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .foot {
+      animation: flatten linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes flatten {
+  to {
+    border-radius: 0 0 0 0 / 0 0 0 0;
+  }
 }
 
 /* ---------- the house at night ---------- */

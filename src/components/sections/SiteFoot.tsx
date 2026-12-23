@@ -1,16 +1,17 @@
 import Image from "next/image";
 import RoomLink from "@/components/RoomLink";
+import { FLOW } from "@/content/site";
 import styles from "./SiteFoot.module.css";
 
 /*
-  The end of the page: the gold logo and the invitation to visit, then the
-  house lit at night (the last view of section 3, taken from the 3D model),
+  The end of the page, the last chapter of the flow: the gold logo and the
+  invitation to visit, then the house lit at night (taken from the 3D model),
   rising out of the dark under them. "Book a visit" in the top
   bar lands here (#contact).
 
   Over the foot of the picture, the company's name set as the logo sets it
   (EKAM between fine gold rules, the full name under it, a gold diamond),
-  then one quiet line: links back to the sections and straight to each room, the
+  then one quiet line: links back to each chapter of the page and straight to each room, the
   copyright and the way back to the top.
 
   Ekam's phone number, email and office address are not known yet: fill them
@@ -25,11 +26,8 @@ const CONTACT = {
   address: "", // the office address, one line
 };
 
-const LINKS = [
-  { label: "Walk-through", href: "#top" },
-  { label: "Room by room", href: "#rooms" },
-  { label: "Outside", href: "#outside" },
-];
+/* the menu follows the page's flow (FLOW in content/site.ts): each chapter given a menu name */
+const LINKS = FLOW.flatMap((c) => (c.menu ? [{ label: c.menu, href: `#${c.id}` }] : []));
 
 const ROOMS = [
   { label: "Lounge", to: "lounge" },
@@ -68,8 +66,7 @@ export default function SiteFoot() {
         />
         <h2 className={styles.head}>Book a visit</h2>
         <p className={styles.text}>
-          See the house for yourself: the rooms, the garden and the terrace on
-          the roof.
+          See an Ekam home for yourself: walk the rooms, meet the team and ask us anything.
         </p>
         <div className={styles.acts}>
           <a className={styles.main} href="#top">
