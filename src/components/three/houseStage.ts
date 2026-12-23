@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { LEGS, headingFor, nearestStop, roomAt } from "@/lib/walk";
 import { setFilmCurve } from "./houseLook";
 import { addRoofDeck } from "./roofDeck";
-import { FLOOR, FOG, HOUSE_BOX, buildHouse, type House } from "./houseScene";
+import { FLOOR, FOG, HOUSE_BOX, buildHouse, warmUp, type House } from "./houseScene";
 
 /*
   Draws the house and walks the camera through it.
@@ -16,7 +16,8 @@ import { FLOOR, FOG, HOUSE_BOX, buildHouse, type House } from "./houseScene";
   the open glass door to the lounge, round to the kitchen, then through to the
   suite. It moves along three legs and rests between them (see lib/walk.ts).
 
-  The section is told where the walk has got to: --p (0 to 1), data-room (the
+  The section is told where the walk has got to: --p (0 to 1, set only on the
+  parts marked data-follow, which are all that use it), data-room (the
   room whose card should show, empty between rooms), data-at (the place the
   camera is in, for the tour control) and data-to (the stop it is heading for).
 
@@ -24,6 +25,12 @@ import { FLOOR, FOG, HOUSE_BOX, buildHouse, type House } from "./houseScene";
   When nothing moves, only the flicker of the fire is redrawn, a few times a
   second; with reduced motion nothing is redrawn at all.
 */
+
+/* run a piece of work once the browser is idle */
+const later = (fn: () => void) => {
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fn, { timeout: 400 });
+  else setTimeout(fn, 60);
+};
 
 export type HouseStageOptions = {
   /** The hero's tall section. How far it has been scrolled sets how far the camera has walked. */
@@ -34,6 +41,8 @@ export type HouseStageOptions = {
   onReady: () => void;
   /** The house could not be fetched or drawn. */
   onFail: () => void;
+  /** Drawn again after being put away: no opening move, and the camera starts where the page is scrolled to. */
+  settled?: boolean;
 };
 
 export type HouseStage = {
@@ -87,6 +96,8 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   let sharpness = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(sharpness);
+  /* checking each drawing program for mistakes makes the page wait for it; only worth it while building the site */
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(FOG, 1);
   setFilmCurve(renderer);
   renderer.toneMappingExposure = 1.12;
@@ -106,10 +117,14 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
   let shown = -1;
   let room = "";
   let at = "";
-  let settleAt = opts.reduceMotion ? -SETTLE_SECONDS : Infinity; // time the camera starts to settle in
-  let settle = opts.reduceMotion ? 1 : 0;
+  let settleAt = opts.reduceMotion || opts.settled ? -SETTLE_SECONDS : Infinity; // time the camera starts to settle in
+  let settle = opts.reduceMotion || opts.settled ? 1 : 0;
+  let snap = !!opts.settled; // start where the page is scrolled to, without walking there
+  /* the only parts of the page that follow the walk (see data-follow in HeroHouse.tsx): telling only them keeps the browser from re-checking the whole section's styles every frame */
+  const follow = [...opts.section.querySelectorAll<HTMLElement>("[data-follow]")];
   let last = 0;
   let ready = false;
+  let live = false; // set up and drawing
   let onScreen = true;
   let raf = 0;
   const mouse = { x: 0, y: 0 };
@@ -254,9 +269,40 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     }
   }
 
+  /* tells the page where the walk has got to: the fades, the room card, the tour control and the line at the bottom */
+  function tell() {
+    shown = walked;
+    for (const e of follow) e.style.setProperty("--p", walked.toFixed(4));
+    const nowRoom = roomAt(walked);
+    if (nowRoom !== room) opts.section.dataset.room = room = nowRoom;
+    const nowAt = nearestStop(walked);
+    if (nowAt !== at) {
+      opts.section.dataset.at = at = nowAt;
+      for (const step of opts.section.querySelectorAll("nav [data-stop]")) {
+        if (step.getAttribute("data-stop") === at) step.setAttribute("aria-current", "step");
+        else step.removeAttribute("aria-current");
+      }
+    }
+    const nowTo = headingFor(walked, forward);
+    if (nowTo !== to) opts.section.dataset.to = to = nowTo;
+  }
+
+  /* drawn again after being put away: the words match the scroll at once, while the house is still being set up */
+  if (opts.settled) {
+    const box = opts.section.getBoundingClientRect();
+    const run = box.height - window.innerHeight;
+    walked = run > 4 ? clamp01(-box.top / run) : 0;
+    tell();
+  }
+
   function frame(now: number) {
+    /* off screen the loop stops altogether; the watcher below starts it again */
+    if (!onScreen) {
+      raf = 0;
+      return;
+    }
     raf = requestAnimationFrame(frame);
-    if (!onScreen || !house) return;
+    if (!house) return;
     const t = now / 1000;
     /* a long gap (the tab was in the background) is caught up in a step or two, not replayed */
     const dt = Math.min(0.25, last ? t - last : 0.016);
@@ -267,26 +313,12 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
     const run = box.height - window.innerHeight;
     const target = run > 4 ? clamp01(-box.top / run) : 0;
     const before = walked;
-    if (opts.reduceMotion) walked = target;
+    if (opts.reduceMotion || snap) walked = target;
     else walked += (target - walked) * (1 - Math.exp(-dt * 7));
+    snap = false;
     if (Math.abs(target - walked) < 0.0003) walked = target;
     if (Math.abs(walked - before) > 0.00002) forward = walked > before;
-    if (Math.abs(walked - shown) > 0.0004) {
-      shown = walked;
-      opts.section.style.setProperty("--p", walked.toFixed(4));
-      const nowRoom = roomAt(walked);
-      if (nowRoom !== room) opts.section.dataset.room = room = nowRoom;
-      const nowAt = nearestStop(walked);
-      if (nowAt !== at) {
-        opts.section.dataset.at = at = nowAt;
-        for (const step of opts.section.querySelectorAll("nav [data-stop]")) {
-          if (step.getAttribute("data-stop") === at) step.setAttribute("aria-current", "step");
-          else step.removeAttribute("aria-current");
-        }
-      }
-      const nowTo = headingFor(walked, forward);
-      if (nowTo !== to) opts.section.dataset.to = to = nowTo;
-    }
+    if (Math.abs(walked - shown) > 0.0004) tell();
 
     if (settle < 1) settle = clamp01((t - settleAt) / SETTLE_SECONDS);
     if (!opts.reduceMotion) {
@@ -335,7 +367,15 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
       ready = true;
       host.appendChild(renderer.domElement);
       opts.onReady();
-    } else if (unsettled) unsettled = house.settle();
+      /* the reflections are worked out a step at a time while the browser is idle, not inside frames of the walk */
+      const settleStep = () => {
+        if (gone || !house) return;
+        unsettled = house.settle();
+        if (unsettled) later(settleStep);
+        else drawn = "";
+      };
+      later(settleStep);
+    }
   }
 
   function onPointerMove(ev: PointerEvent) {
@@ -371,6 +411,10 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
   sizeWatcher.observe(host);
   const viewWatcher = new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1].isIntersecting;
+    if (onScreen && !raf && live && !gone) {
+      snap = true; // back after being away: be where the page is, rather than walk there through the rooms
+      raf = requestAnimationFrame(frame);
+    }
   });
   viewWatcher.observe(host);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -380,11 +424,15 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
   host.addEventListener("pointercancel", onDrop);
 
   buildHouse(renderer, scene, { wideFont, stopped: () => gone }).then(
-    (built) => {
+    async (built) => {
       if (gone) return built.dispose();
       house = built;
       addRoofDeck(scene, built);
       layout();
+      /* the roof terrace's pictures and drawing programs too, before the first frame */
+      await warmUp(renderer, scene, camera);
+      if (gone) return;
+      live = true;
       raf = requestAnimationFrame(frame);
     },
     (why) => {
@@ -409,7 +457,7 @@ export function createHouseStage(host: HTMLElement, opts: HouseStageOptions): Ho
       host.removeEventListener("pointerup", onDrop);
       host.removeEventListener("pointercancel", onDrop);
       house?.dispose();
-      opts.section.style.removeProperty("--p");
+      for (const e of follow) e.style.removeProperty("--p");
       const seen = new Set<THREE.Material>();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;

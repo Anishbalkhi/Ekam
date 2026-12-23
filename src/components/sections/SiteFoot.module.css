@@ -1,0 +1,276 @@
+/*
+  The footer: the logo's dark ground, words in porcelain, the logo's gold for
+  fine lines and the marks you can press. Headline and description are set as
+  in section 1's room cards.
+*/
+.foot {
+  --porcelain: #f3efe6;
+  --mist: rgba(243, 239, 230, 0.66);
+  --cream: #efe2b6;
+  --pad: clamp(18px, 3.2vw, 60px);
+  --gx: clamp(84px, 8.6vw, 168px);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(80px, 14svh, 160px) var(--pad) 0;
+  background: var(--logo-ink);
+  color: var(--porcelain);
+}
+
+/* a fine gold line where the footer begins */
+.foot::before {
+  content: "";
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+  opacity: 0.55;
+}
+
+.reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Book a Visit ---------- */
+.head {
+  font: 400 clamp(56px, 6.4vw, 120px) / 1 var(--serif);
+  letter-spacing: -0.012em;
+}
+
+.head span {
+  display: block;
+  white-space: nowrap;
+}
+
+.head span + span {
+  margin-top: -0.14em;
+  padding-left: var(--gx);
+}
+
+.text {
+  margin-top: clamp(18px, 2vw, 28px);
+  padding-left: var(--gx);
+  max-width: calc(32ch + var(--gx));
+  font: 400 clamp(14.5px, 1.04vw, 16.5px) / 1.6 var(--clean);
+  color: var(--mist);
+  text-wrap: pretty;
+}
+
+/* ---------- the name, the links, the ways to get in touch ---------- */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: 40px clamp(32px, 5vw, 96px);
+  margin-top: clamp(64px, 11svh, 128px);
+  padding-top: clamp(28px, 4svh, 44px);
+  border-top: 1px solid rgba(243, 239, 230, 0.12);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.emblem {
+  width: clamp(72px, 6vw, 104px);
+  height: auto;
+}
+
+.name b {
+  display: block;
+  font: 500 clamp(18px, 1.5vw, 25px) / 1 var(--brand);
+  letter-spacing: 0.18em;
+}
+
+.name i {
+  display: block;
+  margin-top: 8px;
+  font: 550 clamp(9.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font: 400 clamp(14.5px, 1.04vw, 16.5px) / 1.4 var(--clean);
+}
+
+.label {
+  margin-bottom: 6px;
+  font: 550 clamp(9.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+}
+
+.col a,
+.end a {
+  color: var(--porcelain);
+  text-decoration: none;
+  background: linear-gradient(var(--gold-hi), var(--gold-hi)) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--ease), color 0.25s;
+}
+
+/* a larger, unseen area to tap: over 30 px tall, though the words look the same */
+.col a,
+.end a {
+  position: relative;
+}
+
+.col a::after,
+.end a::after {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+}
+
+.col a:hover,
+.col a:focus-visible,
+.end a:hover,
+.end a:focus-visible {
+  color: var(--gold-hi);
+  background-size: 100% 1px;
+}
+
+.col p {
+  color: var(--mist);
+}
+
+/* ---------- EKAM, huge, with "signature" across it ---------- */
+.word {
+  position: relative;
+  margin-top: clamp(48px, 9svh, 110px);
+  line-height: 0.78;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.word b {
+  display: block;
+  font: 800 25.5vw / 0.78 var(--wide);
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, rgba(239, 226, 182, 0.24), rgba(239, 226, 182, 0.05) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.04em;
+}
+
+.word i {
+  position: absolute;
+  right: 9%;
+  top: 2%;
+  font: 400 clamp(54px, 8.4vw, 170px) / 1 var(--script);
+  font-style: normal;
+  color: var(--cream);
+  transform: rotate(-6deg);
+}
+
+/* the word rises a little as the footer comes into view, where the browser can tie it to the scroll */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word b {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .word i {
+      animation: write linear both;
+      animation-timeline: view();
+      animation-range: entry 40% entry 100%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(30%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-30% 100% -30% 0);
+  }
+  to {
+    clip-path: inset(-30% 0 -30% 0);
+  }
+}
+
+/* ---------- the last line ---------- */
+.end {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0 max(22px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(243, 239, 230, 0.12);
+  font: 400 13px / 1.4 var(--clean);
+  color: var(--mist);
+}
+
+.end a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.end svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* ---------- phones, and tablets held upright ---------- */
+@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+  .foot {
+    --pad: 16px;
+    --gx: clamp(44px, 13vw, 96px);
+  }
+
+  .head {
+    font-size: clamp(46px, 14vw, 76px);
+  }
+
+  .text {
+    padding-left: 0;
+  }
+
+  .cols {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+
+  .word i {
+    right: 4%;
+    top: -14%;
+  }
+
+  .end {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}

@@ -169,6 +169,37 @@ void main() {
 }`,
 };
 
+/* ---------- handing work to the graphics chip without freezing the page ---------- */
+
+/** Gives the browser a moment to draw and answer the visitor between two pieces of heavy work. */
+export const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
+
+/**
+  Sends every picture in the scene to the graphics chip, one picture per
+  moment, then has every drawing program built in the background
+  (compileAsync), so neither happens in one long stall, nor later, in the
+  first frame that needs it.
+*/
+export async function warmUp(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const sent = new Set<THREE.Texture>();
+  const keep = (v: unknown) => {
+    if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) sent.add(v);
+  };
+  scene.traverse((o) => {
+    const mats = (o as THREE.Mesh).material;
+    if (!mats) return;
+    for (const m of Array.isArray(mats) ? mats : [mats]) {
+      for (const v of Object.values(m)) keep(v);
+      for (const u of Object.values((m as THREE.ShaderMaterial).uniforms ?? {})) keep(u.value);
+    }
+  });
+  for (const t of sent) {
+    renderer.initTexture(t);
+    await breathe();
+  }
+  await renderer.compileAsync(scene, camera);
+}
+
 /* ---------- the scene ---------- */
 export async function buildHouse(
   renderer: THREE.WebGLRenderer,
@@ -276,7 +307,7 @@ export async function buildHouse(
       scene.add(m);
     }
   }
-
+  await breathe();
 
   /* ---- a soft glow round the lamps ---- */
   const glows: THREE.Sprite[] = [];
@@ -400,20 +431,8 @@ export async function buildHouse(
     comes into view, and the walk stops for a third of a second as it enters
     each new part of the house.
   */
-  const sent = new Set<THREE.Texture>();
-  const keep = (v: unknown) => {
-    if (v instanceof THREE.Texture && !(v as THREE.CubeTexture).isCubeTexture) sent.add(v);
-  };
-  scene.traverse((o) => {
-    const mats = (o as THREE.Mesh).material;
-    if (!mats) return;
-    for (const m of Array.isArray(mats) ? mats : [mats]) {
-      for (const v of Object.values(m)) keep(v);
-      for (const u of Object.values((m as THREE.ShaderMaterial).uniforms ?? {})) keep(u.value);
-    }
-  });
-  for (const t of sent) renderer.initTexture(t);
-  await renderer.compileAsync(scene, new THREE.PerspectiveCamera());
+  await breathe();
+  await warmUp(renderer, scene, new THREE.PerspectiveCamera());
   if (opts.stopped()) {
     gone = true;
     kit.dispose();

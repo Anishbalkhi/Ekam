@@ -121,11 +121,17 @@ export default function Rooms() {
 
       a!.style.transform = `translateZ(calc(var(--d) * -1)) rotateX(${t * 90}deg)`;
       b!.style.transform = `translateZ(calc(var(--d) * -1)) rotateX(${t * -90}deg)`;
+      /* only faces whose shade or visibility actually changed are touched, so the browser re-checks as little as it can */
       for (const set of [facesA, facesB]) {
         set.forEach((face, i) => {
           const d = Math.abs(t - i);
-          face.style.setProperty("--dim", Math.min(0.6, d * 0.72).toFixed(3));
-          face.style.visibility = d < 1 ? "visible" : "hidden";
+          const dim = Math.min(0.6, d * 0.72).toFixed(3);
+          const seen = d < 1 ? "visible" : "hidden";
+          if (face.dataset.dim !== dim) {
+            face.dataset.dim = dim;
+            face.style.setProperty("--dim", dim);
+          }
+          if (face.style.visibility !== seen) face.style.visibility = seen;
         });
       }
       if (!resting) raf = requestAnimationFrame(frame);
@@ -140,6 +146,7 @@ export default function Rooms() {
         if (!near.isIntersecting) return;
         early.disconnect();
         for (const img of el.querySelectorAll("img")) {
+          if (!img.parentElement?.offsetWidth) continue; // not shown on this screen (the arches on a phone)
           img.loading = "eager";
           img.decode().catch(() => {});
         }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { mark, when } from "@/lib/boot";
+import { roomyDevice } from "@/lib/device";
 import type { HouseStage } from "./houseStage";
 import styles from "./canvas.module.css";
 
@@ -10,10 +11,12 @@ import styles from "./canvas.module.css";
   page is interactive. If WebGL is not available the hero is marked data-no3d
   and shows a flat still instead.
 
-  Once the visitor is more than two screens past the hero, the house is put
-  away (section 3 draws its own copy, and two at once would double what the
-  graphics chip holds); the still stands in, and the house is drawn again as
-  the visitor comes back within two screens.
+  On a device short of memory (see lib/device.ts), once the visitor is more
+  than two screens past the hero, the house is put away (section 3 draws its
+  own copy, and two at once would double what the graphics chip holds); the
+  still stands in, and the house is drawn again, already settled where the
+  page is scrolled to, as the visitor comes back within two screens.
+  Elsewhere it stays, stopped while off screen, so coming back costs nothing.
 */
 export default function HouseCanvas() {
   const host = useRef<HTMLDivElement>(null);
@@ -27,6 +30,8 @@ export default function HouseCanvas() {
     let cancelled = false;
     let stage: HouseStage | undefined;
     let stopWaiting = () => {};
+    let builds = 0;
+    const roomy = roomyDevice();
 
     const fallBack = () => {
       if (cancelled) return;
@@ -43,6 +48,7 @@ export default function HouseCanvas() {
         stage = createHouseStage(el, {
           section,
           reduceMotion,
+          settled: builds++ > 0,
           onReady: () => {
             /* the loading screen or the rescue line in app/layout.tsx may have given up on a slow line */
             section.removeAttribute("data-no3d");
@@ -64,7 +70,7 @@ export default function HouseCanvas() {
     const near = new IntersectionObserver(
       (entries) => {
         const close = entries[entries.length - 1].isIntersecting;
-        if (!close && stage) {
+        if (!close && stage && !roomy) {
           section?.setAttribute("data-still", "");
           stage.dispose();
           stage = undefined;

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { ViewId } from "@/components/three/flyPath";
 import type { FlyStage } from "@/components/three/flyStage";
+import { roomyDevice } from "@/lib/device";
 import styles from "./Flyover.module.css";
 
 /*
@@ -43,6 +44,7 @@ export default function Flyover() {
     let stage: FlyStage | undefined;
     let cancelled = false;
     let starting = false;
+    const roomy = roomyDevice();
 
     const start = () => {
       starting = true;
@@ -65,12 +67,12 @@ export default function Flyover() {
       );
     };
 
-    /* draw the house when the section is within a screen and a half; put it away when it is further off */
+    /* draw the house when the section is within a screen and a half; on a device short of memory, put it away when it is further off */
     const near = new IntersectionObserver(
       (entries) => {
         const close = entries[entries.length - 1].isIntersecting;
         if (close && !stage && !starting && !el.hasAttribute("data-no3d")) start();
-        else if (!close && stage) {
+        else if (!close && stage && !roomy) {
           stage.dispose();
           stage = undefined;
           el.removeAttribute("data-ready");
@@ -96,7 +98,7 @@ export default function Flyover() {
           role="img"
           aria-label="A 3D picture of the house seen from above, then its roof terrace, the front, the tall block's end, the back and the glass end, and last its front corner at dusk, as the page scrolls."
         />
-        <div className={styles.veil} aria-hidden="true" />
+        <div className={styles.veil} data-follow aria-hidden="true" />
         <div className={styles.shade} aria-hidden="true" />
         <div className={styles.words}>
           {VIEW_WORDS.map((v) => (

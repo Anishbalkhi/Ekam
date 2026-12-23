@@ -89,7 +89,7 @@ export default function HeroHouse() {
         <div className={styles.fallback} aria-hidden="true" />
 
         {/* darkens the picture behind the top bar and behind the heading, so the words stay readable */}
-        <div className={styles.shade} aria-hidden="true">
+        <div className={styles.shade} data-follow aria-hidden="true">
           <i />
         </div>
 
@@ -135,7 +135,7 @@ export default function HeroHouse() {
           </p>
           <p className={styles.cannot}>The 3D walk-through cannot run in this browser.</p>
         </div>
-        <p className={styles.script} aria-hidden="true">
+        <p className={styles.script} data-follow aria-hidden="true">
           <span>signature</span>
         </p>
 

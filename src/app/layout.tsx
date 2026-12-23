@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Cinzel, DM_Serif_Display, Manrope, Mrs_Saint_Delafield } from "next/font/google";
+import { preload } from "react-dom";
 import "./globals.css";
 
 /* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
@@ -44,6 +45,10 @@ export const viewport: Viewport = {
 const RESCUE = `setTimeout(function(){var r=document.documentElement;if(r.dataset.stage!=="revealed"){var s=document.getElementById("top");if(s&&!s.querySelector("canvas"))s.setAttribute("data-no3d","");r.classList.remove("lock");r.dataset.stage="revealed"}},12000)`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  /* the 3D house and the decoder for its packed shapes: asked for as the page starts, not once its scripts have run */
+  preload("/house/house.glb", { as: "fetch", crossOrigin: "anonymous" });
+  preload("/draco/draco_wasm_wrapper.js", { as: "fetch", crossOrigin: "anonymous" });
+  preload("/draco/draco_decoder.wasm", { as: "fetch", crossOrigin: "anonymous" });
   return (
     /* suppressHydrationWarning: RESCUE may have marked this element before React got to it */
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${clean.variable}`}>

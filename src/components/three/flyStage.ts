@@ -3,7 +3,7 @@ import { LEGS, cameraFor, flightFor, orbitAt, viewAt, type Orbit } from "./flyPa
 import { groundAt, seeded } from "./houseLand";
 import { setFilmCurve } from "./houseLook";
 import { addRoofDeck } from "./roofDeck";
-import { buildHouse, type House } from "./houseScene";
+import { breathe, buildHouse, warmUp, type House } from "./houseScene";
 
 /*
   Section 3: the flight over the house.
@@ -20,9 +20,9 @@ import { buildHouse, type House } from "./houseScene";
   more shrubs and trees, broader light and dark patches across the meadow,
   and drifting cloud.
 
-  The section is told where the flight has got to: --p (0 to 1), --in (0 as
-  the section's top comes in at the bottom of the screen, 1 once it fills it)
-  and data-view (the view whose words show).
+  The section is told where the flight has got to: data-view (the view whose
+  words show); and its veil (the part marked data-follow) --in, 0 as the
+  section's top comes in at the bottom of the screen, 1 once it fills it.
 */
 
 export type FlyStageOptions = {
@@ -134,6 +134,8 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   let sharpness = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(sharpness);
+  /* checking each drawing program for mistakes makes the page wait for it; only worth it while building the site */
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(GROUND, 1);
   setFilmCurve(renderer);
   renderer.toneMappingExposure = 1.12;
@@ -146,10 +148,14 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
   let house: House | null = null;
   let gone = false;
   let ready = false;
+  let live = false; // set up and drawing
   let onScreen = false;
+  const veil = opts.section.querySelector<HTMLElement>("[data-follow]");
+  const words = [...opts.section.querySelectorAll<HTMLElement>("[data-for]")];
   let raf = 0;
   let last = 0;
   let flown = 0;
+  let snap = true; // start where the page is scrolled to, and again after being off screen, rather than fly there
   let shownP = -1;
   let shownIn = -1;
   let view = "";
@@ -172,7 +178,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
   }
 
   /* ---------- what only this flight adds to the scene ---------- */
-  function dressUp(h: House) {
+  async function dressUp(h: House) {
     /* a standing-seam roof over every flat roof, which from above was a plain dark slab */
     const roofTris: number[] = [];
     const flue: number[] = [];
@@ -229,6 +235,8 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       scene.add(pipe, cap);
     }
 
+    await breathe();
+
     /* a soft shadow where the house meets the ground */
     const shade = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -244,6 +252,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     const m4 = new THREE.Matrix4();
     const at = new THREE.Vector3();
     const tone = new THREE.Color();
+    const mix = new THREE.Color(); // reused for every blade and leaf, rather than a new colour each
     const rand = seeded(23);
     scene.traverse((o) => {
       const mesh = o as THREE.InstancedMesh;
@@ -253,10 +262,10 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
           mesh.getMatrixAt(i, m4);
           at.setFromMatrixPosition(m4);
           mesh.getColorAt(i, tone);
-          if (leaves) tone.multiply(new THREE.Color(0.8 + 0.35 * rand(), 0.86 + 0.24 * rand(), 0.72 + 0.3 * rand()));
+          if (leaves) tone.multiply(mix.setRGB(0.8 + 0.35 * rand(), 0.86 + 0.24 * rand(), 0.72 + 0.3 * rand()));
           else {
             const f = patch(at.x, at.z);
-            tone.multiply(new THREE.Color(0.74 + 0.5 * f, 0.8 + 0.36 * f, 0.78 + 0.22 * f));
+            tone.multiply(mix.setRGB(0.74 + 0.5 * f, 0.8 + 0.36 * f, 0.78 + 0.22 * f));
           }
           mesh.setColorAt(i, tone);
         }
@@ -276,6 +285,8 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
         colour.needsUpdate = true;
       }
     });
+
+    await breathe();
 
     /* a planted garden: low shrubs along the path and round the house, and a few more trees out in the land
        (all placed clear of the camera's path; see flyPath.ts) */
@@ -324,8 +335,13 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
 
   const eye = new THREE.Vector3();
   function frame(now: number) {
+    /* off screen the loop stops altogether; the watcher below starts it again */
+    if (!onScreen) {
+      raf = 0;
+      return;
+    }
     raf = requestAnimationFrame(frame);
-    if (!onScreen || !house) return;
+    if (!house) return;
     const t = now / 1000;
     const dt = Math.min(0.25, last ? t - last : 0.016);
     last = t;
@@ -334,18 +350,22 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     const run = box.height - window.innerHeight;
     const target = run > 4 ? clamp01(-box.top / run) : 0;
     const coming = clamp01(1 - box.top / window.innerHeight); // the section coming in from below
-    if (opts.reduceMotion) flown = target;
+    if (opts.reduceMotion || snap) flown = target;
     else flown += (target - flown) * (1 - Math.exp(-dt * 6));
+    snap = false;
     if (Math.abs(target - flown) < 0.0003) flown = target;
     if (Math.abs(flown - shownP) > 0.0004) {
       shownP = flown;
-      opts.section.style.setProperty("--p", flown.toFixed(4));
       const now = viewAt(flown);
-      if (now !== view) opts.section.dataset.view = view = now;
+      if (now !== view) {
+        opts.section.dataset.view = view = now;
+        /* a screen reader is given only the words that show, not all seven views at once */
+        for (const w of words) w.toggleAttribute("aria-hidden", w.dataset.for !== now);
+      }
     }
     if (Math.abs(coming - shownIn) > 0.002) {
       shownIn = coming;
-      opts.section.style.setProperty("--in", coming.toFixed(3));
+      veil?.style.setProperty("--in", coming.toFixed(3)); // only the veil uses it: see Flyover.module.css
     }
 
     /* the mouse leans the view a little, but not while it looks straight down, where it would slide the ground */
@@ -412,17 +432,26 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
   sizeWatcher.observe(host);
   const viewWatcher = new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1].isIntersecting;
+    if (onScreen && !raf && live && !gone) {
+      snap = true;
+      raf = requestAnimationFrame(frame);
+    }
   });
   viewWatcher.observe(host);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
 
   buildHouse(renderer, scene, { wideFont, stopped: () => gone }).then(
-    (built) => {
+    async (built) => {
       if (gone) return built.dispose();
       house = built;
-      dressUp(built);
+      /* each step gives the browser a moment, so the page keeps scrolling smoothly while this is set up */
+      await dressUp(built);
+      if (gone) return;
+      await breathe();
       addRoofDeck(scene, built);
       layout();
+      await warmUp(renderer, scene, camera);
+      if (gone) return;
       /* the reflections are worked out a step at a time while the browser is idle, before the section is reached,
          rather than in the first frames of the flight, where each step would be a visible stall */
       const settle = () => {
@@ -431,6 +460,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
         else drawn = "";
       };
       later(settle);
+      live = true;
       raf = requestAnimationFrame(frame);
     },
     (why) => {
@@ -448,7 +478,8 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       viewWatcher.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       house?.dispose();
-      opts.section.style.removeProperty("--p");
+      veil?.style.removeProperty("--in");
+      for (const w of words) w.removeAttribute("aria-hidden");
       opts.section.style.removeProperty("--in");
       const seen = new Set<THREE.Material>();
       scene.traverse((o) => {

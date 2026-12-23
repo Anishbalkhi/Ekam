@@ -307,7 +307,8 @@
   flex: none;
   width: clamp(64px, 5.8vw, 96px);
   aspect-ratio: 900 / 464;
-  background: url(/brand/ekam-emblem-lg.png) center / contain no-repeat;
+  /* 384 px wide: four times its widest size on screen, so sharp on any phone, at a fifth of the big file's weight */
+  background: url(/brand/ekam-emblem-md.webp) center / contain no-repeat;
   transition: transform 0.4s var(--ease);
 }
 
@@ -636,13 +637,12 @@
   display: none;
   position: absolute;
   inset: 0;
-  background: #4c5a70 url("/house/still.webp") 6% 50% / cover;
+  background: #4c5a70 url("/house/still.webp") 50% 50% / cover; /* centred, as the 3D view is */
 }
 
 @media (max-aspect-ratio: 9 / 10) {
   .fallback {
     background-image: url("/house/still-tall.webp");
-    background-position: 50% 40%;
   }
 }
 
