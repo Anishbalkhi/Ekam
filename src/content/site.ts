@@ -123,13 +123,14 @@ export const QUOTE = {
 
 /** A strip of photographs under the quote, sliding sideways as the page scrolls. Six to eight reads best. */
 export const STRIP = [
-  { image: "/photos/home-garden.webp", wide: true },
-  { image: "/rooms/photo-living.webp" },
-  { image: "/photos/home-about.webp" },
-  { image: "/rooms/photo-kitchen.webp", wide: true },
-  { image: "/photos/home-dusk.webp" },
-  { image: "/rooms/photo-bedroom.webp" },
-  { image: "/photos/home-light.webp", wide: true },
+  { image: "/photos/home-about.webp", label: "Entrances", tall: true },
+  { image: "/photos/strip-living.webp", label: "Living rooms" },
+  { image: "/photos/strip-bath.webp", label: "Bathrooms", tall: true },
+  { image: "/photos/home-garden.webp", label: "Gardens" },
+  { image: "/photos/strip-facade.webp", label: "Architecture" },
+  { image: "/photos/home-kitchen.webp", label: "Kitchens", tall: true },
+  { image: "/photos/strip-bedroom.webp", label: "Bedrooms" },
+  { image: "/photos/strip-poolstair.webp", label: "Pools and terraces" },
 ];
 
 /** The last word before the footer: a dome rises over a picture, the final words in the script hand. */

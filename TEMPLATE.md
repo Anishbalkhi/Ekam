@@ -15,7 +15,7 @@ not taking a house tour. The page moves one chapter at a time:
 | 02 | About | `about` | Who the developer is, in a few large lines. A project photo grows under them to fill the screen. | Realevate, About |
 | 03 | Our homes | `rooms` | How every home is planned, room by room, on two rolling boxes. | — |
 | 04 | Architecture | `flyover` | A flight round the show home, each view naming something the company designs for. | — |
-| 05 | Why Ekam | `reasons` | A project photo held on screen; a straight title on its dark side, the three reasons lighting one by one in a glass panel. | Era Residence (adapted) |
+| 05 | Why Ekam | `reasons` | Title and three reasons on the left, lighting one by one; a project photo opens as a framed picture on the right. | Era Residence (adapted) |
 | 06 | Amenities | `highlights` | Numbered amenities and features (01–04) stepping down the page from side to side. | Realevate, highlights |
 | 07 | Promise | `quote` | One line the developer stands by, then the name running across the screen. | Realevate |
 | 08 | Last word | `closing` | "The space to *live in*" in a dome that rises over a home's interior. | Era Residence |

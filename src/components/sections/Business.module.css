@@ -139,54 +139,58 @@
   --r2: clamp(0, calc((var(--p, 0) - 0.58) * 7), 1);
 }
 
+/* the photo opens as a framed picture on the right; the title sits top left
+   and the reasons below it, so the screen is balanced */
 .reasonsStage {
+  --q: clamp(0, calc(var(--p, 0) * 3.2), 1);
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(32px, 6vw, 120px);
-  padding: clamp(90px, 14svh, 150px) var(--pad) clamp(48px, 9svh, 96px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(36px, 5vw, 100px);
+  padding: clamp(80px, 12svh, 130px) var(--pad) clamp(40px, 7svh, 80px);
+  background: radial-gradient(60% 70% at 18% 30%, rgb(184 137 59 / 0.1), transparent 70%);
 }
 
 .reasonsFill {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--frame);
+  clip-path: inset(
+    calc((1 - var(--q)) * 16%) calc((1 - var(--q)) * 12%) round 22px
+  );
 }
 
 .reasonsFill img {
   object-fit: cover;
-  transform: scale(calc(1.14 - var(--p, 0) * 0.14));
+  transform: scale(calc(1.2 - var(--p, 0) * 0.2));
 }
 
-/* dark from the left and the foot, so the words read; the house stays clear top right */
 .reasonsFill::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(19 14 8 / 0.92) 0%,
-      rgb(19 14 8 / 0.7) 42%,
-      rgb(19 14 8 / 0.2) 75%
-    ),
-    linear-gradient(0deg, rgb(19 14 8 / 0.85) 0%, rgb(19 14 8 / 0) 55%);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 119, 0.2);
+  border-radius: inherit;
 }
 
 .reasonsHead {
-  position: relative;
-  align-self: end;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .reasonsTag {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: clamp(18px, 3svh, 30px);
+  margin-bottom: clamp(16px, 2.6svh, 28px);
   font: 600 12px var(--sans);
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -200,8 +204,8 @@
 }
 
 .reasonsHead h2 {
-  max-width: 11ch;
-  font: 400 clamp(44px, 6.2vw, 104px) / 0.98 var(--serif);
+  max-width: 13ch;
+  font: 400 clamp(40px, 4.6vw, 84px) / 1 var(--serif);
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -211,32 +215,39 @@
   color: var(--accent);
 }
 
-/* the reasons: rows under gold hairlines, each brightening and sliding in at its turn */
+/* the reasons: rows under gold hairlines, each brightening and sliding in at its turn,
+   a gold bar marking it once lit */
 .reasonList {
-  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
   display: grid;
-  padding: clamp(8px, 1.5svh, 16px) clamp(22px, 2.4vw, 40px);
   list-style: none;
-  border-radius: 18px;
-  background: rgb(19 14 8 / 0.62);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgba(226, 189, 119, 0.18);
-}
-
-.reasonList li:first-child {
-  border-top: 0;
+  border-bottom: 1px solid rgba(226, 189, 119, 0.22);
 }
 
 .reasonList li {
   --o: var(--r0);
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: clamp(18px, 2vw, 32px);
-  row-gap: 8px;
-  padding: clamp(18px, 3svh, 30px) 0;
-  border-top: 1px solid rgba(226, 189, 119, 0.25);
+  row-gap: 6px;
+  padding: clamp(14px, 2.4svh, 26px) 0 clamp(14px, 2.4svh, 26px) 20px;
+  border-top: 1px solid rgba(226, 189, 119, 0.22);
   opacity: calc(0.22 + var(--o) * 0.78);
-  transform: translateX(calc((1 - var(--o)) * 28px));
+  transform: translateX(calc((1 - var(--o)) * 24px));
+}
+
+.reasonList li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 28%;
+  bottom: 28%;
+  width: 2px;
+  background: var(--gold);
+  transform: scaleY(var(--o));
 }
 
 .reasonList li:nth-child(2) {
@@ -255,12 +266,12 @@
 }
 
 .reasonList h3 {
-  font: 400 clamp(24px, 2.1vw, 36px) / 1.1 var(--serif);
+  font: 400 clamp(22px, 1.9vw, 32px) / 1.1 var(--serif);
 }
 
 .reasonList p {
-  max-width: 42ch;
-  font: 400 clamp(14px, 1.05vw, 17px) / 1.6 var(--clean);
+  max-width: 44ch;
+  font: 400 clamp(14px, 1vw, 16px) / 1.6 var(--clean);
   color: var(--quiet);
 }
 
@@ -440,37 +451,63 @@
   color: var(--accent);
 }
 
-/* the strip of photographs: one row, sliding left as the page goes down */
+/* the strip of photographs: one even row, labelled, sliding left as the page goes down
+   until its last photo reaches the right edge; the ends fade into the ground */
+.stripView {
+  --h: clamp(240px, 50svh, 500px);
+  margin-top: clamp(56px, 10svh, 120px);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
 .strip {
   display: flex;
-  gap: clamp(12px, 1.4vw, 24px);
+  gap: clamp(14px, 1.6vw, 28px);
   width: max-content;
-  margin-top: clamp(50px, 9svh, 110px);
-  padding-left: 6vw;
-  transform: translateX(calc(var(--p, 0) * -38%));
+  padding: 0 7vw;
+  list-style: none;
+  transform: translateX(calc(var(--p, 0) * (100vw - 100%)));
   will-change: transform;
 }
 
 .stripPic {
-  position: relative;
   flex: none;
-  width: clamp(200px, 22vw, 400px);
-  aspect-ratio: 4 / 5;
+  display: grid;
+  gap: 14px;
+  width: calc(var(--h) * 1.42);
+}
+
+.stripTall {
+  width: calc(var(--h) * 0.74);
+}
+
+.stripFrame {
+  position: relative;
+  height: var(--h);
   overflow: hidden;
   border-radius: 14px;
   background: var(--frame);
 }
 
-.stripWide {
-  width: clamp(300px, 36vw, 640px);
-  aspect-ratio: 16 / 10;
-  align-self: center;
+/* each photo drifts the other way inside its frame */
+.stripFrame img {
+  object-fit: cover;
+  transform: scale(1.12) translateX(calc((var(--p, 0) - 0.5) * 8%));
 }
 
-/* each photo drifts the other way inside its frame */
-.stripPic img {
-  object-fit: cover;
-  transform: scale(1.14) translateX(calc((var(--p, 0) - 0.5) * 9%));
+.stripPic p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(226, 189, 119, 0.22);
+  font: 400 clamp(17px, 1.3vw, 22px) / 1.2 var(--serif);
+}
+
+.stripPic span {
+  font: 600 11px var(--sans);
+  letter-spacing: 0.2em;
+  color: var(--accent);
 }
 
 /* ---------- Space: a dome rising over the lounge, the words inside ---------- */
@@ -547,26 +584,36 @@
 
   .reasonsStage {
     grid-template-columns: 1fr;
-    align-content: end;
-    gap: 28px;
-    padding-top: 80px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 20px;
+    padding-top: 76px;
+    padding-bottom: 28px;
   }
 
-  .reasonsFill::after {
-    background: linear-gradient(
-      0deg,
-      rgb(19 14 8 / 0.95) 0%,
-      rgb(19 14 8 / 0.78) 60%,
-      rgb(19 14 8 / 0.3) 100%
-    );
+  .reasonsHead {
+    grid-row: 1;
+  }
+
+  .reasonsFill {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .reasonList {
+    grid-row: 3;
   }
 
   .reasonsHead h2 {
-    font-size: clamp(38px, 11vw, 56px);
+    max-width: none;
+    font-size: clamp(32px, 9vw, 46px);
   }
 
   .reasonList li {
-    padding: 14px 0;
+    padding: 10px 0 10px 16px;
+  }
+
+  .reasonList p {
+    font-size: 13px;
   }
 
   .zigItem,

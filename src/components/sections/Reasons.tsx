@@ -7,9 +7,9 @@ import { useScrub } from "@/lib/useScrub";
 import styles from "./Business.module.css";
 
 /*
-  Reasons: a photograph held on screen while a straight title sits on its dark
-  side and the reasons light up one after another as you scroll. The words and
-  picture come from content/site.ts.
+  Reasons: the title top left with the reasons under it, lighting one after
+  another as you scroll, while a photograph opens as a framed picture on the
+  right. The words and picture come from content/site.ts.
 */
 export default function Reasons({ id }: { id: string }) {
   const box = useRef<HTMLElement>(null);
@@ -23,11 +23,23 @@ export default function Reasons({ id }: { id: string }) {
     >
       <div className={styles.reasonsStage}>
         <div className={styles.reasonsFill}>
-          <Image src={REASONS.image} alt="" fill sizes="100vw" />
+          <Image
+            src={REASONS.image}
+            alt=""
+            fill
+            sizes="(max-width: 860px) 100vw, 50vw"
+            loading="eager"
+          />
         </div>
         <div className={styles.reasonsHead}>
           <p className={styles.reasonsTag}>
-            <Image src={BRAND.mark} alt="" width={38} height={38} />
+            <Image
+              src={BRAND.mark}
+              alt=""
+              width={38}
+              height={38}
+              loading="eager"
+            />
             {REASONS.tag}
           </p>
           <h2 id={`${id}-title`}>

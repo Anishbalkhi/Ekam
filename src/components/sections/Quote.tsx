@@ -11,8 +11,8 @@ const WORDS = `“${QUOTE.text}”`.split(" ");
 
 /*
   After Realevate and Era Residence: one line set as a large centred
-  quotation, then a strip of photographs of homes sliding sideways with the
-  scroll, each drifting a little inside its frame. The
+  quotation, then a strip of labelled photographs of homes, one even row sliding
+  sideways with the scroll, each drifting a little inside its frame. The
   quotation lights up word by word as it comes up the screen.
   The words and photographs come from content/site.ts.
 */
@@ -40,24 +40,32 @@ export default function Quote({ id }: { id: string }) {
         </p>
         <footer>{BRAND.full}</footer>
       </blockquote>
-      <div className={styles.strip} aria-hidden="true">
-        {STRIP.map((s) => (
-          <div
-            key={s.image}
-            className={
-              s.wide
-                ? `${styles.stripPic} ${styles.stripWide}`
-                : styles.stripPic
-            }
-          >
-            <Image
-              src={s.image}
-              alt=""
-              fill
-              sizes="(max-width: 860px) 70vw, 30vw"
-            />
-          </div>
-        ))}
+      <div className={styles.stripView} aria-hidden="true">
+        <ul className={styles.strip}>
+          {STRIP.map((s, i) => (
+            <li
+              key={s.image}
+              className={
+                s.tall
+                  ? `${styles.stripPic} ${styles.stripTall}`
+                  : styles.stripPic
+              }
+            >
+              <div className={styles.stripFrame}>
+                <Image
+                  src={s.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 860px) 80vw, 40vw"
+                />
+              </div>
+              <p>
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                {s.label}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
