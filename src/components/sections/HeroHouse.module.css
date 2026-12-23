@@ -239,27 +239,32 @@
   animation: run 1.6s var(--ease-move) infinite;
 }
 
-/* leaving: the words first, then the logo lifts and fades while the ground clears to the house */
+/*
+  Leaving: the words go, then the logo lifts and fades on the dark ground, and
+  only once it has all but gone does the ground clear to the house. The logo
+  picture has a dark square ground of its own, which blends into the glow but
+  would show as a square over the house; so the logo is never seen over it.
+*/
 :global(html[data-stage="revealed"]) .seal {
   visibility: hidden;
   background-color: rgba(19, 14, 8, 0);
-  transition: background-color 0.9s ease 0.25s, visibility 0s 1.2s;
+  transition: background-color 0.8s ease 0.5s, visibility 0s 1.3s;
 }
 
 :global(html[data-stage="revealed"]) .seal::before {
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.5s ease;
 }
 
 :global(html[data-stage="revealed"]) .wait {
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.25s ease;
 }
 
 :global(html[data-stage="revealed"]) .mark {
   opacity: 0;
-  transform: translateY(-14px) scale(1.04);
-  transition: opacity 0.8s ease 0.15s, transform 1.1s var(--ease) 0.15s;
+  transform: translateY(-10px) scale(1.03);
+  transition: opacity 0.45s ease, transform 0.7s var(--ease);
 }
 
 @keyframes arrive {
