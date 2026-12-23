@@ -95,7 +95,14 @@ export default function HeroHouse() {
 
         {/* the whole logo, shown while the page loads */}
         <div className={styles.seal} aria-hidden="true">
-          <Image src="/brand/ekam-logo.jpg" alt="" width={1200} height={1200} sizes="(max-width: 700px) 62vw, 420px" preload />
+          <div className={styles.mark}>
+            <Image src="/brand/ekam-logo.jpg" alt="" width={1200} height={1200} sizes="(max-width: 700px) 62vw, 420px" preload />
+            <i className={styles.glint} />
+          </div>
+          <p className={styles.wait}>
+            <span>Preparing the walk-through</span>
+            <i />
+          </p>
         </div>
 
         <header className={styles.bar}>
