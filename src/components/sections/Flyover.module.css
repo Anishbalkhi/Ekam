@@ -93,6 +93,7 @@
 }
 
 .fly[data-view="above"] .view[data-for="above"],
+.fly[data-view="terrace"] .view[data-for="terrace"],
 .fly[data-view="front"] .view[data-for="front"],
 .fly[data-view="side"] .view[data-for="side"],
 .fly[data-view="back"] .view[data-for="back"],

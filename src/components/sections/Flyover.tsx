@@ -9,9 +9,9 @@ import styles from "./Flyover.module.css";
   Section 3: the flight over the house.
 
   After the rooms, the camera comes up out of low cloud and looks down on the
-  roof, then tips forward while white lines draw along the house's edges,
-  comes down, goes round the outside one side at a time, and ends on a wide
-  view of the house in its land (see three/flyStage.ts and three/flyPath.ts).
+  roof, turns and sinks to the roof terrace, comes down, goes round the
+  outside one side at a time, and comes to rest on the house's front corner
+  (see three/flyStage.ts and three/flyPath.ts).
   Bottom left, two big words and a line for the view on screen.
 
   three.js and the house are fetched only as the section comes within a screen
@@ -23,11 +23,12 @@ import styles from "./Flyover.module.css";
 
 const VIEW_WORDS: { id: ViewId; head: [string, string]; text: string }[] = [
   { id: "above", head: ["Roof", "line"], text: "The house, its path and its garden, seen whole from above." },
+  { id: "terrace", head: ["Roof", "terrace"], text: "A teak deck with two chairs and a table, planters along a steel rail." },
   { id: "front", head: ["Glass", "front"], text: "Timber and glass under one long roof, and a path straight to the door." },
   { id: "side", head: ["Tall", "block"], text: "The suite has a block of its own, set apart from the living rooms." },
   { id: "back", head: ["Quiet", "side"], text: "Timber walls and two windows: the calm side of the house." },
   { id: "glass", head: ["Open", "corner"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
-  { id: "dusk", head: ["Last", "light"], text: "The house in its land, every room lit for the evening." },
+  { id: "dusk", head: ["Last", "light"], text: "The front corner at dusk, every room lit and the terrace above." },
 ];
 
 export default function Flyover() {
@@ -93,7 +94,7 @@ export default function Flyover() {
           ref={host}
           className={styles.canvas}
           role="img"
-          aria-label="A 3D picture of the house seen from above, then from the front, the tall block's end, the back and the glass end, and last from far off in its land, as the page scrolls."
+          aria-label="A 3D picture of the house seen from above, then its roof terrace, the front, the tall block's end, the back and the glass end, and last its front corner at dusk, as the page scrolls."
         />
         <div className={styles.veil} aria-hidden="true" />
         <div className={styles.shade} aria-hidden="true" />

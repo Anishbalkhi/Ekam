@@ -1,7 +1,10 @@
 /*
   A roof terrace on the house: black steel rod railings round the edges of both
-  roofs, a teak deck on the lounge roof with a low round table and two lounge
-  chairs, and concrete planters and pots of shrubs and small trees.
+  roofs; on the lounge roof a teak deck with a rug, a low round table with a
+  lit lantern and two teak armchairs; on the tall block's roof a second deck
+  with two sun loungers; and charcoal planters and pots of shrubs and small
+  trees. Warm strip lights under the decks' front edges and the lanterns
+  throw a little light on the roof.
 
   None of it is in the baked model, so it is built here from simple shapes.
   The house's own surfaces take their light from baked pictures; these pieces
@@ -64,9 +67,9 @@ export function addRoofDeck(scene: THREE.Scene, house: House) {
     const base = new THREE.Color(hex);
     const colour = new Float32Array(n.count * 3);
     for (let i = 0; i < n.count; i++) {
-      const lit = 0.34 + 0.55 * Math.max(0, n.getX(i) * KEY.x + n.getY(i) * KEY.y + n.getZ(i) * KEY.z) + 0.24 * (0.5 + 0.5 * n.getY(i));
-      const near = 0.62 + 0.38 * THREE.MathUtils.smoothstep(p.getY(i) - floor, 0, 0.3);
-      const f = lit * near * shade;
+      const lit = shade < 0 ? 1 : 0.34 + 0.55 * Math.max(0, n.getX(i) * KEY.x + n.getY(i) * KEY.y + n.getZ(i) * KEY.z) + 0.24 * (0.5 + 0.5 * n.getY(i));
+      const near = shade < 0 ? 1 : 0.62 + 0.38 * THREE.MathUtils.smoothstep(p.getY(i) - floor, 0, 0.3);
+      const f = lit * near * Math.abs(shade); // a shade below 0 means it gives light: drawn at its own colour
       colour[i * 3] = base.r * f;
       colour[i * 3 + 1] = base.g * f;
       colour[i * 3 + 2] = base.b * f;
@@ -82,6 +85,16 @@ export function addRoofDeck(scene: THREE.Scene, house: House) {
   const blot = (x: number, z: number, w: number, d: number, turn = 0, y = roofAt(x, z)) => {
     const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).rotateY(turn).translate(x, y + 0.02, z);
     blots.push(g);
+  };
+
+  /* warm light thrown on the roof by the lanterns and the deck's strip lights */
+  const glows: THREE.BufferGeometry[] = [];
+  const glow = (x: number, y: number, z: number, w: number, d: number, strength: number) => {
+    const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y + 0.012, z);
+    const c = new Float32Array(g.attributes.position.count * 3).fill(strength);
+    g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    g.deleteAttribute("normal");
+    glows.push(g);
   };
 
   /* ---- railings: square posts, a flat top rail and four round rods ---- */
@@ -123,45 +136,100 @@ export function addRoofDeck(scene: THREE.Scene, house: House) {
   railing(B.x0, B.z0, B.x1, B.z0);
   railing(B.x0, B.z0, B.x0, B.z1);
 
-  /* ---- a teak deck on the lounge roof, its boards running front to back ---- */
+  /* ---- a teak deck on the lounge roof, its boards running front to back, on a dark trim ---- */
+  const deckOn = (d: { x0: number; x1: number; z0: number; z1: number }, floor: number, alongX = false) => {
+    const grain = [1, 0.93, 1.06, 0.97, 1.03, 0.9, 1.01];
+    const span = alongX ? d.z1 - d.z0 : d.x1 - d.x0;
+    const run = alongX ? d.x1 - d.x0 : d.z1 - d.z0;
+    let k = 0;
+    for (let o = 0; o < span - 0.05; o += 0.15, k++) {
+      const c = (alongX ? d.z0 : d.x0) + o + 0.07;
+      const at = alongX ? place((d.x0 + d.x1) / 2, floor + 0.075, c) : place(c, floor + 0.075, (d.z0 + d.z1) / 2);
+      add(alongX ? box(run, 0.05, 0.14) : box(0.14, 0.05, run), TEAK, at, floor, grain[k % grain.length] * 0.92);
+    }
+    add(box(d.x1 - d.x0 + 0.04, 0.05, d.z1 - d.z0 + 0.04), 0x17191b, place((d.x0 + d.x1) / 2, floor + 0.025, (d.z0 + d.z1) / 2), floor - 1);
+    blot((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, d.x1 - d.x0 + 0.5, d.z1 - d.z0 + 0.5, 0, floor);
+    /* a warm strip light under the deck's front edge, and its glow on the roof */
+    add(box(d.x1 - d.x0 - 0.1, 0.012, 0.02), 0xffc98a, place((d.x0 + d.x1) / 2, floor + 0.03, d.z1 + 0.02), floor, -1);
+    glow((d.x0 + d.x1) / 2, floor + 0.015, d.z1 + 0.28, d.x1 - d.x0 + 0.3, 0.75, 0.55);
+    return floor + 0.1;
+  };
   const deck = { x0: -6.4, x1: -2.0, z0: -0.2, z1: 3.5 };
-  const grain = [1, 0.93, 1.06, 0.97, 1.03, 0.9];
-  let k = 0;
-  for (let x = deck.x0; x < deck.x1 - 0.05; x += 0.15, k++) {
-    add(box(0.14, 0.05, deck.z1 - deck.z0), TEAK, place(x + 0.07, lounge + 0.075, (deck.z0 + deck.z1) / 2), lounge, grain[k % grain.length] * 0.92);
+  const top = deckOn(deck, lounge);
+
+  /* an outdoor rug under the table: oatmeal, with a charcoal border */
+  const rx = -4.2;
+  const rz = 1.6;
+  add(box(2.5, 0.01, 1.9), 0x3b3a37, place(rx, top + 0.005, rz), top - 1);
+  add(box(2.3, 0.012, 1.7), 0xc4b9a5, place(rx, top + 0.007, rz), top - 1);
+
+  /* ---- a low round table, a lantern lit on it ---- */
+  const tx = rx;
+  const tz = rz + 0.05;
+  add(new THREE.CylinderGeometry(0.4, 0.4, 0.032, 48), TEAK, place(tx, top + 0.45, tz), top, 1.08);
+  add(new THREE.CylinderGeometry(0.37, 0.37, 0.05, 48), 0x6f4c34, place(tx, top + 0.41, tz), top);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    add(new RoundedBoxGeometry(0.04, 0.42, 0.04, 2, 0.01), TEAK, place(tx + Math.cos(a) * 0.24, top + 0.2, tz + Math.sin(a) * 0.24, -a, 0), top, 0.95);
   }
-  add(box(deck.x1 - deck.x0 + 0.02, 0.05, deck.z1 - deck.z0 + 0.02), 0x15120f, place((deck.x0 + deck.x1) / 2, lounge + 0.025, (deck.z0 + deck.z1) / 2), lounge - 1);
-  blot((deck.x0 + deck.x1) / 2, (deck.z0 + deck.z1) / 2, deck.x1 - deck.x0 + 0.5, deck.z1 - deck.z0 + 0.5, 0, lounge);
-  const top = lounge + 0.1; // the deck's surface
+  const lantern = (x: number, y: number, z: number) => {
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(box(0.012, 0.2, 0.012), STEEL, place(x + sx * 0.055, y + 0.11, z + sz * 0.055), y);
+    add(box(0.14, 0.016, 0.14), STEEL, place(x, y + 0.008, z), y);
+    add(new THREE.CylinderGeometry(0.03, 0.09, 0.04, 4).rotateY(Math.PI / 4), STEEL, place(x, y + 0.23, z), y);
+    add(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 12), 0xfff1d8, place(x, y + 0.046, z), y, -1);
+    add(new THREE.SphereGeometry(0.02, 8, 6), 0xffbf6e, place(x, y + 0.09, z), y, -1);
+    glow(x, y + 0.005, z, 0.9, 0.9, 0.7);
+  };
+  lantern(tx, top + 0.466, tz);
+  glow(tx, top + 0.02, tz, 2.6, 2.6, 0.35);
 
-  /* ---- a low round table ---- */
-  const tx = -4.2;
-  const tz = 1.65;
-  add(new THREE.CylinderGeometry(0.4, 0.4, 0.035, 40), TEAK, place(tx, top + 0.44, tz), top, 1.08);
-  add(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 12), STEEL, place(tx, top + 0.22, tz), top);
-  add(new THREE.CylinderGeometry(0.22, 0.24, 0.02, 32), STEEL, place(tx, top + 0.01, tz), top);
-  add(new THREE.CylinderGeometry(0.05, 0.04, 0.16, 16), 0xe9e4da, place(tx + 0.12, top + 0.54, tz - 0.08), top + 0.4);
-
-  /* ---- two lounge chairs, either side of the table and turned a little towards the garden ---- */
-  const chair = (x: number, z: number, turn: number) => {
+  /* ---- two teak armchairs with linen cushions, either side of the table and turned a little towards the garden ---- */
+  const chair = (x: number, z: number, turn: number, accent: number) => {
     const at = (lx: number, ly: number, lz: number, tilt = 0) => {
       const v = new THREE.Vector3(lx, ly, lz).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn);
       return place(x + v.x, top + ly, z + v.z, turn, tilt);
     };
-    for (const sx of [-0.3, 0.3]) for (const sz of [-0.29, 0.27]) add(box(0.04, 0.36, 0.04), STEEL, at(sx, 0.18, sz), top);
-    add(box(0.7, 0.05, 0.68), TEAK, at(0, 0.385, 0), top);
-    for (const sx of [-0.355, 0.355]) {
-      add(box(0.065, 0.04, 0.72), TEAK, at(sx, 0.63, 0.01), top, 1.05);
-      add(box(0.03, 0.22, 0.03), STEEL, at(sx, 0.51, 0.27), top);
+    for (const sx of [-0.33, 0.33]) {
+      for (const sz of [-0.28, 0.28]) add(new RoundedBoxGeometry(0.05, 0.6, 0.05, 2, 0.012), TEAK, at(sx, 0.3, sz), top, 0.95);
+      add(new RoundedBoxGeometry(0.085, 0.04, 0.74, 2, 0.015), TEAK, at(sx, 0.615, 0.0), top, 1.08); // armrest
+      add(box(0.035, 0.05, 0.56), TEAK, at(sx, 0.3, 0), top, 0.85); // side rail
     }
-    add(box(0.66, 0.52, 0.04), TEAK, at(0, 0.66, -0.33, -0.26), top);
-    add(new RoundedBoxGeometry(0.62, 0.1, 0.6, 3, 0.035), LINEN, at(0, 0.46, 0.02), top);
-    add(new RoundedBoxGeometry(0.6, 0.42, 0.1, 3, 0.04), LINEN, at(0, 0.7, -0.25, -0.26), top);
+    add(box(0.62, 0.05, 0.035), TEAK, at(0, 0.32, 0.28), top, 0.85);
+    add(box(0.62, 0.03, 0.58), 0x6f4c34, at(0, 0.335, 0), top);
+    /* the back: four slats, leaning back */
+    for (let i = 0; i < 4; i++) add(new RoundedBoxGeometry(0.62, 0.075, 0.022, 2, 0.008), TEAK, at(0, 0.44 + i * 0.12, -0.31 - i * 0.035, -0.28), top);
+    add(new RoundedBoxGeometry(0.6, 0.11, 0.58, 3, 0.04), LINEN, at(0, 0.405, 0.02), top);
+    add(new RoundedBoxGeometry(0.58, 0.44, 0.11, 3, 0.045), LINEN, at(0, 0.66, -0.22, -0.28), top, 0.97);
+    add(new RoundedBoxGeometry(0.34, 0.3, 0.09, 3, 0.04), accent, at(0.1, 0.6, -0.12, -0.42), top);
     blot(x, z, 0.95, 0.95, turn, top);
   };
-  chair(tx - 0.95, tz + 0.1, Math.PI / 2 - 0.35);
-  chair(tx + 0.95, tz + 0.1, -Math.PI / 2 + 0.35);
+  chair(tx - 0.95, tz + 0.1, Math.PI / 2 - 0.35, 0x8c5a43);
+  chair(tx + 0.95, tz + 0.1, -Math.PI / 2 + 0.35, 0x6d7258);
   blot(tx, tz, 0.85, 0.85, 0, top);
+
+  /* ---- on the tall block's roof: a teak deck with two sun loungers and a side table, looking out over the front ---- */
+  const blockFloor = roofAt(6, 0.7);
+  const deck2 = { x0: 3.7, x1: 8.3, z0: -1.4, z1: 2.6 };
+  const top2 = deckOn(deck2, blockFloor, true);
+  const lounger = (x: number, z: number) => {
+    const at = (lx: number, ly: number, lz: number, tilt = 0) => place(x + lx, top2 + ly, z + lz, 0, tilt);
+    for (const sx of [-0.31, 0.31]) {
+      for (const sz of [-0.85, 0.85]) add(box(0.05, 0.2, 0.05), TEAK, at(sx, 0.1, sz), top2, 0.9);
+      add(new RoundedBoxGeometry(0.06, 0.07, 1.95, 2, 0.015), TEAK, at(sx, 0.24, 0), top2);
+    }
+    for (let i = 0; i < 12; i++) add(box(0.6, 0.02, 0.1), TEAK, at(0, 0.27, -0.88 + i * 0.16), top2, 0.95);
+    add(new RoundedBoxGeometry(0.62, 0.08, 1.2, 3, 0.035), LINEN, at(0, 0.32, 0.33), top2);
+    /* the back, raised */
+    add(box(0.6, 0.03, 0.72), 0x6f4c34, at(0, 0.48, -0.55, -0.62), top2);
+    add(new RoundedBoxGeometry(0.62, 0.08, 0.72, 3, 0.035), LINEN, at(0, 0.53, -0.52, -0.62), top2, 0.97);
+    blot(x, z, 0.9, 2.1, 0, top2);
+  };
+  lounger(5.15, 0.6);
+  lounger(6.85, 0.6);
+  add(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 32), TEAK, place(6, top2 + 0.4, 0.95), top2, 1.08);
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 10), STEEL, place(6, top2 + 0.2, 0.95), top2);
+  add(new THREE.CylinderGeometry(0.14, 0.15, 0.015, 24), STEEL, place(6, top2 + 0.008, 0.95), top2);
+  lantern(6, top2 + 0.415, 0.95);
 
   /* ---- planters and pots ---- */
   const shrubs: [number, number, number, number][] = []; // x, y (soil), z, size
@@ -206,7 +274,13 @@ export function addRoofDeck(scene: THREE.Scene, house: House) {
     new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blotPicture(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
   );
   blots.forEach((g) => g.dispose());
-  scene.add(solid, shadows);
+  const warmth = new THREE.Mesh(
+    mergeGeometries(glows),
+    new THREE.MeshBasicMaterial({ color: 0xffb46a, vertexColors: true, alphaMap: glowPicture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+  );
+  warmth.renderOrder = 2;
+  glows.forEach((g) => g.dispose());
+  scene.add(solid, shadows, warmth);
 
   /* the plants: the garden's own shrub and tree models, small */
   const grow = (spots: [number, number, number, number][], sink: number) => {
@@ -231,6 +305,22 @@ export function addRoofDeck(scene: THREE.Scene, house: House) {
   };
   grow(shrubs, 1.6);
   grow(trees, 0.2);
+}
+
+/* a round soft light, brightest in the middle, for the warm glows */
+function glowPicture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,0.55)");
+  r.addColorStop(0.45, "rgba(255,255,255,0.2)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
 }
 
 /* a soft-edged dark patch, for the shadows */

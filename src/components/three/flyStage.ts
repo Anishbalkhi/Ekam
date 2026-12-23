@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LEGS, cameraFor, flightFor, linesAt, orbitAt, viewAt, type Orbit } from "./flyPath";
+import { LEGS, cameraFor, flightFor, orbitAt, viewAt, type Orbit } from "./flyPath";
 import { groundAt, seeded } from "./houseLand";
 import { setFilmCurve } from "./houseLook";
 import { addRoofDeck } from "./roofDeck";
@@ -10,10 +10,10 @@ import { buildHouse, type House } from "./houseScene";
 
   The same house as section 1, drawn again in a canvas of its own (section 1's
   is put away while this one is up; see Flyover.tsx). The camera comes up out
-  of low cloud to look down on the roof, tips forward while white lines draw
-  along the house's edges, then comes down and goes round the outside, resting
-  at each side in turn, and ends on a wide view of the house in its land. The
-  path itself is in flyPath.ts.
+  of low cloud to look straight down on the roof, turns and sinks towards the
+  roof terrace, then comes down and goes round the outside, resting at each
+  side in turn, and comes to rest on the house's front corner, lit for the
+  evening. The path itself is in flyPath.ts.
 
   Only for this flight, the scene is given what a view from above needs: a
   standing-seam roof, a soft shadow where the house meets the ground, a few
@@ -362,9 +362,8 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     camera.position.copy(eye);
     camera.rotation.set(cam.tilt - rad(lean.y * 0.6), cam.heading - rad(lean.x * 1.2), 0);
 
-    const lines = linesAt(flown);
     const mist = (1 - smooth(0.03, 0.2, flown)) * (0.75 + 0.25 * (1 - coming)) + (1 - coming) * 0.6;
-    const key = [eye.x, eye.y, eye.z, camera.rotation.x * 20, camera.rotation.y * 20, orbit[3], lines, mist, camera.aspect, house.changed()].map((n) => n.toFixed(3)).join();
+    const key = [eye.x, eye.y, eye.z, camera.rotation.x * 20, camera.rotation.y * 20, orbit[3], mist, camera.aspect, house.changed()].map((n) => n.toFixed(3)).join();
     const drifting = mist > 0.01 && !opts.reduceMotion;
     if (key === drawn && !drifting && (opts.reduceMotion || t - drawnAt < 1 / 15)) return;
     if (key !== drawn && t - drawnAt < 0.2 && ready) {
@@ -390,7 +389,6 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     }
     camera.fov = orbit[3];
     camera.updateProjectionMatrix();
-    house.outline(lines, host.clientWidth, host.clientHeight);
     house.tick(opts.reduceMotion ? 0 : t, 0, camera.position);
     renderer.render(scene, camera);
 
@@ -418,7 +416,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
   viewWatcher.observe(host);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
 
-  buildHouse(renderer, scene, { wideFont, stopped: () => gone, outline: true }).then(
+  buildHouse(renderer, scene, { wideFont, stopped: () => gone }).then(
     (built) => {
       if (gone) return built.dispose();
       house = built;

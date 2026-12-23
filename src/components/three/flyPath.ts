@@ -4,41 +4,43 @@
 
   The camera always looks at the house. Each place is given as a view of it:
   where round the house it stands (0 = in front, 90 = the tall block's end,
-  180 = behind), how much width it takes in (so a phone simply stands further
-  back), how far it looks down, and where the house should sit in the picture.
+  180 = behind, 330 = the front corner by the glass lounge), how much width it
+  takes in (so a phone simply stands further back), how far it looks down,
+  and where the house should sit in the picture.
 
-  Scrolling moves the camera along legs and rests it between them. It rests at
-  every view, and once more high up while the white lines are drawn.
+  It starts straight above the roof, then turns a quarter round as it sinks,
+  so the roof swings into a three-quarter view and settles on the terrace.
+  From there it comes down to the front and goes round the outside, resting
+  at every view, and comes to rest for good on the front corner, near enough
+  that the house fills the picture, for the last stretch of the scroll.
 */
 
-export type ViewId = "above" | "front" | "side" | "back" | "glass" | "dusk";
+export type ViewId = "above" | "terrace" | "front" | "side" | "back" | "glass" | "dusk";
 
 /** The views the camera rests at, as shares of the section's scroll. */
 export const VIEWS: { id: ViewId; at: number }[] = [
   { id: "above", at: 0 },
-  { id: "front", at: 0.4 },
-  { id: "side", at: 0.565 },
-  { id: "back", at: 0.745 },
-  { id: "glass", at: 0.885 },
+  { id: "terrace", at: 0.25 },
+  { id: "front", at: 0.42 },
+  { id: "side", at: 0.575 },
+  { id: "back", at: 0.73 },
+  { id: "glass", at: 0.855 },
   { id: "dusk", at: 1 },
 ];
 
 /** The camera moves during these stretches of the scroll and rests between them. */
 export const LEGS = [
-  { from: 0.04, to: 0.22 }, // tips forward, high up, while the lines draw on
-  { from: 0.28, to: 0.38 }, // comes down to the front as they fade
-  { from: 0.42, to: 0.545 }, // round to the tall block's end
-  { from: 0.585, to: 0.725 }, // up over the trees and round to the back
-  { from: 0.765, to: 0.865 }, // round to the glass end
-  { from: 0.905, to: 0.985 }, // back and up for the last, wide view
+  { from: 0.04, to: 0.21 }, // turns and sinks from straight above to the terrace
+  { from: 0.29, to: 0.39 }, // down to the front
+  { from: 0.45, to: 0.545 }, // round to the tall block's end
+  { from: 0.6, to: 0.7 }, // up over the trees and round to the back
+  { from: 0.76, to: 0.83 }, // round to the glass end
+  { from: 0.88, to: 0.95 }, // round to the front corner, where it stays
 ] as const;
-
-/** How much of the white line drawing shows at p: drawn on as the camera tips forward, faded as it comes down. */
-export const linesAt = (p: number) => smooth(0.06, 0.2, p) * (1 - smooth(0.29, 0.4, p));
 
 /** The view whose words show at p: the nearest one, so there are always words on screen. */
 export function viewAt(p: number): ViewId {
-  if (p < 0.3) return "above";
+  if (p > 0.95) return "dusk";
   let best = VIEWS[0];
   for (const v of VIEWS) if (Math.abs(v.at - p) < Math.abs(best.at - p)) best = v;
   return best.id;
@@ -74,20 +76,23 @@ export function flightFor(aspect: number): Orbit[][] {
   };
 
   const above = at({ angle: 0, width: tall ? 37 : 46, down: tall ? 70 : 79 }, 0, tall ? 0 : -3);
-  const high = at({ angle: 0, width: 36, down: 38 }, 1.5, tall ? 0 : -2);
+  /* the terrace, from above its front corner: the deck sits right of the middle on a wide screen */
+  const terrace = at({ angle: -34, width: tall ? 24 : 27, down: 34 }, 4.3, tall ? -1.2 : -4.6);
   const front = at({ angle: 0, width: 29, down: 5 });
   const side = at({ angle: tall ? 34 : 48, width: 31, down: 6 }); // a phone, standing further back, sees past the trees from a little further round
   const back = at({ angle: 210, width: 32, down: 10 }, 3.5);
   const glass = at({ angle: 284, width: 28, down: 5 });
-  const dusk = at({ angle: 330, width: tall ? 44 : 70, down: 11 }, 2, tall ? 0 : -9); // a phone stays on the land, short of the meadow's far edge
+  /* the last view: the front corner by the glass lounge, a little above eye height, the house filling the picture */
+  const dusk = at({ angle: tall ? 342 : 334, width: tall ? 25 : 27, down: tall ? 13 : 7 }, 2.8, tall ? 0 : -4.6); // a phone looks over the shrubs in front
   return [
-    [above, high],
-    [high, front],
+    /* straight down, then the roof turns under the camera as it sinks */
+    [above, at({ angle: -10, width: tall ? 31 : 38, down: 62 }, 2, tall ? -0.6 : -3.8), terrace],
+    [terrace, at({ angle: -18, width: 30, down: 16 }, 3), front],
     [front, at({ angle: 24, width: 31, down: 6 }), side],
     /* well above the treetops (under 10 m) on the way round the far end */
     [side, at({ angle: 100, width: 40, down: 24 }), at({ angle: 155, width: 38, down: 22 }), back],
     [back, at({ angle: 250, width: 32, down: 9 }), glass],
-    [glass, at({ angle: 312, width: 46, down: 9 }, 2), dusk],
+    [glass, at({ angle: 310, width: 32, down: 7 }, 2.6), dusk],
   ];
 }
 
