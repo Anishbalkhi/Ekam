@@ -1,276 +1,376 @@
 /*
-  The footer: the logo's dark ground, words in porcelain, the logo's gold for
-  fine lines and the marks you can press. Headline and description are set as
-  in section 1's room cards.
+  The footer: the house at night, full screen, darkened at the top (where
+  section 3 ends) and at the foot (where the links sit), clear in the middle.
+  The words are porcelain, the fine lines and marks the logo's gold.
 */
 .foot {
   --porcelain: #f3efe6;
-  --mist: rgba(243, 239, 230, 0.66);
-  --cream: #efe2b6;
+  --mist: rgba(243, 239, 230, 0.72);
   --pad: clamp(18px, 3.2vw, 60px);
-  --gx: clamp(84px, 8.6vw, 168px);
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  padding: clamp(80px, 14svh, 160px) var(--pad) 0;
   background: var(--logo-ink);
   color: var(--porcelain);
 }
 
-/* a fine gold line where the footer begins */
-.foot::before {
+/* ---------- the house at night ---------- */
+/* under the words: its sky runs up behind the buttons, the house stands below them */
+.night {
+  position: relative;
+  z-index: -1;
+  aspect-ratio: 2400 / 1350;
+  margin-top: calc(clamp(60px, 9vw, 170px) * -1);
+  overflow: hidden;
+}
+
+.night img {
+  object-fit: cover;
+  object-position: 58% 70%;
+}
+
+.tall {
+  display: none;
+}
+
+/* dark at the top, so section 3's end runs into it; dark at the foot, under the links; the sky kept quiet behind the words */
+.night::after {
   content: "";
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
-  opacity: 0.55;
+  inset: 0;
+  background: linear-gradient(180deg, var(--logo-ink) 0%, rgba(19, 14, 8, 0.7) 14%, rgba(19, 14, 8, 0) 36%, rgba(19, 14, 8, 0) 58%, rgba(19, 14, 8, 0.8) 84%, var(--logo-ink) 100%);
 }
 
-.reader {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* ---------- the logo and the invitation ---------- */
+.say {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(80px, 13svh, 150px) var(--pad) 0;
+  text-align: center;
 }
 
-/* ---------- Book a Visit ---------- */
+.logo {
+  width: clamp(120px, 11vw, 180px);
+  height: auto;
+  margin-bottom: clamp(6px, 1svh, 14px);
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.5));
+}
+
 .head {
-  font: 400 clamp(56px, 6.4vw, 120px) / 1 var(--serif);
+  font: 400 clamp(52px, 7vw, 132px) / 0.95 var(--serif);
   letter-spacing: -0.012em;
-}
-
-.head span {
-  display: block;
-  white-space: nowrap;
-}
-
-.head span + span {
-  margin-top: -0.14em;
-  padding-left: var(--gx);
+  text-shadow: 0 2px 30px rgba(10, 8, 5, 0.55);
 }
 
 .text {
-  margin-top: clamp(18px, 2vw, 28px);
-  padding-left: var(--gx);
-  max-width: calc(32ch + var(--gx));
-  font: 400 clamp(14.5px, 1.04vw, 16.5px) / 1.6 var(--clean);
+  max-width: 34ch;
+  margin-top: clamp(14px, 1.8svh, 22px);
+  font: 400 clamp(14.5px, 1.1vw, 17px) / 1.6 var(--clean);
   color: var(--mist);
-  text-wrap: pretty;
+  text-shadow: 0 1px 14px rgba(10, 8, 5, 0.7);
+  text-wrap: balance;
 }
 
-/* ---------- the name, the links, the ways to get in touch ---------- */
-.cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
-  gap: 40px clamp(32px, 5vw, 96px);
-  margin-top: clamp(64px, 11svh, 128px);
-  padding-top: clamp(28px, 4svh, 44px);
-  border-top: 1px solid rgba(243, 239, 230, 0.12);
-}
-
-.brand {
+.acts {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: 14px 24px;
+  margin-top: clamp(24px, 3.2svh, 36px);
 }
 
-.emblem {
-  width: clamp(72px, 6vw, 104px);
-  height: auto;
-}
-
-.name b {
-  display: block;
-  font: 500 clamp(18px, 1.5vw, 25px) / 1 var(--brand);
-  letter-spacing: 0.18em;
-}
-
-.name i {
-  display: block;
-  margin-top: 8px;
-  font: 550 clamp(9.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
-  font-style: normal;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--mist);
-}
-
-.col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+/* the cream pill, as "Book a visit" in the top bar */
+.main {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-  font: 400 clamp(14.5px, 1.04vw, 16.5px) / 1.4 var(--clean);
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--porcelain);
+  color: var(--logo-ink);
+  font: 600 14px / 1 var(--clean);
+  text-decoration: none;
+  transition: background-color 0.3s, transform 0.4s var(--ease);
 }
 
-.label {
-  margin-bottom: 6px;
-  font: 550 clamp(9.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
+.main:hover,
+.main:focus-visible {
+  background: var(--gold-hi);
+  transform: translateY(-2px);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid rgba(243, 239, 230, 0.45);
+  border-radius: 999px;
+  background: rgba(19, 14, 8, 0.28);
+  color: var(--porcelain);
+  font: 500 14px / 1 var(--clean);
+  text-decoration: none;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.ghost:hover,
+.ghost:focus-visible {
+  border-color: var(--gold-hi);
+  color: var(--gold-hi);
+}
+
+.main svg,
+.up svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* the ways to get in touch, once they are filled in */
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 32px;
+  margin-top: 26px;
+  list-style: none;
+  font: 400 15px / 1.4 var(--clean);
+}
+
+.reach span {
+  display: block;
+  margin-bottom: 4px;
+  font: 550 10.5px / 1.2 var(--sans);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--gold-hi);
 }
 
-.col a,
-.end a {
+.reach a {
+  color: var(--porcelain);
+}
+
+/* ---------- over the foot of the picture: the places in the house, running slowly across, and the last line ---------- */
+.low {
+  position: relative;
+  margin-top: calc(clamp(110px, 12vw, 220px) * -1);
+}
+
+/* the name-plate: the logo's own lettering, in its gold, between fine rules that fade out at their ends */
+.plate {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 1.2svh, 14px);
+  padding: 0 var(--pad);
+  pointer-events: none;
+  user-select: none;
+}
+
+.plateName,
+.plateSub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.plateName i,
+.plateSub i {
+  flex: 1 1 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(184, 137, 59, 0), rgba(226, 189, 119, 0.8));
+  transform-origin: right;
+}
+
+.plateName i:last-child,
+.plateSub i:last-child {
+  background: linear-gradient(90deg, rgba(226, 189, 119, 0.8), rgba(184, 137, 59, 0));
+  transform-origin: left;
+}
+
+.plateName b {
+  padding: 0 clamp(18px, 2.6vw, 44px) 0 calc(clamp(18px, 2.6vw, 44px) + 0.32em);
+  font: 500 clamp(40px, 5.6vw, 104px) / 1 var(--brand);
+  letter-spacing: 0.32em;
+  background: linear-gradient(180deg, #f3d48e 0%, var(--gold-hi) 45%, #a8782f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.plateSub {
+  max-width: min(760px, 100%);
+}
+
+.plateSub i {
+  flex-basis: 40px;
+}
+
+.plateSub span {
+  padding: 0 14px 0 calc(14px + 0.34em);
+  font: 550 clamp(9.5px, 0.9vw, 13px) / 1 var(--sans);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(226, 189, 119, 0.85);
+}
+
+/* the small diamond at the foot, as under the logo */
+.plate em {
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  background: var(--gold-hi);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(226, 189, 119, 0.45);
+}
+
+/* ---------- the last line ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px clamp(20px, 3vw, 48px);
+  margin: clamp(28px, 4.4svh, 52px) var(--pad) 0;
+  padding: 20px 0 max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(184, 137, 59, 0.35);
+  font: 400 13.5px / 1.4 var(--clean);
+}
+
+.bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+
+.bar nav + nav {
+  padding-left: clamp(20px, 3vw, 48px);
+  border-left: 1px solid rgba(243, 239, 230, 0.16);
+}
+
+.copy {
+  margin-left: auto;
+  color: var(--mist);
+}
+
+.bar a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--porcelain);
   text-decoration: none;
   background: linear-gradient(var(--gold-hi), var(--gold-hi)) 0 100% / 0 1px no-repeat;
   transition: background-size 0.4s var(--ease), color 0.25s;
 }
 
-/* a larger, unseen area to tap: over 30 px tall, though the words look the same */
-.col a,
-.end a {
-  position: relative;
-}
-
-.col a::after,
-.end a::after {
+/* a larger, unseen area to tap, though the words look the same */
+.bar a::after {
   content: "";
   position: absolute;
-  inset: -5px -4px;
+  inset: -8px -6px;
 }
 
-.col a:hover,
-.col a:focus-visible,
-.end a:hover,
-.end a:focus-visible {
+.bar a:hover,
+.bar a:focus-visible {
   color: var(--gold-hi);
   background-size: 100% 1px;
 }
 
-.col p {
-  color: var(--mist);
-}
-
-/* ---------- EKAM, huge, with "signature" across it ---------- */
-.word {
-  position: relative;
-  margin-top: clamp(48px, 9svh, 110px);
-  line-height: 0.78;
-  text-align: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.word b {
-  display: block;
-  font: 800 25.5vw / 0.78 var(--wide);
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  background: linear-gradient(180deg, rgba(239, 226, 182, 0.24), rgba(239, 226, 182, 0.05) 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.04em;
-}
-
-.word i {
-  position: absolute;
-  right: 9%;
-  top: 2%;
-  font: 400 clamp(54px, 8.4vw, 170px) / 1 var(--script);
-  font-style: normal;
-  color: var(--cream);
-  transform: rotate(-6deg);
-}
-
-/* the word rises a little as the footer comes into view, where the browser can tie it to the scroll */
+/* ---------- as the footer comes into view, where the browser can tie it to the scroll ---------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .word b {
-      animation: rise linear both;
+    /* the house comes a little closer */
+    .night img {
+      animation: closer linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% cover 60%;
     }
 
-    .word i {
-      animation: write linear both;
+    /* the rules of the name-plate draw out from the name */
+    .plate i {
+      animation: draw linear both;
       animation-timeline: view();
-      animation-range: entry 40% entry 100%;
+      animation-range: entry 0% entry 100%; /* done by the time they are on screen: the page ends soon after */
     }
+
+    /* the invitation rises into place */
+    .say {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+
+@keyframes closer {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
   }
 }
 
 @keyframes rise {
   from {
-    transform: translateY(30%);
     opacity: 0;
+    transform: translateY(40px);
   }
   to {
-    transform: none;
     opacity: 1;
+    transform: none;
   }
 }
 
-@keyframes write {
-  from {
-    clip-path: inset(-30% 100% -30% 0);
-  }
-  to {
-    clip-path: inset(-30% 0 -30% 0);
-  }
-}
-
-/* ---------- the last line ---------- */
-.end {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 0 max(22px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(243, 239, 230, 0.12);
-  font: 400 13px / 1.4 var(--clean);
-  color: var(--mist);
-}
-
-.end a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.end svg {
-  width: 11px;
-  height: 11px;
-}
 
 /* ---------- phones, and tablets held upright ---------- */
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
   .foot {
     --pad: 16px;
-    --gx: clamp(44px, 13vw, 96px);
   }
 
-  .head {
-    font-size: clamp(46px, 14vw, 76px);
+  .wide {
+    display: none;
   }
 
-  .text {
-    padding-left: 0;
+  .tall {
+    display: block;
   }
 
-  .cols {
-    grid-template-columns: 1fr 1fr;
+  .night {
+    aspect-ratio: 3 / 4;
+    margin-top: -40px;
   }
 
-  .brand {
-    grid-column: 1 / -1;
+  .night img {
+    object-position: 50% 64%;
   }
 
-  .word i {
-    right: 4%;
-    top: -14%;
+  .low {
+    margin-top: -90px;
   }
 
-  .end {
-    flex-direction: column-reverse;
+  .bar {
+    flex-direction: column;
     align-items: flex-start;
+  }
+
+  .bar nav + nav {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .copy {
+    margin-left: 0;
   }
 }
