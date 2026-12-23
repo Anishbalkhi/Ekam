@@ -22,13 +22,13 @@ import styles from "./Flyover.module.css";
 */
 
 const VIEW_WORDS: { id: ViewId; head: [string, string]; text: string }[] = [
-  { id: "above", head: ["Roof", "line"], text: "The house, its path and its garden, seen whole from above." },
-  { id: "terrace", head: ["Roof", "terrace"], text: "A teak deck with two chairs and a table, planters along a steel rail." },
-  { id: "front", head: ["Glass", "front"], text: "Timber and glass under one long roof, and a path straight to the door." },
-  { id: "side", head: ["Tall", "block"], text: "The suite has a block of its own, set apart from the living rooms." },
-  { id: "back", head: ["Quiet", "side"], text: "Timber walls and two windows: the calm side of the house." },
-  { id: "glass", head: ["Open", "corner"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
-  { id: "dusk", head: ["Last", "light"], text: "The front corner at dusk, every room lit and the terrace above." },
+  { id: "above", head: ["Roof", "Line"], text: "The house, its path and its garden, seen whole from above." },
+  { id: "terrace", head: ["Roof", "Terrace"], text: "A teak deck with two chairs and a table, planters along a steel rail." },
+  { id: "front", head: ["Glass", "Front"], text: "Timber and glass under one long roof, and a path straight to the door." },
+  { id: "side", head: ["Tall", "Block"], text: "The suite has a block of its own, set apart from the living rooms." },
+  { id: "back", head: ["Quiet", "Side"], text: "Timber walls and two windows: the calm side of the house." },
+  { id: "glass", head: ["Open", "Corner"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
+  { id: "dusk", head: ["Last", "Light"], text: "The front corner at dusk, every room lit and the terrace above." },
 ];
 
 export default function Flyover() {
