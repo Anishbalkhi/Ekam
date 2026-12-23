@@ -1,0 +1,168 @@
+/*
+  Section 3: the flight over the house. The section is tall and the picture
+  stays pinned while it scrolls; --p (0 to 1) and data-view are set by
+  three/flyStage.ts.
+*/
+.fly {
+  --p: 0;
+  --cream: #efe2b6;
+  --porcelain: #f6f1e7;
+  position: relative;
+  height: 560vh;
+  height: 560svh;
+  background: #1d2129;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fly[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* ---------- mist over the roof, thinning as the camera tips forward ---------- */
+.mist {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  opacity: calc(1 - min(1, var(--p) * 4.2));
+}
+
+.mist i {
+  position: absolute;
+  width: 70%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 220, 226, 0.5), rgba(214, 220, 226, 0.18) 55%, transparent);
+  filter: blur(30px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.mist i:nth-child(1) {
+  left: -8%;
+  top: 4%;
+}
+
+.mist i:nth-child(2) {
+  right: -12%;
+  top: 30%;
+  animation-duration: 33s;
+  animation-delay: -9s;
+}
+
+.mist i:nth-child(3) {
+  left: 18%;
+  bottom: -10%;
+  animation-duration: 29s;
+  animation-delay: -17s;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-6%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8%, 4%, 0) scale(1.12);
+  }
+}
+
+/* a soft darkening behind the words, bottom left */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 0% 100%, rgba(12, 10, 8, 0.62), transparent 60%),
+    linear-gradient(to top, rgba(12, 10, 8, 0.35), transparent 40%);
+}
+
+/* ---------- the words for each view ---------- */
+.words {
+  position: absolute;
+  left: clamp(22px, 4vw, 72px);
+  bottom: clamp(28px, 8svh, 96px);
+  width: min(520px, calc(100% - 44px));
+}
+
+.view {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+
+.fly[data-view="above"] .view[data-for="above"],
+.fly[data-view="front"] .view[data-for="front"],
+.fly[data-view="side"] .view[data-for="side"],
+.fly[data-view="back"] .view[data-for="back"],
+.fly[data-view="garden"] .view[data-for="garden"] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+
+.head {
+  margin: 0;
+  font-family: var(--serif), serif;
+  font-weight: 400;
+  font-size: clamp(46px, min(6.4vw, 10svh), 112px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--porcelain);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+
+.head span {
+  display: block;
+}
+
+.head span + span {
+  padding-left: 0.9em;
+  color: var(--cream);
+}
+
+.text {
+  margin: 18px 0 0;
+  max-width: 34ch;
+  font-family: var(--clean), sans-serif;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.5;
+  color: rgba(246, 241, 231, 0.86);
+}
+
+/* no 3D: the words stay on a plain dark ground */
+.fly[data-no3d] .mist {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist i {
+    animation: none;
+  }
+}

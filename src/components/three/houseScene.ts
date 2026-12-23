@@ -26,6 +26,8 @@ export type House = {
   changed: () => number;
   /** One step of the work left over from loading (the reflections indoors). False once there is none left. */
   settle: () => boolean;
+  /** How much of the white line drawing over the outside shows, 0 to 1 (only when it was asked for with `outline`). */
+  outline: (shown: number) => void;
   dispose: () => void;
 };
 
@@ -167,8 +169,33 @@ void main() {
 }`,
 };
 
+/* white lines along the outside's edges, drawn on from one end of the house to the other as "shown" goes from 0 to 1 */
+const LINES = {
+  vertexShader: /* glsl */ `
+uniform float shown; varying float vLeft;
+void main() {
+	vec4 at = modelMatrix * vec4( position, 1.0 );
+	/* where along the drawing this edge is, from the left end of the roof down to the right end of the ground */
+	float along = clamp( ( at.x + 10.5 ) / 21.0, 0.0, 1.0 ) * 0.7 + clamp( 1.0 - at.y / 7.5, 0.0, 1.0 ) * 0.3;
+	vLeft = shown * 1.25 - along;
+	gl_Position = projectionMatrix * viewMatrix * at;
+	gl_Position.z -= 0.0006 * gl_Position.w; /* in front of the face it lies on */
+}`,
+  fragmentShader: /* glsl */ `
+uniform float shown; varying float vLeft;
+void main() {
+	float a = smoothstep( 0.0, 0.18, vLeft ) * min( 1.0, shown * 3.0 );
+	if ( a < 0.004 ) discard;
+	gl_FragColor = vec4( vec3( 0.97, 0.95, 0.9 ), a * 0.78 );
+}`,
+};
+
 /* ---------- the scene ---------- */
-export async function buildHouse(renderer: THREE.WebGLRenderer, scene: THREE.Scene, opts: { wideFont: string; stopped: () => boolean }): Promise<House> {
+export async function buildHouse(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  opts: { wideFont: string; stopped: () => boolean; outline?: boolean },
+): Promise<House> {
   const kit: Kit = await loadHouse(renderer);
   if (opts.stopped()) {
     kit.dispose();
@@ -269,6 +296,24 @@ export async function buildHouse(renderer: THREE.WebGLRenderer, scene: THREE.Sce
       if (SURFACES[key].sheer) thin.push(m);
       scene.add(m);
     }
+  }
+
+  /* ---- the line drawing over the outside, for the flight over the house ---- */
+  const lineMat = new THREE.ShaderMaterial({ uniforms: { shown: { value: 0 } }, ...LINES, transparent: true, depthWrite: false });
+  const drawing = new THREE.Group();
+  drawing.visible = false;
+  if (opts.outline) {
+    for (const [name, mesh] of kit.meshes) {
+      const [layer, key] = name.split("|");
+      if (!(layer === "out" && key !== "soil") && name !== "plain|glass") continue;
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
+      const l = new THREE.LineSegments(edges, lineMat);
+      l.applyMatrix4(mesh.matrixWorld);
+      l.renderOrder = 6;
+      l.frustumCulled = false;
+      drawing.add(l);
+    }
+    scene.add(drawing);
   }
 
   /* ---- a soft glow round the lamps ---- */
@@ -421,6 +466,10 @@ export async function buildHouse(renderer: THREE.WebGLRenderer, scene: THREE.Sce
       sizeWord();
     },
     changed: () => changes,
+    outline(shown) {
+      lineMat.uniforms.shown.value = shown;
+      drawing.visible = shown > 0.002;
+    },
     settle() {
       todo.shift()?.();
       if (!todo.length) softener.dispose();
