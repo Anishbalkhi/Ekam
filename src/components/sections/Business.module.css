@@ -129,159 +129,139 @@
   transform: scale(calc(1.25 - var(--q) * 0.25));
 }
 
-/* ---------- Reasons: a dome rising over the picture, words along its curve ---------- */
+/* ---------- Reasons: the photo held on screen, a straight title on its dark side,
+   the three reasons lit one after another as you scroll ---------- */
 .reasons {
-  --r: clamp(0, calc(var(--p, 0) * 1.8), 1);
-  position: relative;
-  overflow: hidden;
-  background: var(--paper);
+  height: 320vh;
+  /* each reason lights in turn: 0 before its moment, 1 after */
+  --r0: clamp(0, calc((var(--p, 0) - 0.14) * 7), 1);
+  --r1: clamp(0, calc((var(--p, 0) - 0.36) * 7), 1);
+  --r2: clamp(0, calc((var(--p, 0) - 0.58) * 7), 1);
 }
 
-/* the picture lies under the whole section and stays on screen until the
-   section ends, so the dome always rises over it and no hard edge shows */
-.reasonsPic {
-  position: absolute;
-  inset: 0;
-}
-
-.reasonsFill {
+.reasonsStage {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(32px, 6vw, 120px);
+  padding: clamp(90px, 14svh, 150px) var(--pad) clamp(48px, 9svh, 96px);
+}
+
+.reasonsFill {
+  position: absolute;
+  inset: 0;
 }
 
 .reasonsFill img {
   object-fit: cover;
-  transform: scale(calc(1.12 - var(--r) * 0.12));
+  transform: scale(calc(1.14 - var(--p, 0) * 0.14));
 }
 
-/* the picture dims a little as the dome comes up over it */
+/* dark from the left and the foot, so the words read; the house stays clear top right */
 .reasonsFill::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(19 14 8 / calc(var(--r) * 0.42));
+  background:
+    linear-gradient(
+      90deg,
+      rgb(19 14 8 / 0.92) 0%,
+      rgb(19 14 8 / 0.7) 42%,
+      rgb(19 14 8 / 0.2) 75%
+    ),
+    linear-gradient(0deg, rgb(19 14 8 / 0.85) 0%, rgb(19 14 8 / 0) 55%);
 }
 
-.dome {
+.reasonsHead {
   position: relative;
-  z-index: 1;
-  width: min(1500px, 150vw);
-  margin: 38svh 0 0 50%;
-  padding: clamp(40px, 6svh, 70px) 0 clamp(90px, 14svh, 160px);
-  border-radius: 50% 50% 0 0 / min(750px, 75vw) min(750px, 75vw) 0 0;
-  background: var(--paper);
-  /* a hairline of gold along the curve */
-  box-shadow: inset 0 1px 0 rgba(226, 189, 119, 0.35);
-  text-align: center;
-  transform: translateX(-50%) translateY(calc((1 - var(--r)) * 30svh));
+  align-self: end;
 }
 
-.arc {
-  display: block;
-  width: min(860px, 92vw);
-  margin: 0 auto;
-  overflow: visible;
-  /* the title swings into place along the curve as the dome rises, then rests upright */
-  transform: rotate(calc((1 - var(--r)) * -24deg));
-  transform-origin: 50% 100%;
-  opacity: clamp(0, calc(var(--r) * 1.5), 1);
-}
-
-.arc text {
-  font: 400 46px var(--serif);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  fill: var(--paper-ink);
-}
-
-/* the emblem between two gold rules, closing the curve's title */
-.seal {
-  display: flex;
+.reasonsTag {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin: -6px auto 0;
-}
-
-.seal::before,
-.seal::after {
-  content: "";
-  width: clamp(60px, 8vw, 120px);
-  height: 1px;
-  background: linear-gradient(to var(--to, right), transparent, var(--gold));
-}
-
-.seal::after {
-  --to: left;
-}
-
-.domeMark {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-}
-
-/* the three reasons: equal columns, their numerals, titles and lines lined up across,
-   a gold hairline between columns */
-.reasonList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
-  max-width: 1260px;
-  margin: clamp(36px, 6svh, 64px) auto 0;
-  padding: 0 var(--pad);
-  list-style: none;
-}
-
-.reasonList li {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  justify-items: center;
-  align-items: start;
-  row-gap: 18px;
-  padding: 8px clamp(18px, 2.2vw, 36px);
-}
-
-.reasonList li + li {
-  border-left: 1px solid rgba(226, 189, 119, 0.22);
-}
-
-/* the numeral, with a short gold rule under it */
-.reasonList span {
-  position: relative;
-  padding-bottom: 16px;
-  font: 400 clamp(22px, 1.8vw, 30px) / 1 var(--brand);
-  letter-spacing: 0.08em;
+  gap: 14px;
+  margin-bottom: clamp(18px, 3svh, 30px);
+  font: 600 12px var(--sans);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
-.reasonList span::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 40px;
-  height: 1px;
-  margin: 0 auto;
-  background: var(--gold);
+.reasonsTag img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
 }
 
-.reasonList h3 {
-  font: 400 clamp(24px, 2vw, 34px) / 1.1 var(--serif);
+.reasonsHead h2 {
+  max-width: 11ch;
+  font: 400 clamp(44px, 6.2vw, 104px) / 0.98 var(--serif);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
+.reasonsHead h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+/* the reasons: rows under gold hairlines, each brightening and sliding in at its turn */
+.reasonList {
+  position: relative;
+  display: grid;
+  padding: clamp(8px, 1.5svh, 16px) clamp(22px, 2.4vw, 40px);
+  list-style: none;
+  border-radius: 18px;
+  background: rgb(19 14 8 / 0.62);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 119, 0.18);
+}
+
+.reasonList li:first-child {
+  border-top: 0;
+}
+
+.reasonList li {
+  --o: var(--r0);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: clamp(18px, 2vw, 32px);
+  row-gap: 8px;
+  padding: clamp(18px, 3svh, 30px) 0;
+  border-top: 1px solid rgba(226, 189, 119, 0.25);
+  opacity: calc(0.22 + var(--o) * 0.78);
+  transform: translateX(calc((1 - var(--o)) * 28px));
+}
+
+.reasonList li:nth-child(2) {
+  --o: var(--r1);
+}
+
+.reasonList li:nth-child(3) {
+  --o: var(--r2);
+}
+
+.reasonList span {
+  grid-row: span 2;
+  font: 400 clamp(15px, 1.1vw, 18px) / 2 var(--brand);
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.reasonList h3 {
+  font: 400 clamp(24px, 2.1vw, 36px) / 1.1 var(--serif);
+}
+
 .reasonList p {
-  max-width: 30ch;
-  font: 400 clamp(14px, 1.05vw, 17px) / 1.65 var(--clean);
+  max-width: 42ch;
+  font: 400 clamp(14px, 1.05vw, 17px) / 1.6 var(--clean);
   color: var(--quiet);
-  text-wrap: pretty;
 }
 
 /* ---------- Highlights: numbered entries stepping from side to side ---------- */
@@ -386,27 +366,6 @@
 
     .zigWords > :nth-child(3) {
       animation-range: entry 60% cover 46%;
-    }
-
-    /* the three reasons rise in one after another, each rule drawn out from the middle */
-    .reasonList li {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 18%;
-    }
-
-    .reasonList li:nth-child(2) {
-      animation-range: entry 20% cover 18%;
-    }
-
-    .reasonList li:nth-child(3) {
-      animation-range: entry 40% cover 18%;
-    }
-
-    .reasonList span::after {
-      animation: draw linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 18%;
     }
   }
 }
@@ -586,32 +545,28 @@
     );
   }
 
-  .dome {
-    width: 190vw;
-    margin-top: 55svh;
-  }
-
-  .arc text {
-    font-size: 40px;
-    letter-spacing: 0.06em;
-  }
-
-  .reasonList {
+  .reasonsStage {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
-    max-width: 420px;
+    align-content: end;
+    gap: 28px;
+    padding-top: 80px;
+  }
+
+  .reasonsFill::after {
+    background: linear-gradient(
+      0deg,
+      rgb(19 14 8 / 0.95) 0%,
+      rgb(19 14 8 / 0.78) 60%,
+      rgb(19 14 8 / 0.3) 100%
+    );
+  }
+
+  .reasonsHead h2 {
+    font-size: clamp(38px, 11vw, 56px);
   }
 
   .reasonList li {
-    grid-row: auto;
-    grid-template-rows: none;
-    row-gap: 12px;
-    padding: 28px 0;
-  }
-
-  .reasonList li + li {
-    border-left: 0;
-    border-top: 1px solid rgba(226, 189, 119, 0.22);
+    padding: 14px 0;
   }
 
   .zigItem,

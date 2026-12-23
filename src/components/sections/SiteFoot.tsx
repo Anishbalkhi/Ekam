@@ -35,7 +35,7 @@ const ROOMS = [
   { label: "Suite", to: "suite" },
 ] as const;
 
-const NIGHT_ALT = "A modern villa lit warm at night, its glass front and pool glowing.";
+const NIGHT_ALT = "A modern two-storey home at night, warm light through its tall timber-screened windows.";
 
 export default function SiteFoot() {
   const reach = [
@@ -99,14 +99,14 @@ export default function SiteFoot() {
       <div className={styles.night}>
         <Image
           className={styles.wide}
-          src="/photos/estate-villa-night.webp"
+          src="/photos/home-night.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"
         />
         <Image
           className={styles.tall}
-          src="/photos/estate-villa-night-tall.webp"
+          src="/photos/home-night-tall.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"

@@ -61,15 +61,17 @@ export const BRAND = {
 export const ABOUT = {
   tag: "About Ekam",
   text: "Ekam Signature Developments is a real-estate developer creating residential projects for people who want more from where they live: thoughtfully planned homes, honest construction and a clear process from booking to possession.",
-  image: "/photos/estate-about.webp",
-  alt: "A modern residential tower at dusk, its balconies catching the evening light.",
+  image: "/photos/home-about.webp",
+  alt: "A modern home in dark panels and warm timber, its entrance lit at dusk.",
 };
 
 /** A dome rises over a picture, its title set along the curve; three reasons below. */
 export const REASONS = {
-  title: "Three reasons to choose Ekam",
+  tag: "Why Ekam",
+  title: "Three reasons to",
+  titleAccent: "choose Ekam",
   /** best when it is the view the section before ends on, so the two meet without a cut */
-  image: "/photos/estate-reasons.webp",
+  image: "/photos/home-reasons.webp",
   items: [
     {
       title: "Design-led projects",
@@ -94,22 +96,22 @@ export const HIGHLIGHTS = {
     {
       title: "Light-filled residences",
       text: "Layouts arranged around daylight and fresh air, so every room feels open.",
-      image: "/photos/estate-light.webp",
+      image: "/photos/home-light.webp",
     },
     {
       title: "Landscaped open spaces",
       text: "Gardens, decks and leisure areas that give every home room to breathe.",
-      image: "/photos/estate-outdoors.webp",
+      image: "/photos/home-garden.webp",
     },
     {
       title: "Modern kitchens",
       text: "Well-planned kitchens with room to cook, store and gather.",
-      image: "/photos/estate-kitchen.webp",
+      image: "/photos/home-kitchen.webp",
     },
     {
       title: "Welcoming after dark",
       text: "Thoughtful lighting across homes and shared spaces, so coming home feels good at any hour.",
-      image: "/photos/estate-evening.webp",
+      image: "/photos/home-dusk.webp",
     },
   ],
 };
@@ -121,13 +123,13 @@ export const QUOTE = {
 
 /** A strip of photographs under the quote, sliding sideways as the page scrolls. Six to eight reads best. */
 export const STRIP = [
-  { image: "/photos/estate-outdoors.webp", wide: true },
+  { image: "/photos/home-garden.webp", wide: true },
   { image: "/rooms/photo-living.webp" },
-  { image: "/photos/estate-about.webp" },
+  { image: "/photos/home-about.webp" },
   { image: "/rooms/photo-kitchen.webp", wide: true },
-  { image: "/photos/estate-evening.webp" },
+  { image: "/photos/home-dusk.webp" },
   { image: "/rooms/photo-bedroom.webp" },
-  { image: "/photos/estate-light.webp", wide: true },
+  { image: "/photos/home-light.webp", wide: true },
 ];
 
 /** The last word before the footer: a dome rises over a picture, the final words in the script hand. */
