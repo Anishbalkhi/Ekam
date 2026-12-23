@@ -1,19 +1,27 @@
 import * as THREE from "three";
+import { LEGS, cameraFor, flightFor, linesAt, orbitAt, viewAt, type Orbit } from "./flyPath";
+import { groundAt, seeded } from "./houseLand";
 import { setFilmCurve } from "./houseLook";
-import { FOG, buildHouse, type House } from "./houseScene";
+import { buildHouse, type House } from "./houseScene";
 
 /*
   Section 3: the flight over the house.
 
-  The same house as section 1, drawn again in a canvas of its own. The section
-  starts looking straight down on the roof through drifting mist. Scrolling
-  tips the camera forward until the house is seen from high up at the front,
-  while white lines draw themselves along its edges; then the lines fade and
-  the camera comes down and goes round the outside, resting at each side in
-  turn: the front, the tall block's end, the back and the glass end (see VIEWS).
+  The same house as section 1, drawn again in a canvas of its own (section 1's
+  is put away while this one is up; see Flyover.tsx). The camera comes up out
+  of low cloud to look down on the roof, tips forward while white lines draw
+  along the house's edges, then comes down and goes round the outside, resting
+  at each side in turn, and ends on a wide view of the house in its land. The
+  path itself is in flyPath.ts.
 
-  The section is told where the flight has got to: --p (0 to 1) and data-view
-  (the view whose words should show, empty between views).
+  Only for this flight, the scene is given what a view from above needs: a
+  standing-seam roof, a soft shadow where the house meets the ground, a few
+  more shrubs and trees, broader light and dark patches across the meadow,
+  and drifting cloud.
+
+  The section is told where the flight has got to: --p (0 to 1), --in (0 as
+  the section's top comes in at the bottom of the screen, 1 once it fills it)
+  and data-view (the view whose words show).
 */
 
 export type FlyStageOptions = {
@@ -26,93 +34,291 @@ export type FlyStageOptions = {
 
 export type FlyStage = { dispose: () => void };
 
-/* where the camera is, as a place on a circle round the house that it always looks at:
-   angle round the house in degrees (0 = in front, 90 = the right-hand end, 180 = behind),
-   distance out, height, lens angle, and the height it looks at */
-type Orbit = [angle: number, out: number, up: number, lens: number, aim: number];
-type Key = { t: number; v: Orbit };
-
-/** The views the camera rests at, as shares of the section's scroll. */
-export const VIEWS = [
-  { id: "above", at: 0 },
-  { id: "front", at: 0.4 },
-  { id: "side", at: 0.6 },
-  { id: "back", at: 0.8 },
-  { id: "garden", at: 1 },
-] as const;
-
-const CENTRE = new THREE.Vector3(-0.25, 0, 0.65); // the middle of the house, on the ground
+const GROUND = 0x323a2c; // shown past the far edge of the meadow, where a very high camera can see
 const rad = THREE.MathUtils.degToRad;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/* broad patches across the land, 0 to 1, some tens of metres across */
+const patch = (x: number, z: number) =>
+  0.5 + 0.32 * Math.sin(x * 0.071 + 1.9 * Math.sin(z * 0.053)) * Math.sin(z * 0.083 + 1.4 * Math.sin(x * 0.047 + 1)) + 0.18 * Math.sin(x * 0.19 + z * 0.13 + 2);
 
-/* a smooth curve through the keys that comes to rest at every key */
-function sample(keys: Key[], t: number, out: Orbit) {
-  let i = 0;
-  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
-  const a = keys[i];
-  const b = keys[i + 1];
-  const u = clamp01((t - a.t) / (b.t - a.t));
-  const e = u * u * (3 - 2 * u);
-  for (let c = 0; c < 5; c++) out[c] = a.v[c] + (b.v[c] - a.v[c]) * e;
+const later = (fn: () => void) => {
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fn, { timeout: 400 });
+  else setTimeout(fn, 60);
+};
+
+/* ---------- pictures drawn here ---------- */
+function picture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, colour = true) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  if (colour) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/* a soft, uneven puff of cloud */
+function cloudPicture() {
+  const n = 128;
+  const rand = seeded(7);
+  const grid = Array.from({ length: 17 * 17 }, rand);
+  const at = (x: number, y: number) => grid[(y % 16) * 17 + (x % 16)];
+  const noise = (x: number, y: number) => {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const u = x - i;
+    const v = y - j;
+    const s = (t: number) => t * t * (3 - 2 * t);
+    return (at(i, j) * (1 - s(u)) + at(i + 1, j) * s(u)) * (1 - s(v)) + (at(i, j + 1) * (1 - s(u)) + at(i + 1, j + 1) * s(u)) * s(v);
+  };
+  return picture(n, n, (g) => {
+    const img = g.createImageData(n, n);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const fx = x / n;
+        const fy = y / n;
+        let f = 0;
+        for (let o = 0, k = 4, a = 0.55; o < 4; o++, k *= 2, a *= 0.5) f += a * noise(fx * k + o * 3, fy * k + o * 5);
+        const r = Math.hypot(fx - 0.5, fy - 0.5) * 2;
+        const alpha = Math.max(0, Math.min(1, (f - 0.28) * 1.9)) * Math.max(0, 1 - r * r);
+        const i = (y * n + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+        img.data[i + 3] = Math.round(alpha * 255);
+      }
+    g.putImageData(img, 0, 0);
+  });
+}
+
+/* zinc in standing seams, half a metre apart; it is laid across the roofs in metres */
+function roofPicture() {
+  const t = picture(256, 64, (g) => {
+    g.fillStyle = "#5d6166";
+    g.fillRect(0, 0, 256, 64);
+    for (let x = 0; x < 256; x += 4) {
+      g.fillStyle = `rgba(${x % 12 ? 255 : 0},${x % 12 ? 255 : 0},${x % 12 ? 255 : 0},${0.012 + ((x * 7) % 5) * 0.004})`;
+      g.fillRect(x, 0, 4, 64);
+    }
+    /* each seam: a thin light ridge with a shadow beside it */
+    for (let x = 0; x < 256; x += 64) {
+      g.fillStyle = "rgba(255,255,255,0.22)";
+      g.fillRect(x, 0, 3, 64);
+      g.fillStyle = "rgba(0,0,0,0.28)";
+      g.fillRect(x + 3, 0, 5, 64);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+/* a soft shadow, darkest under the middle of a rectangle and fading past its edges */
+function shadowPicture() {
+  return picture(
+    256,
+    128,
+    (g) => {
+      g.filter = "blur(14px)";
+      g.fillStyle = "#000";
+      g.fillRect(34, 30, 188, 68);
+    },
+    false,
+  );
 }
 
 export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlyStage {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   let sharpness = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(sharpness);
-  renderer.setClearColor(FOG, 1);
+  renderer.setClearColor(GROUND, 1);
   setFilmCurve(renderer);
   renderer.toneMappingExposure = 1.12;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 3200);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 3200);
   camera.rotation.order = "YXZ";
   const wideFont = getComputedStyle(host).getPropertyValue("--font-wide").trim() || "sans-serif";
 
   let house: House | null = null;
   let gone = false;
-  let unsettled = true;
   let ready = false;
   let onScreen = false;
   let raf = 0;
   let last = 0;
   let flown = 0;
-  let shown = -1;
+  let shownP = -1;
+  let shownIn = -1;
   let view = "";
   let drawn = "";
   let drawnAt = -1;
   let moving = 0;
   let spent = 0;
-  let keys: Key[] = [];
-  const orbit: Orbit = [0, 0, 0, 34, 0];
+  let flight: Orbit[][] = [];
+  const orbit: Orbit = [0, 0, 0, 32, 0, 0];
   const mouse = { x: 0, y: 0 };
   const lean = { x: 0, y: 0 };
+  const clouds: { sprite: THREE.Sprite; x: number; z: number; drift: number; strength: number }[] = [];
 
-  /* the path is fitted to the screen: a tall screen stands further off, so the house still fits across it */
   function layout() {
     const w = host.clientWidth || 1;
     const h = host.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const tall = camera.aspect < 0.9;
-    const lens = tall ? 44 : 32;
-    /* nearly straight down: high enough that the house's 21 m length takes under half the screen's width (80% on a phone) */
-    const tanH = Math.tan(rad(lens) / 2) * camera.aspect;
-    const high = 21 / (tall ? 0.74 : 0.46) / (2 * tanH);
-    /* the side views stand about 27 m off on a wide screen; a narrow one stands back until some 26 m of width fits across it */
-    const far = Math.max(1, 26 / (2 * tanH) / 27);
-    keys = [
-      { t: VIEWS[0].at, v: [0, high * 0.16, high, lens, 0] }, // tipped a little forward, so the front walls just show
-      { t: 0.24, v: [0, 30 * far, 24 * far, lens, 1.5] }, // high up in front, as the lines draw on
-      { t: VIEWS[1].at, v: [0, 27 * far, 5.5, lens, 3] },
-      { t: VIEWS[2].at, v: [62, 25 * far, 5, lens, 3] },
-      { t: VIEWS[3].at, v: [205, 26 * far, 13, lens, 3] }, // from behind and a little to the right, over the trees
-      { t: VIEWS[4].at, v: [292, 25 * far, 5, lens, 3] },
-    ];
+    flight = flightFor(camera.aspect);
+  }
+
+  /* ---------- what only this flight adds to the scene ---------- */
+  function dressUp(h: House) {
+    /* a standing-seam roof over every flat roof, which from above was a plain dark slab */
+    const roofTris: number[] = [];
+    const flue: number[] = [];
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const c = new THREE.Vector3();
+    const n = new THREE.Vector3();
+    for (const name of ["out|steel", "out|black", "out|clad", "out|plaster", "out|oak", "out|concrete", "out|slate"]) {
+      const g = h.piece(name);
+      if (!g) continue;
+      const p = g.attributes.position;
+      const index = g.index;
+      const count = index ? index.count : p.count;
+      const vi = (k: number) => (index ? index.getX(k) : k);
+      for (let k = 0; k < count; k += 3) {
+        a.fromBufferAttribute(p, vi(k));
+        b.fromBufferAttribute(p, vi(k + 1));
+        c.fromBufferAttribute(p, vi(k + 2));
+        n.subVectors(b, a).cross(c.clone().sub(a)).normalize();
+        if (n.y > 0.97 && Math.min(a.y, b.y, c.y) > 3.2) roofTris.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+        if (name === "out|steel" && Math.max(a.x, b.x, c.x) < 2.9) flue.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      }
+    }
+    if (roofTris.length) {
+      const g = new THREE.BufferGeometry();
+      const pos = new Float32Array(roofTris.length);
+      const uv = new Float32Array((roofTris.length / 3) * 2);
+      for (let i = 0; i < roofTris.length / 3; i++) {
+        pos[i * 3] = roofTris[i * 3];
+        pos[i * 3 + 1] = roofTris[i * 3 + 1] + 0.012;
+        pos[i * 3 + 2] = roofTris[i * 3 + 2];
+        uv[i * 2] = roofTris[i * 3] / 2; // the picture is two metres across: four seams
+        uv[i * 2 + 1] = roofTris[i * 3 + 2] / 2;
+      }
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      const roof = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: roofPicture(), color: 0x8a8f96, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      scene.add(roof);
+    }
+    /* the stove's flue, made tall enough to read from above, with a cap. It is the only steel standing
+       above the lounge's roof, whose height is where most of the roof's flat top is */
+    const lounge = roofTris.filter((_, i) => i % 3 === 1 && roofTris[i - 1] < 2.9).sort((m, k) => m - k);
+    const roofTop = lounge.length ? lounge[Math.floor(lounge.length / 2)] : Infinity;
+    const above: number[] = [];
+    for (let i = 0; i < flue.length; i += 9) if (Math.min(flue[i + 1], flue[i + 4], flue[i + 7]) > roofTop + 0.12) above.push(...flue.slice(i, i + 9));
+    const box = new THREE.Box3().setFromArray(above);
+    if (above.length && box.max.x - box.min.x < 0.8 && box.max.z - box.min.z < 0.8) {
+      const r = Math.max(0.09, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2);
+      const metal = new THREE.MeshBasicMaterial({ color: 0x2c2e31 });
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.75, 20), metal);
+      pipe.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.37, (box.min.z + box.max.z) / 2);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 2.1, r * 2.1, 0.06, 24), new THREE.MeshBasicMaterial({ color: 0x45484c }));
+      cap.position.copy(pipe.position).setY(box.max.y + 0.86);
+      scene.add(pipe, cap);
+    }
+
+    /* a soft shadow where the house meets the ground */
+    const shade = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ alphaMap: shadowPicture(), color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+    );
+    shade.scale.set(27.5, 1, 16.4);
+    shade.position.set(-0.5, 0.03, 0.9);
+    shade.renderOrder = -4;
+    scene.add(shade);
+
+    /* broad light and dark patches across the meadow and its grass, so from above it is not one even carpet */
+    const leafModels = new Set([h.piece("tall|leaf"), h.piece("round|leaf")]);
+    const m4 = new THREE.Matrix4();
+    const at = new THREE.Vector3();
+    const tone = new THREE.Color();
+    const rand = seeded(23);
+    scene.traverse((o) => {
+      const mesh = o as THREE.InstancedMesh;
+      if (mesh.isInstancedMesh && mesh.instanceColor) {
+        const leaves = leafModels.has(mesh.geometry);
+        for (let i = 0; i < mesh.count; i++) {
+          mesh.getMatrixAt(i, m4);
+          at.setFromMatrixPosition(m4);
+          mesh.getColorAt(i, tone);
+          if (leaves) tone.multiply(new THREE.Color(0.8 + 0.35 * rand(), 0.86 + 0.24 * rand(), 0.72 + 0.3 * rand()));
+          else {
+            const f = patch(at.x, at.z);
+            tone.multiply(new THREE.Color(0.74 + 0.5 * f, 0.8 + 0.36 * f, 0.78 + 0.22 * f));
+          }
+          mesh.setColorAt(i, tone);
+        }
+        mesh.instanceColor.needsUpdate = true;
+        /* seen from high up the whole meadow fills the screen, and smoothing every blade's edge costs a laptop
+           a quarter of its frames; from this far off the plain cut-out edge looks the same */
+        (mesh.material as THREE.Material).alphaToCoverage = false;
+      }
+      const plain = o as THREE.Mesh;
+      const colour = plain.isMesh && !mesh.isInstancedMesh ? plain.geometry.attributes.color : undefined;
+      if (colour && colour.itemSize === 4 && plain.renderOrder === -5) {
+        const p = plain.geometry.attributes.position;
+        for (let i = 0; i < colour.count; i++) {
+          const f = patch(p.getX(i), p.getZ(i));
+          colour.setXYZ(i, colour.getX(i) * (0.78 + 0.42 * f), colour.getY(i) * (0.82 + 0.32 * f), colour.getZ(i) * (0.8 + 0.2 * f));
+        }
+        colour.needsUpdate = true;
+      }
+    });
+
+    /* a planted garden: low shrubs along the path and round the house, and a few more trees out in the land
+       (all placed clear of the camera's path; see flyPath.ts) */
+    const plant = (kind: "tall" | "round", spots: [number, number, number][]) => {
+      for (const part of ["wood", "leaf"] as const) {
+        const model = h.piece(`${kind}|${part}`);
+        let like: THREE.InstancedMesh | undefined;
+        scene.traverse((o) => {
+          if ((o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.Mesh).geometry === model) like = o as THREE.InstancedMesh;
+        });
+        if (!model || !like) continue;
+        const m = new THREE.InstancedMesh(model, like.material, spots.length);
+        const turn = new THREE.Quaternion();
+        spots.forEach(([x, z, size], i) => {
+          turn.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * 6.3);
+          const sink = kind === "round" ? size * 1.6 : 0;
+          m.setMatrixAt(i, m4.compose(new THREE.Vector3(x, groundAt(x, z) - sink, z), turn, new THREE.Vector3(size, size * (0.8 + 0.3 * rand()), size)));
+          if (part === "leaf") m.setColorAt(i, tone.setRGB(0.8 + 0.3 * rand(), 0.88 + 0.2 * rand(), 0.7 + 0.3 * rand()));
+        });
+        m.computeBoundingSphere();
+        scene.add(m);
+      }
+    };
+    const shrubs: [number, number, number][] = [];
+    for (let z = 9.4; z < 24; z += 1.55) for (const side of [-1, 1]) shrubs.push([-2.4 + side * (2.7 + 0.4 * rand()), z + 0.5 * rand(), 0.13 + 0.06 * rand()]);
+    for (const [x, z] of [[-11.4, 7.6], [-12.6, 6.2], [-11.0, 3.4], [10.6, 7.8], [12.2, 8.8], [-6.8, -5.6], [-3.6, -5.9], [4.6, -5.4], [8.6, -5.2]])
+      shrubs.push([x, z, 0.16 + 0.08 * rand()]);
+    plant("round", shrubs);
+    plant("tall", [[-30, 27, 0.7], [-24, -7, 0.62], [-12, 30, 0.66], [31, 13, 0.7], [27, -6, 0.6]]);
+
+    /* low cloud, which the camera comes up out of and looks down through */
+    const map = cloudPicture();
+    const rand2 = seeded(5);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + rand2();
+      const r = 6 + 26 * rand2();
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xc9d0d6, transparent: true, depthWrite: false, opacity: 0 }));
+      const size = 20 + 22 * rand2();
+      sprite.scale.set(size, size * 0.7, 1);
+      sprite.position.y = 11 + 20 * rand2();
+      sprite.renderOrder = 8;
+      scene.add(sprite);
+      clouds.push({ sprite, x: Math.cos(a) * r - 0.25, z: Math.sin(a) * r + 0.65, drift: rand2() * 6.3, strength: 0.26 + 0.26 * rand2() });
+    }
   }
 
   const eye = new THREE.Vector3();
@@ -126,33 +332,41 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     const box = opts.section.getBoundingClientRect();
     const run = box.height - window.innerHeight;
     const target = run > 4 ? clamp01(-box.top / run) : 0;
+    const coming = clamp01(1 - box.top / window.innerHeight); // the section coming in from below
     if (opts.reduceMotion) flown = target;
     else flown += (target - flown) * (1 - Math.exp(-dt * 6));
     if (Math.abs(target - flown) < 0.0003) flown = target;
-    if (Math.abs(flown - shown) > 0.0004) {
-      shown = flown;
+    if (Math.abs(flown - shownP) > 0.0004) {
+      shownP = flown;
       opts.section.style.setProperty("--p", flown.toFixed(4));
-      const near = VIEWS.find((v) => Math.abs(v.at - flown) < (v.at === 0 ? 0.05 : 0.045));
-      const now = near ? near.id : "";
+      const now = viewAt(flown);
       if (now !== view) opts.section.dataset.view = view = now;
     }
-    if (!opts.reduceMotion) {
-      lean.x += (mouse.x - lean.x) * 0.05;
-      lean.y += (mouse.y - lean.y) * 0.05;
+    if (Math.abs(coming - shownIn) > 0.002) {
+      shownIn = coming;
+      opts.section.style.setProperty("--in", coming.toFixed(3));
     }
 
-    sample(keys, flown, orbit);
-    const [angle, out, up, lens, aim] = orbit;
-    eye.set(CENTRE.x + Math.sin(rad(angle)) * out, up, CENTRE.z + Math.cos(rad(angle)) * out);
-    const level = Math.hypot(eye.x - CENTRE.x, eye.z - CENTRE.z);
-    const pitch = Math.atan2(aim - up, level); // looks down at the house
-    camera.position.copy(eye);
-    camera.rotation.set(pitch - rad(lean.y * 0.6), rad(angle) - rad(lean.x * 1.2), 0);
+    /* the mouse leans the view a little, but not while it looks straight down, where it would slide the ground */
+    const steady = smooth(LEGS[0].from, 0.16, flown);
+    if (!opts.reduceMotion) {
+      lean.x += (mouse.x * steady - lean.x) * 0.05;
+      lean.y += (mouse.y * steady - lean.y) * 0.05;
+    }
 
-    const lines = smooth(0.06, 0.24, flown) * (1 - smooth(0.3, 0.38, flown));
-    const key = [eye.x, eye.y, eye.z, camera.rotation.x * 20, camera.rotation.y * 20, lens, lines, camera.aspect, house.changed()].map((n) => n.toFixed(3)).join();
-    if (key === drawn && (opts.reduceMotion || t - drawnAt < 1 / 15)) return;
-    if (key !== drawn && t - drawnAt < 0.2 && ready && !unsettled) {
+    orbitAt(flight, flown, orbit);
+    const rise = (1 - smooth(0, 1, coming)) * 22; // still coming up through the cloud
+    const cam = cameraFor(orbit);
+    eye.set(cam.x, cam.y + rise, cam.z);
+    camera.position.copy(eye);
+    camera.rotation.set(cam.tilt - rad(lean.y * 0.6), cam.heading - rad(lean.x * 1.2), 0);
+
+    const lines = linesAt(flown);
+    const mist = (1 - smooth(0.03, 0.2, flown)) * (0.75 + 0.25 * (1 - coming)) + (1 - coming) * 0.6;
+    const key = [eye.x, eye.y, eye.z, camera.rotation.x * 20, camera.rotation.y * 20, orbit[3], lines, mist, camera.aspect, house.changed()].map((n) => n.toFixed(3)).join();
+    const drifting = mist > 0.01 && !opts.reduceMotion;
+    if (key === drawn && !drifting && (opts.reduceMotion || t - drawnAt < 1 / 15)) return;
+    if (key !== drawn && t - drawnAt < 0.2 && ready) {
       moving++;
       spent += t - drawnAt;
       if (moving === 30) {
@@ -166,9 +380,16 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     drawn = key;
     drawnAt = t;
 
-    camera.fov = lens;
+    for (const c of clouds) {
+      const s = opts.reduceMotion ? 0 : t * 0.05 + c.drift;
+      c.sprite.position.x = c.x + Math.sin(s) * 5;
+      c.sprite.position.z = c.z + Math.cos(s * 0.8) * 3;
+      (c.sprite.material as THREE.SpriteMaterial).opacity = Math.min(1, c.strength * mist);
+      c.sprite.visible = mist > 0.01;
+    }
+    camera.fov = orbit[3];
     camera.updateProjectionMatrix();
-    house.outline(lines);
+    house.outline(lines, host.clientWidth, host.clientHeight);
     house.tick(opts.reduceMotion ? 0 : t, 0, camera.position);
     renderer.render(scene, camera);
 
@@ -176,7 +397,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       ready = true;
       host.appendChild(renderer.domElement);
       opts.onReady();
-    } else if (unsettled) unsettled = house.settle();
+    }
   }
 
   function onPointerMove(ev: PointerEvent) {
@@ -200,13 +421,16 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
     (built) => {
       if (gone) return built.dispose();
       house = built;
-      /* seen from high up the whole meadow fills the screen, and smoothing every blade's edge costs a laptop
-         a quarter of its frames; from this far off the plain cut-out edge looks the same */
-      scene.traverse((o) => {
-        const m = o as THREE.InstancedMesh;
-        if (m.isInstancedMesh && (m.material as THREE.Material).alphaToCoverage) (m.material as THREE.Material).alphaToCoverage = false;
-      });
+      dressUp(built);
       layout();
+      /* the reflections are worked out a step at a time while the browser is idle, before the section is reached,
+         rather than in the first frames of the flight, where each step would be a visible stall */
+      const settle = () => {
+        if (gone || !house) return;
+        if (house.settle()) later(settle);
+        else drawn = "";
+      };
+      later(settle);
       raf = requestAnimationFrame(frame);
     },
     (why) => {
@@ -225,6 +449,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       window.removeEventListener("pointermove", onPointerMove);
       house?.dispose();
       opts.section.style.removeProperty("--p");
+      opts.section.style.removeProperty("--in");
       const seen = new Set<THREE.Material>();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -234,6 +459,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
           if (seen.has(m)) continue;
           seen.add(m);
           (m as THREE.MeshStandardMaterial).map?.dispose();
+          (m as THREE.MeshBasicMaterial).alphaMap?.dispose();
           m.dispose();
         }
       });

@@ -1,27 +1,33 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ViewId } from "@/components/three/flyPath";
 import type { FlyStage } from "@/components/three/flyStage";
 import styles from "./Flyover.module.css";
 
 /*
   Section 3: the flight over the house.
 
-  After the rooms, the camera goes up over the roof and looks straight down
-  through drifting mist, then tips forward while white lines draw along the
-  house's edges, comes down, and goes round the outside one side at a time
-  (see three/flyStage.ts). Bottom left, a few words for each view.
+  After the rooms, the camera comes up out of low cloud and looks down on the
+  roof, then tips forward while white lines draw along the house's edges,
+  comes down, goes round the outside one side at a time, and ends on a wide
+  view of the house in its land (see three/flyStage.ts and three/flyPath.ts).
+  Bottom left, two big words and a line for the view on screen.
 
-  three.js and the house are only fetched as the section comes near, so they
-  never hold up the top of the page. The words are a draft.
+  three.js and the house are fetched only as the section comes within a screen
+  and a half, and put away again once it is further off than that, so the page
+  never holds two 3D houses at once (section 1 puts its own away the same way).
+  Until the first picture is drawn, a still of the view from above stands in.
+  The words are a draft.
 */
 
-const VIEW_WORDS: { id: string; head: [string, string]; text: string }[] = [
-  { id: "above", head: ["From", "above"], text: "The house and its land, seen whole." },
-  { id: "front", head: ["The", "front"], text: "Timber and glass under one long roof, and a path straight to the door." },
-  { id: "side", head: ["The", "far end"], text: "The tall block holds the suite, set apart from the living rooms." },
-  { id: "back", head: ["The", "back"], text: "Timber walls and one high window: the quiet side of the house." },
-  { id: "garden", head: ["The", "glass end"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
+const VIEW_WORDS: { id: ViewId; head: [string, string]; text: string }[] = [
+  { id: "above", head: ["Roof", "line"], text: "The house, its path and its garden, seen whole from above." },
+  { id: "front", head: ["Glass", "front"], text: "Timber and glass under one long roof, and a path straight to the door." },
+  { id: "side", head: ["Tall", "block"], text: "The suite has a block of its own, set apart from the living rooms." },
+  { id: "back", head: ["Quiet", "side"], text: "Timber walls and two windows: the calm side of the house." },
+  { id: "glass", head: ["Open", "corner"], text: "The lounge is glass on three sides, and the deck steps down to the garden." },
+  { id: "dusk", head: ["Last", "light"], text: "The house in its land, every room lit for the evening." },
 ];
 
 export default function Flyover() {
@@ -35,11 +41,14 @@ export default function Flyover() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let stage: FlyStage | undefined;
     let cancelled = false;
+    let starting = false;
 
     const start = () => {
+      starting = true;
       import("@/components/three/flyStage").then(
         ({ createFlyStage }) => {
-          if (cancelled) return;
+          starting = false;
+          if (cancelled || stage) return;
           try {
             stage = createFlyStage(mount, {
               section: el,
@@ -55,12 +64,16 @@ export default function Flyover() {
       );
     };
 
-    /* start fetching when the section is a screen and a half away */
+    /* draw the house when the section is within a screen and a half; put it away when it is further off */
     const near = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        near.disconnect();
-        start();
+        const close = entries[entries.length - 1].isIntersecting;
+        if (close && !stage && !starting && !el.hasAttribute("data-no3d")) start();
+        else if (!close && stage) {
+          stage.dispose();
+          stage = undefined;
+          el.removeAttribute("data-ready");
+        }
       },
       { rootMargin: "150% 0px" },
     );
@@ -80,13 +93,9 @@ export default function Flyover() {
           ref={host}
           className={styles.canvas}
           role="img"
-          aria-label="A 3D picture of the house seen from above, then from the front, the far end, the back and the glass end as the page scrolls."
+          aria-label="A 3D picture of the house seen from above, then from the front, the tall block's end, the back and the glass end, and last from far off in its land, as the page scrolls."
         />
-        <div className={styles.mist} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <div className={styles.veil} aria-hidden="true" />
         <div className={styles.shade} aria-hidden="true" />
         <div className={styles.words}>
           {VIEW_WORDS.map((v) => (

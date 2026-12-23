@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { SURFACES, loadHouse, type Kit } from "./houseLoad";
 import { buildLand } from "./houseLand";
 import { DUSK, lit, type Probe } from "./houseLook";
@@ -26,8 +29,10 @@ export type House = {
   changed: () => number;
   /** One step of the work left over from loading (the reflections indoors). False once there is none left. */
   settle: () => boolean;
-  /** How much of the white line drawing over the outside shows, 0 to 1 (only when it was asked for with `outline`). */
-  outline: (shown: number) => void;
+  /** How much of the white line drawing over the outside shows, 0 to 1, and the picture's size in pixels (only when it was asked for with `outline`). */
+  outline: (shown: number, width: number, height: number) => void;
+  /** One of the model's pieces, by name ("out|steel" and so on), as it came from Blender. */
+  piece: (name: string) => THREE.BufferGeometry | undefined;
   dispose: () => void;
 };
 
@@ -169,26 +174,82 @@ void main() {
 }`,
 };
 
-/* white lines along the outside's edges, drawn on from one end of the house to the other as "shown" goes from 0 to 1 */
-const LINES = {
-  vertexShader: /* glsl */ `
-uniform float shown; varying float vLeft;
-void main() {
-	vec4 at = modelMatrix * vec4( position, 1.0 );
-	/* where along the drawing this edge is, from the left end of the roof down to the right end of the ground */
-	float along = clamp( ( at.x + 10.5 ) / 21.0, 0.0, 1.0 ) * 0.7 + clamp( 1.0 - at.y / 7.5, 0.0, 1.0 ) * 0.3;
-	vLeft = shown * 1.25 - along;
-	gl_Position = projectionMatrix * viewMatrix * at;
-	gl_Position.z -= 0.0006 * gl_Position.w; /* in front of the face it lies on */
-}`,
-  fragmentShader: /* glsl */ `
-uniform float shown; varying float vLeft;
-void main() {
-	float a = smoothstep( 0.0, 0.18, vLeft ) * min( 1.0, shown * 3.0 );
-	if ( a < 0.004 ) discard;
-	gl_FragColor = vec4( vec3( 0.97, 0.95, 0.9 ), a * 0.78 );
-}`,
-};
+/*
+  The line drawing over the outside, for the flight over the house: the edges
+  of the walls, roof, deck and window frames, as steady lines nearly two
+  pixels wide.
+
+  Where an edge has a twin straight below it (the top and bottom of the roof's
+  edge, of the deck, of the planters) only the top one is kept, so the drawing
+  reads as single clean lines rather than pairs. The lines are drawn on from
+  the front left corner of the house to the back right, and are nudged towards the camera by half a percent of
+  their distance (enough for the depth test to tell them from their face) so they sit on their faces, while edges the
+  house itself hides stay hidden.
+*/
+function lineDrawing(pieces: THREE.BufferGeometry[]) {
+  const level = new Map<string, number[][]>(); // level edges, by where they run on the ground plan (to 15 cm)
+  const upright: number[][] = [];
+  const v = new THREE.Vector3();
+  const q = (n: number) => Math.round(n / 0.15);
+  for (const piece of pieces) {
+    const p = new THREE.EdgesGeometry(piece, 28).attributes.position;
+    for (let i = 0; i < p.count; i += 2) {
+      const e = [p.getX(i), p.getY(i), p.getZ(i), p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)];
+      if (v.set(e[3] - e[0], e[4] - e[1], e[5] - e[2]).length() < 0.06) continue;
+      if (Math.abs(v.y) > 0.02 * v.length()) {
+        upright.push(e);
+        continue;
+      }
+      const key = [q(e[0]) + "," + q(e[2]), q(e[3]) + "," + q(e[5])].sort().join(" ");
+      const list = level.get(key);
+      if (list) list.push(e);
+      else level.set(key, [e]);
+    }
+  }
+  /* of level twins less than half a metre apart, keep the top one (a window's head and sill are further apart and both stay) */
+  const kept = [...upright];
+  for (const list of level.values()) {
+    list.sort((m, n) => n[1] - m[1]);
+    let last = Infinity;
+    for (const e of list)
+      if (last - e[1] > 0.5) {
+        kept.push(e);
+        last = e[1];
+      }
+  }
+  const geometry = new LineSegmentsGeometry().setPositions(kept.flat());
+  const material = new LineMaterial({ color: 0xf3ead6, linewidth: 1.8, transparent: true, depthWrite: false });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.shown = shown;
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "uniform float shown;\nvarying float vLeft;\nvoid main() {")
+      .replace(
+        "vec4 end = modelViewMatrix * vec4( instanceEnd, 1.0 );",
+        `vec4 end = modelViewMatrix * vec4( instanceEnd, 1.0 );
+			start.xyz -= normalize( start.xyz ) * max( 0.05, length( start.xyz ) * 0.005 ); end.xyz -= normalize( end.xyz ) * max( 0.05, length( end.xyz ) * 0.005 );
+			vec3 mid = ( instanceStart + instanceEnd ) * 0.5;
+			float along = clamp( ( mid.x + 10.5 ) / 21.0 * 0.62 + ( 6.0 - mid.z ) / 11.0 * 0.38, 0.0, 1.0 );
+			vLeft = shown * 1.3 - along;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform float shown;\nvarying float vLeft;\nvoid main() {")
+      .replace("gl_FragColor = vec4( diffuseColor.rgb, alpha );", "alpha *= smoothstep( 0.0, 0.22, vLeft ) * min( 1.0, shown * 2.5 );\n\t\t\tif ( alpha < 0.004 ) discard;\n\t\t\tgl_FragColor = vec4( diffuseColor.rgb, alpha );");
+  };
+  const shown = { value: 0 };
+  const lines = new LineSegments2(geometry, material);
+  lines.renderOrder = 6;
+  lines.frustumCulled = false;
+  lines.visible = false;
+  return {
+    lines,
+    show(amount: number, width: number, height: number) {
+      shown.value = amount;
+      material.opacity = 0.9;
+      material.resolution.set(width, height);
+      lines.visible = amount > 0.002;
+    },
+  };
+}
 
 /* ---------- the scene ---------- */
 export async function buildHouse(
@@ -299,22 +360,10 @@ export async function buildHouse(
   }
 
   /* ---- the line drawing over the outside, for the flight over the house ---- */
-  const lineMat = new THREE.ShaderMaterial({ uniforms: { shown: { value: 0 } }, ...LINES, transparent: true, depthWrite: false });
-  const drawing = new THREE.Group();
-  drawing.visible = false;
-  if (opts.outline) {
-    for (const [name, mesh] of kit.meshes) {
-      const [layer, key] = name.split("|");
-      if (!(layer === "out" && key !== "soil") && name !== "plain|glass") continue;
-      const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
-      const l = new THREE.LineSegments(edges, lineMat);
-      l.applyMatrix4(mesh.matrixWorld);
-      l.renderOrder = 6;
-      l.frustumCulled = false;
-      drawing.add(l);
-    }
-    scene.add(drawing);
-  }
+  const drawing = opts.outline
+    ? lineDrawing([...kit.meshes].filter(([name]) => (name.startsWith("out|") && name !== "out|soil") || name === "plain|glass").map(([, m]) => m.geometry))
+    : null;
+  if (drawing) scene.add(drawing.lines);
 
   /* ---- a soft glow round the lamps ---- */
   const glows: THREE.Sprite[] = [];
@@ -466,10 +515,10 @@ export async function buildHouse(
       sizeWord();
     },
     changed: () => changes,
-    outline(shown) {
-      lineMat.uniforms.shown.value = shown;
-      drawing.visible = shown > 0.002;
+    outline(shown, width, height) {
+      drawing?.show(shown, width, height);
     },
+    piece: (name) => kit.meshes.get(name)?.geometry,
     settle() {
       todo.shift()?.();
       if (!todo.length) softener.dispose();
