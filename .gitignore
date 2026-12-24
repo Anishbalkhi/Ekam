@@ -45,3 +45,5 @@ next-env.d.ts
 
 # a frame from someone else's Pinterest video: kept locally, not published
 /reference/pin-hero-frame.png
+
+.vercel

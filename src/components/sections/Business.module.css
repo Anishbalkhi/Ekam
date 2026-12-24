@@ -163,14 +163,19 @@
   overflow: hidden;
   border-radius: 22px;
   background: var(--frame);
-  clip-path: inset(
-    calc((1 - var(--q)) * 16%) calc((1 - var(--q)) * 12%) round 22px
-  );
+  /* opens from a smaller frame: scaled, with the photo scaled back the other way so it is
+     never stretched; a moving clip-path here cost a long stall the first time it was drawn */
+  --sx: calc(1 - (1 - var(--q)) * 0.24);
+  --sy: calc(1 - (1 - var(--q)) * 0.32);
+  transform: scale(var(--sx), var(--sy));
 }
 
 .reasonsFill img {
   object-fit: cover;
-  transform: scale(calc(1.2 - var(--p, 0) * 0.2));
+  transform: scale(
+    calc((1.2 - var(--p, 0) * 0.2) / var(--sx)),
+    calc((1.2 - var(--p, 0) * 0.2) / var(--sy))
+  );
 }
 
 .reasonsFill::after {

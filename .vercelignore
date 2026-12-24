@@ -1,0 +1,6 @@
+# kept out of Vercel uploads: Blender build output and local references
+/model/out
+/model/__pycache__
+/reference
+/.next
+/node_modules

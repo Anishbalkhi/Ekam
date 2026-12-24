@@ -30,6 +30,8 @@ export type FlyStageOptions = {
   section: HTMLElement;
   reduceMotion: boolean;
   onReady: () => void;
+  /** set up and its drawing programs prepared, before it is first on screen */
+  onWarm?: () => void;
   onFail: () => void;
 };
 
@@ -461,6 +463,7 @@ export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlySta
       };
       later(settle);
       live = true;
+      opts.onWarm?.();
       raf = requestAnimationFrame(frame);
     },
     (why) => {

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import MATERIALS from "../../../model/materials.json";
+import { task } from "@/lib/boot";
 
 /*
   Fetches what model/build.sh made: the model and its pictures, all in public/house.
@@ -56,7 +57,8 @@ export async function loadHouse(renderer: THREE.WebGLRenderer): Promise<Kit> {
 
   const pictures = new Map<string, THREE.Texture>();
   const one = async (name: string) => {
-    const t = new THREE.Texture(await bitmaps.loadAsync(AT + name + ".webp"));
+    const over = task();
+    const t = new THREE.Texture(await bitmaps.loadAsync(AT + name + ".webp").finally(over));
     t.flipY = false; // rows run from the top, the way the model's own layout does
     t.colorSpace = isData(name) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     /* every picture keeps smaller copies for surfaces seen from afar: reading a big one at full size is slow on a laptop's graphics chip */
@@ -70,7 +72,8 @@ export async function loadHouse(renderer: THREE.WebGLRenderer): Promise<Kit> {
   };
 
   try {
-    const [model] = await Promise.all([gltf.loadAsync(AT + "house.glb"), ...names().map(one)]);
+    const modelDone = task();
+    const [model] = await Promise.all([gltf.loadAsync(AT + "house.glb").finally(modelDone), ...names().map(one)]);
     const meshes = new Map<string, THREE.Mesh>();
     model.scene.updateMatrixWorld(true);
     model.scene.traverse((o) => {

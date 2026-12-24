@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { mark, when } from "@/lib/boot";
+import { mark, task, watchLoading, when } from "@/lib/boot";
 
-const MIN_MS = 1000; // let the logo be seen for a moment
-const MAX_MS = 8000; // never hold the page longer than this for the 3D picture
+const MIN_MS = 2400; // let the drawing be seen for a moment
+const AFTER_SCENE_MS = 3500; // once the house is drawn, wait at most this long for the rest of the loading
+const MAX_MS = 11000; // never hold the page longer than this
 
 /*
-  Runs the opening: the page starts in its "loading" look (the logo alone in the
-  middle). Once the 3D picture has drawn its first frame, the page is switched
-  to "revealed": the logo leaves, the camera settles in and the words ease in.
+  Runs the opening. The page starts in its "loading" look: the logo, the glitter
+  and a fine bar that fills as the work signs off (lib/boot task()): the house's
+  model and pictures, its first frame, the flight's set-up and every photograph
+  on the page, fetched and decoded now so none stalls the first scroll. Once
+  the house is drawn and that work is done (or has had long enough), the bar
+  fills and the page is switched to "revealed".
 */
 export default function Intro() {
   useEffect(() => {
@@ -23,19 +27,78 @@ export default function Intro() {
     root.classList.add("lock");
     window.scrollTo(0, 0);
     const t0 = performance.now();
-    let waitTimer = 0;
+    const bar = document.querySelector<HTMLElement>("[data-load]");
+    const counts = [...document.querySelectorAll<HTMLElement>("[data-load-count]")];
+    const line = document.querySelector<HTMLElement>("[data-load-line]");
     let drawn = false; // the 3D picture is there, even if the loading screen has not left yet
+    let left = 1;
+    let target = 0;
+    let shown = 0;
+    let raf = 0;
+    let gone = false;
+    let sceneAt = 0;
+
+    /* every photograph further down: fetch and decode it now (each is one task) */
+    const photosAsked = task();
+    const askPhotos = () => {
+      for (const img of document.querySelectorAll<HTMLImageElement>("main img, footer img")) {
+        if (!img.offsetParent && getComputedStyle(img).position !== "fixed") continue; // not shown on this screen
+        const over = task();
+        img.loading = "eager";
+        img.decode().then(over, over);
+      }
+      photosAsked();
+    };
+
+    const words = (share: number) => (share < 0.45 ? "Loading the show home" : share < 0.85 ? "Preparing the rooms" : "Almost ready");
 
     const reveal = () => {
       if (root.dataset.stage === "revealed") return;
+      target = shown = 1;
+      bar?.style.setProperty("--load", "1");
+      for (const c of counts) c.textContent = "100";
+      if (line) line.textContent = "Ready";
       root.classList.remove("lock");
       root.dataset.stage = "revealed";
+      performance.mark("ekam:reveal");
       mark("reveal");
     };
 
+    const maybeReveal = () => {
+      if (!drawn || gone) return;
+      const now = performance.now();
+      if (now - t0 < MIN_MS) return;
+      if (left > 0 && now - sceneAt < AFTER_SCENE_MS) return;
+      reveal();
+    };
+
+    /* the bar eases towards the work done, never going back, and only fills once the page is ready */
+    const step = () => {
+      /* the first lines draw straight away, before the 3D code has started and signed in its work */
+      const early = Math.min(0.22, (performance.now() - t0) / 9000);
+      shown += (Math.min(Math.max(target, early), 0.96) - shown) * 0.08;
+      bar?.style.setProperty("--load", shown.toFixed(4));
+      const n = String(Math.round(shown * 100)).padStart(2, "0");
+      const w = words(shown);
+      if (line && line.textContent !== w) line.textContent = w;
+      for (const c of counts) if (c.textContent !== n) c.textContent = n;
+      maybeReveal();
+      if (root.dataset.stage === "revealed") return;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+
+    const stopWatching = watchLoading((share, open) => {
+      left = open;
+      target = Math.max(target, share);
+    });
+
+    /* the photographs are asked for once the house is drawn, so they never slow its loading */
     const stopWaiting = when("scene", () => {
       drawn = true;
-      waitTimer = window.setTimeout(reveal, Math.max(0, MIN_MS - (performance.now() - t0)));
+      sceneAt = performance.now();
+      performance.mark("ekam:scene");
+      askPhotos();
     });
     const failsafe = window.setTimeout(() => {
       if (root.dataset.stage === "revealed") return;
@@ -44,8 +107,10 @@ export default function Intro() {
     }, MAX_MS);
 
     return () => {
+      gone = true;
       stopWaiting();
-      window.clearTimeout(waitTimer);
+      stopWatching();
+      cancelAnimationFrame(raf);
       window.clearTimeout(failsafe);
       root.classList.remove("lock");
     };

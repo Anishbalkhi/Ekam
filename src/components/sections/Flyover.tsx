@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ViewId } from "@/components/three/flyPath";
 import type { FlyStage } from "@/components/three/flyStage";
 import { roomyDevice } from "@/lib/device";
+import { task, when } from "@/lib/boot";
 import styles from "./Flyover.module.css";
 
 /*
@@ -45,6 +46,9 @@ export default function Flyover() {
     let cancelled = false;
     let starting = false;
     const roomy = roomyDevice();
+    /* on a device with the memory to keep it, set the flight up while the loading screen is still showing,
+       so its set-up never falls in the visitor's scroll; the loader waits for it */
+    const warmed = roomy ? task() : () => {};
 
     const start = () => {
       starting = true;
@@ -57,13 +61,21 @@ export default function Flyover() {
               section: el,
               reduceMotion,
               onReady: () => el.setAttribute("data-ready", ""),
-              onFail: () => el.setAttribute("data-no3d", ""),
+              onWarm: warmed,
+              onFail: () => {
+                warmed();
+                el.setAttribute("data-no3d", "");
+              },
             });
           } catch {
+            warmed();
             el.setAttribute("data-no3d", "");
           }
         },
-        () => el.setAttribute("data-no3d", ""),
+        () => {
+          warmed();
+          el.setAttribute("data-no3d", "");
+        },
       );
     };
 
@@ -81,9 +93,16 @@ export default function Flyover() {
       { rootMargin: "150% 0px" },
     );
     near.observe(el);
+    const stopEarly = roomy
+      ? when("scene", () => {
+          if (!stage && !starting && !el.hasAttribute("data-no3d")) start();
+        })
+      : () => {};
 
     return () => {
       cancelled = true;
+      warmed();
+      stopEarly();
       near.disconnect();
       stage?.dispose();
     };

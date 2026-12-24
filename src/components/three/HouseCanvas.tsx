@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { mark, when } from "@/lib/boot";
+import { task, mark, when } from "@/lib/boot";
 import { roomyDevice } from "@/lib/device";
 import type { HouseStage } from "./houseStage";
 import styles from "./canvas.module.css";
@@ -32,10 +32,12 @@ export default function HouseCanvas() {
     let stopWaiting = () => {};
     let builds = 0;
     const roomy = roomyDevice();
+    const firstFrame = task(); // the walk-through drawn for the first time
 
     const fallBack = () => {
       if (cancelled) return;
       section?.setAttribute("data-no3d", "");
+      firstFrame();
       mark("scene"); // let the intro finish anyway
     };
 
@@ -53,6 +55,7 @@ export default function HouseCanvas() {
             /* the loading screen or the rescue line in app/layout.tsx may have given up on a slow line */
             section.removeAttribute("data-no3d");
             section.removeAttribute("data-still");
+            firstFrame();
             mark("scene");
           },
           onFail: fallBack,
@@ -85,6 +88,7 @@ export default function HouseCanvas() {
 
     return () => {
       cancelled = true;
+      firstFrame();
       near.disconnect();
       stopWaiting();
       stage?.dispose();

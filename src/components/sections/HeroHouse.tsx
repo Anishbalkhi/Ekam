@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Glitter from "@/components/Glitter";
 import WalkButton from "@/components/WalkButton";
 import { FLOW } from "@/content/site";
 import HouseCanvas from "@/components/three/HouseCanvas";
@@ -90,16 +91,46 @@ export default function HeroHouse() {
           <i />
         </div>
 
-        {/* the whole logo, shown while the page loads */}
-        <div className={styles.seal} aria-hidden="true">
-          <div className={styles.mark}>
-            {/* the logo with its dark ground taken out (made from ekam-logo.jpg): only the gold shows, so no square can show over the house as this leaves */}
-            <Image src="/brand/ekam-logo-clear.webp" alt="" width={840} height={840} sizes="(max-width: 700px) 62vw, 420px" preload />
-            <i className={styles.glint} />
-          </div>
-          <p className={styles.wait}>
-            <span>Preparing the walk-through</span>
+        {/*
+          The loading screen: the Ekam logo, dim at first, fills with gold from the
+          foot up as the page loads, a line of light riding the fill (components/Intro.tsx
+          sets --load on it, 0 to 1). When the house is ready a gold seam lights down
+          the middle and the screen opens like a pair of doors onto the 3D house.
+          Each door holds the whole logo, cut by the door's edge, so the two halves meet.
+        */}
+        <div className={styles.seal} aria-hidden="true" data-load>
+          {(["l", "r"] as const).map((side) => (
+            <div key={side} className={styles.door} data-side={side}>
+              <div className={styles.doorIn}>
+                <div className={styles.sealLogo}>
+                  <Image className={styles.logoDim} src="/brand/ekam-logo-clear.webp" alt="" width={840} height={840} sizes="(max-width: 700px) 72vw, 460px" preload />
+                  <span className={styles.logoFill}>
+                    <Image className={styles.logoGold} src="/brand/ekam-logo-clear.webp" alt="" width={840} height={840} sizes="(max-width: 700px) 72vw, 460px" preload />
+                  </span>
+                  <i className={styles.logoLine}>
+                    <b />
+                  </i>
+                </div>
+              </div>
+            </div>
+          ))}
+          <i className={styles.seam} />
+          {/* gold confetti tumbling down, thinner round the logo */}
+          <Glitter className={styles.glitter} />
+          <p className={styles.sealTop}>
+            <span>Ekam Signature Developments</span>
+            <span>Show home · 3D walk-through</span>
+          </p>
+          <div className={styles.wait}>
+            <span data-load-line>Loading the show home</span>
             <i />
+          </div>
+          <p className={styles.sealFoot}>
+            <em>Signature homes, thoughtfully built</em>
+            <b>
+              <span data-load-count>00</span>
+              <small>%</small>
+            </b>
           </p>
         </div>
 
