@@ -23,13 +23,27 @@ type Speck = {
   speed: number; // how fast it twinkles
   glint: boolean;
   state: 0 | 1 | 2; // falling, settled, floating away
+  z?: number; // a drifting flake's depth: 0 far back, 1 close
+  tone?: number; // which of the three golds
+  spin?: number; // how far the flake has turned
+  spinSpeed?: number;
 };
+
+/* the three golds of the glitter: pale champagne, warm gold, deep gold (core, body, edge) */
+const TONES = [
+  ["255, 248, 228", "240, 222, 184", "222, 196, 150"],
+  ["255, 240, 206", "236, 200, 130", "214, 172, 100"],
+  ["250, 222, 170", "214, 160, 86", "176, 124, 58"],
+];
 
 type Line = { x: number; y: number; w: number };
 type Box = { x: number; y: number; w: number; h: number };
 type Surface = OffscreenCanvas | HTMLCanvasElement;
 
-const sprite = (glint: boolean): OffscreenCanvas | HTMLCanvasElement => {
+const sprite = (
+  glint: boolean,
+  tone = 1,
+): OffscreenCanvas | HTMLCanvasElement => {
   const c: OffscreenCanvas | HTMLCanvasElement =
     typeof OffscreenCanvas === "function"
       ? new OffscreenCanvas(64, 64)
@@ -46,11 +60,12 @@ const sprite = (glint: boolean): OffscreenCanvas | HTMLCanvasElement => {
     glow.addColorStop(1, "rgba(200, 150, 70, 0)");
   } else {
     // a crisp flake of gold with only a thin halo, not a soft blur
-    glow.addColorStop(0, "rgba(255, 244, 214, 1)");
-    glow.addColorStop(0.32, "rgba(236, 200, 130, 1)");
-    glow.addColorStop(0.44, "rgba(214, 172, 100, 0.9)");
-    glow.addColorStop(0.56, "rgba(200, 150, 70, 0.18)");
-    glow.addColorStop(1, "rgba(200, 150, 70, 0)");
+    const [core, body, edge] = TONES[tone];
+    glow.addColorStop(0, `rgba(${core}, 1)`);
+    glow.addColorStop(0.32, `rgba(${body}, 1)`);
+    glow.addColorStop(0.44, `rgba(${edge}, 0.9)`);
+    glow.addColorStop(0.56, `rgba(${edge}, 0.18)`);
+    glow.addColorStop(1, `rgba(${edge}, 0)`);
   }
   g.fillStyle = glow;
   g.fillRect(0, 0, 64, 64);
@@ -113,6 +128,7 @@ export function startConfetti(
       stop() {},
     };
   const dot = sprite(false);
+  const flakes = [0, 1, 2].map((tone) => sprite(false, tone));
   const star = sprite(true);
   let w = 0;
   let h = 0;
@@ -144,18 +160,30 @@ export function startConfetti(
     glint,
   });
 
-  const mote = (anywhere: boolean): Speck => ({
-    x: Math.random() * w,
-    y: anywhere ? Math.random() * h : h + 10,
-    vx: 0,
-    vy: -(2 + Math.random() * 4),
-    tx: 0,
-    y0: 0,
-    ...(Math.random() < 0.16
-      ? { r: 2.4 + Math.random() * 1.8, ...twinkle(true) } // a four-point sparkle
-      : { r: 0.7 + Math.pow(Math.random(), 1.6) * 1.1, ...twinkle(false) }), // a medium gold speck
-    state: 0,
-  });
+  /*
+    a flake of glitter drifting up: far ones small, faint and slow, near ones
+    larger, brighter and quicker; each turns as it goes, bright when it faces
+    us and thin and dim edge-on, and now and then one flashes as a sparkle
+  */
+  const mote = (anywhere: boolean): Speck => {
+    const z = Math.random();
+    const glint = Math.random() < 0.12 && z > 0.35;
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : h + 10,
+      vx: 0,
+      vy: -(1.5 + z * 6 + Math.random() * 1.5),
+      tx: 0,
+      y0: 0,
+      r: glint ? 1.8 + z * 2.4 : 0.55 + z * z * 1.9 + Math.random() * 0.3,
+      ...twinkle(glint),
+      state: 0,
+      z,
+      tone: Math.random() < 0.3 ? 0 : Math.random() < 0.72 ? 1 : 2,
+      spin: Math.random() * Math.PI * 2,
+      spinSpeed: (0.6 + Math.random() * 2.2) * (Math.random() < 0.5 ? -1 : 1),
+    };
+  };
 
   /* a speck that will land on the line, somewhere in the part loaded so far */
   const speck = (settled: boolean): Speck | undefined => {
@@ -212,20 +240,33 @@ export function startConfetti(
       );
     };
 
+    const fade = arrive * Math.max(0, 1 - away * 1.5);
     for (const m of motes) {
+      const z = m.z ?? 0.5;
       if (!still) {
         m.phase += m.speed * dt;
-        m.x += Math.sin(m.phase * 0.4) * 5 * dt;
+        m.spin = (m.spin ?? 0) + (m.spinSpeed ?? 1) * dt;
+        m.x += Math.sin(m.phase * 0.35) * (2 + z * 6) * dt; // a little sway, more for near ones
         m.y += m.vy * dt;
         if (m.y < -12) Object.assign(m, mote(false));
       }
-      paint(
-        m,
-        (m.glint
-          ? Math.pow(0.5 + 0.5 * Math.sin(m.phase), 6) // sparkles flash, then rest
-          : 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(m.phase))) *
-          arrive *
-          Math.max(0, 1 - away * 1.5),
+      if (m.glint) {
+        paint(m, Math.pow(0.5 + 0.5 * Math.sin(m.phase), 6) * fade); // sparkles flash, then rest
+        continue;
+      }
+      // the flake turning: its face catches the light, its edge does not
+      const face = Math.abs(Math.cos(m.spin ?? 0));
+      const a = (0.42 + 0.58 * z) * (0.4 + 0.6 * Math.pow(face, 2)) * fade;
+      if (a < 0.02) continue;
+      const size = m.r * 2 * dpr * 3.6;
+      const wide = size * (0.5 + 0.5 * face);
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.drawImage(
+        flakes[m.tone ?? 1],
+        m.x * dpr - wide / 2,
+        m.y * dpr - size / 2,
+        wide,
+        size,
       );
     }
 
