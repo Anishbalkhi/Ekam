@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Glitter from "@/components/Glitter";
 import WalkButton from "@/components/WalkButton";
 import { FLOW } from "@/content/site";
@@ -92,46 +91,34 @@ export default function HeroHouse() {
         </div>
 
         {/*
-          The loading screen: the Ekam logo, dim at first, fills with gold from the
-          foot up as the page loads, a line of light riding the fill (components/Intro.tsx
-          sets --load on it, 0 to 1). When the house is ready a gold seam lights down
-          the middle and the screen opens like a pair of doors onto the 3D house.
-          Each door holds the whole logo, cut by the door's edge, so the two halves meet.
+          The loading screen: the Ekam lockup, emblem, name and "Signature
+          Developments LLP", set exactly as the logo in the top bar, alone on a
+          plain deep black in one flat gold. The name is the progress: it fills
+          with gold from left to right as the page loads (components/Intro.tsx
+          sets --load, 0 to 1), and so does the hairline at the foot. Gold dust
+          drifts over the screen.
         */}
         <div className={styles.seal} aria-hidden="true" data-load>
-          {(["l", "r"] as const).map((side) => (
-            <div key={side} className={styles.door} data-side={side}>
-              <div className={styles.doorIn}>
-                <div className={styles.sealLogo}>
-                  <Image className={styles.logoDim} src="/brand/ekam-logo-clear.webp" alt="" width={840} height={840} sizes="(max-width: 700px) 72vw, 460px" preload />
-                  <span className={styles.logoFill}>
-                    <Image className={styles.logoGold} src="/brand/ekam-logo-clear.webp" alt="" width={840} height={840} sizes="(max-width: 700px) 72vw, 460px" preload />
-                  </span>
-                  <i className={styles.logoLine}>
-                    <b />
-                  </i>
-                </div>
-              </div>
-            </div>
-          ))}
-          <i className={styles.seam} />
-          {/* gold confetti tumbling down, thinner round the logo */}
           <Glitter className={styles.glitter} />
-          <p className={styles.sealTop}>
-            <span>Ekam Signature Developments</span>
-            <span>Show home · 3D walk-through</span>
-          </p>
-          <div className={styles.wait}>
-            <span data-load-line>Loading the show home</span>
-            <i />
+          {/* a printed page's margins: a line of words at the top and at the foot, each on a hairline */}
+          <div className={styles.sealRows}>
+            <p>
+              <span>The show home</span>
+              <span>Loading the 3D tour</span>
+            </p>
+            <p>
+              <span>Scroll to step inside, drag to look around</span>
+            </p>
           </div>
-          <p className={styles.sealFoot}>
-            <em>Signature homes, thoughtfully built</em>
-            <b>
-              <span data-load-count>00</span>
-              <small>%</small>
-            </b>
-          </p>
+          <div className={styles.lockup}>
+            <i className={styles.sealEmblem} data-seal-mark />
+            <p className={styles.sealName}>
+              <span className={styles.nameDim}>Ekam</span>
+              <span className={styles.nameLit}>Ekam</span>
+            </p>
+            <i className={styles.sealRule} />
+            <p className={styles.sealSub}>Signature Developments LLP</p>
+          </div>
         </div>
 
         <header className={styles.bar}>

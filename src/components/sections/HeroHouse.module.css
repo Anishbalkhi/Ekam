@@ -16,14 +16,27 @@
   --p: 0;
   --cream: #efe2b6; /* the big word, the script word, words on the dark panels */
   --panel: rgba(19, 14, 8, 0.9); /* the logo's dark ground, for cards */
-  --chip: rgba(19, 14, 8, 0.56); /* the same, thinner, behind the controls in the top bar */
-  --glass: linear-gradient(165deg, rgba(40, 30, 20, 0.74) 0%, rgba(17, 12, 8, 0.84) 100%); /* warm frosted glass, where the browser can blur */
+  --chip: rgba(
+    19,
+    14,
+    8,
+    0.56
+  ); /* the same, thinner, behind the controls in the top bar */
+  --glass: linear-gradient(
+    165deg,
+    rgba(40, 30, 20, 0.74) 0%,
+    rgba(17, 12, 8, 0.84) 100%
+  ); /* warm frosted glass, where the browser can blur */
   --glass-line: rgba(239, 226, 182, 0.16);
   --porcelain: #f3efe6; /* the rooms' words and the controls over the picture */
   --mist: rgba(243, 239, 230, 0.78); /* quieter words */
   --sage: #b7c4a1; /* the one accent: rules, the active step, the walk-on line */
   --pad: clamp(18px, 3.2vw, 60px);
-  --low: clamp(24px, 5.6svh, 60px); /* how far the bottom-left words and cards sit above the edge */
+  --low: clamp(
+    24px,
+    5.6svh,
+    60px
+  ); /* how far the bottom-left words and cards sit above the edge */
   --bar: clamp(68px, 10svh, 104px);
   position: relative;
   height: 540vh;
@@ -116,7 +129,12 @@
   bottom: 0;
   width: min(820px, 100%);
   height: 48%;
-  background: radial-gradient(100% 100% at 0% 100%, rgba(8, 10, 12, 0.74) 0, rgba(8, 10, 12, 0.4) 42%, rgba(8, 10, 12, 0) 72%);
+  background: radial-gradient(
+    100% 100% at 0% 100%,
+    rgba(8, 10, 12, 0.74) 0,
+    rgba(8, 10, 12, 0.4) 42%,
+    rgba(8, 10, 12, 0) 72%
+  );
   opacity: clamp(0, calc(1 - var(--p) * 22), 1);
 }
 
@@ -147,319 +165,235 @@
   transition: opacity 0.7s ease;
 }
 
-/* ---------- the loading screen: the logo fills with gold, then the doors open ---------- */
-/*
-  Two door panels on the logo's own dark ground, each holding the whole logo,
-  cut at the middle. The logo starts dim; a gold copy is uncovered from the
-  foot up as the page loads, with a line of light at the fill. When the house
-  is ready, a gold seam lights down the middle and the doors swing open onto
-  the 3D house.
-*/
+/* ---------- the loading screen: the Ekam lockup, filling with gold ---------- */
+/* --load is a typed number so it can glide between the loader's steps instead of jumping */
+@property --load {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .seal {
   --load: 0;
-  --logo: min(58vmin, 460px);
+  --ink: #070605;
+  --gold: #d3b07a; /* the one gold of the loading screen, flat, as printed foil reads */
+  --size: clamp(64px, min(12.5vw, 21svh), 200px); /* the name's height */
   position: absolute;
   inset: 0;
   z-index: 3;
-  pointer-events: none;
-  perspective: 1800px;
-}
-
-.door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  overflow: hidden;
-  background: var(--logo-ink);
-  transform-origin: 0 50%;
-  backface-visibility: hidden;
-}
-
-.door[data-side="r"] {
-  right: 0;
-  transform-origin: 100% 50%;
-}
-
-/* each door lays the whole screen out, so its half of the logo sits where it should */
-.doorIn {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%; /* the whole loading screen */
-  height: 100%;
   display: grid;
   place-items: center;
-  background: radial-gradient(min(70vmin, 620px) min(70vmin, 620px) at 50% 46%, rgba(184, 137, 59, 0.14), rgba(184, 137, 59, 0) 70%);
+  pointer-events: none;
+  transition: --load 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
 }
 
-.door[data-side="r"] .doorIn {
-  left: auto;
-  right: 0;
-}
-
-.sealLogo {
-  position: relative;
-  width: var(--logo);
-  aspect-ratio: 1;
-  margin-top: -6svh;
-  animation: logo-in 1.6s var(--ease) backwards;
-}
-
-.sealLogo img {
+/* the deep black */
+.seal::before {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  background: var(--ink); /* plain: no glow behind the name */
 }
 
-/* the logo before it fills: a dark bronze shadow of itself */
-.logoDim {
-  filter: brightness(0.3) saturate(0.55);
-  opacity: 0.75;
-}
-
-/*
-  The gold, uncovered from the foot up. The window slides down and the picture
-  inside slides back up by the same amount, so only transforms change as it
-  loads: nothing is repainted, and the glow round the gold is drawn once.
-*/
-.logoFill {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transform: translateY(calc((1 - var(--load)) * var(--logo)));
-}
-
-.logoFill .logoGold {
-  transform: translateY(calc((var(--load) - 1) * var(--logo)));
-  filter: drop-shadow(0 0 18px rgba(226, 189, 119, 0.22));
-}
-
-/* the line of light at the fill, only where the logo is drawn: a band that slides with it */
-.logoLine {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  mask: url(/brand/ekam-logo-clear.webp) center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
-  opacity: calc((1 - var(--load)) * 20);
-}
-
-.logoLine b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -7%;
-  height: 8.5%;
-  background: linear-gradient(180deg, rgba(255, 236, 190, 0), rgba(255, 244, 214, 0.95) 82%, rgba(255, 236, 190, 0));
-  transform: translateY(calc((1 - var(--load)) * var(--logo)));
-}
-
-/* the confetti: over the doors, thinned where the logo and the bar are, so they stay clear */
+/* the glitter: over the whole screen, thinning out behind the small words at the top and foot */
 .glitter {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  mask: radial-gradient(
-    calc(var(--logo) * 0.62) calc(var(--logo) * 0.66) at 50% calc(50% - 4svh),
-    rgba(0, 0, 0, 0.12) 55%,
-    #000 100%
+  mask: linear-gradient(
+    rgba(0, 0, 0, 0.12) 0,
+    rgba(0, 0, 0, 0.12) 64px,
+    #000 120px,
+    #000 calc(100% - 120px),
+    rgba(0, 0, 0, 0.12) calc(100% - 64px)
   );
-  animation: arrive-words 1.4s var(--ease) backwards;
 }
 
-/* the seam between the doors, lit just before they open */
-.seam {
+/* the margins: a line of small words at the top and the foot, each on a hairline */
+.sealRows {
   position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: linear-gradient(180deg, rgba(255, 236, 190, 0), #fff1cf 30%, #fff1cf 70%, rgba(255, 236, 190, 0));
-  box-shadow: 0 0 24px 6px rgba(226, 189, 119, 0.45);
-  transform: scaleY(0);
-  opacity: 0;
+  inset: clamp(18px, 3.2vmin, 34px) clamp(18px, 3.4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: rise-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.7s backwards;
 }
 
-/* the name above and the count below */
-.sealTop,
-.sealFoot {
-  position: absolute;
-  left: clamp(20px, 3.4vw, 56px);
-  right: clamp(20px, 3.4vw, 56px);
+.sealRows p {
+  position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: center;
   gap: 24px;
-  animation: arrive-words 1.2s var(--ease) 0.4s backwards;
-}
-
-.sealTop {
-  top: clamp(18px, 3.6svh, 40px);
-  font: 500 clamp(9px, 0.68vw, 10.5px) / 1 var(--sans);
-  letter-spacing: 0.3em;
+  margin: 0;
+  font: 550 clamp(9.5px, 0.7vw, 11px) / 1.4 var(--sans);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(226, 189, 119, 0.66);
+  color: rgba(211, 176, 122, 0.78);
 }
 
-.sealTop span {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+.sealRows p:first-child {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(211, 176, 122, 0.14);
 }
 
-.sealFoot {
-  bottom: clamp(16px, 3.4svh, 38px);
-  align-items: flex-end;
+.sealRows p:last-child {
+  padding-top: 14px;
 }
 
-.sealFoot em {
-  font: 400 clamp(22px, 2vw, 34px) / 1.2 var(--script);
-  color: rgba(226, 189, 119, 0.75);
+/* the foot's hairline, and the gold running along it as the page loads */
+.sealRows p:last-child::before,
+.sealRows p:last-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(211, 176, 122, 0.14);
 }
 
-.sealFoot b {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  font: 400 clamp(44px, 5.4vw, 92px) / 0.9 var(--brand);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold-deep));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.sealRows p:last-child::after {
+  background: var(--gold);
+  transform: scaleX(var(--load));
+  transform-origin: left;
 }
 
-.sealFoot small {
-  font-size: 0.32em;
-  line-height: 1.6;
+.lockup {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: -2svh;
 }
 
-/* the bar: what is being done, and a hairline under it that fills with gold, a glow riding its tip */
-.wait {
+.sealEmblem {
+  width: calc(var(--size) * 0.98);
+  aspect-ratio: 384 / 198; /* the emblem file's own shape */
+  margin-bottom: calc(var(--size) * 0.2);
+  background: url(/brand/ekam-emblem-md.webp) center / contain no-repeat;
+  animation: rise-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+}
+
+.sealName {
+  display: grid;
+  margin: 0;
+  padding-left: 0.18em; /* the last letter's spacing, so the name sits in the middle */
+  font: 500 var(--size) / 1 var(--brand);
+  letter-spacing: 0.18em; /* as the top bar's logo */
+  text-transform: uppercase;
+  animation: name-in 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s backwards;
+}
+
+.sealName > span {
+  grid-area: 1 / 1;
+}
+
+/* the name before it is filled: a faint engraving of itself */
+.nameDim {
+  color: rgba(211, 176, 122, 0.13);
+}
+
+/* the gold, let in from the left as the page loads, its front edge soft */
+.nameLit {
+  color: var(--gold);
+  mask: linear-gradient(
+    90deg,
+    #000 calc(var(--load) * 118% - 18%),
+    rgba(0, 0, 0, 0) calc(var(--load) * 118%)
+  );
+}
+
+/* a fine rule with a small gold diamond, between the name and the second line */
+.sealRule {
+  position: relative;
+  width: calc(var(--size) * 1.3);
+  height: 9px;
+  margin-top: calc(var(--size) * 0.2);
+  background:
+    linear-gradient(rgba(211, 176, 122, 0.55), rgba(211, 176, 122, 0.55)) left
+      center / calc(50% - 11px) 1px no-repeat,
+    linear-gradient(rgba(211, 176, 122, 0.55), rgba(211, 176, 122, 0.55)) right
+      center / calc(50% - 11px) 1px no-repeat;
+  animation: rise-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s backwards;
+}
+
+.sealRule::after {
+  content: "";
   position: absolute;
   left: 50%;
-  top: calc(50% - 6svh + var(--logo) * 0.42);
-  display: grid;
-  gap: 12px;
-  width: clamp(210px, 22vw, 300px);
-  translate: -50% 0;
-  animation: arrive-words 1.2s var(--ease) 0.5s backwards;
-}
-
-.wait > span {
-  justify-self: center;
-  padding-left: 0.28em; /* the last letter's spacing, so the words sit in the middle */
-  font: 500 clamp(9.5px, 0.7vw, 10.5px) / 1 var(--sans);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(226, 189, 119, 0.72);
-  white-space: nowrap;
-}
-
-.wait i {
-  position: relative;
-  height: 1px;
-  background: rgba(184, 137, 59, 0.2);
-}
-
-.wait i::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi));
-  transform: scaleX(var(--load));
-  transform-origin: 0 50%;
-  transition: transform 0.25s linear; /* smooths the steps, and fills it at the end even if the page is busy */
-}
-
-.wait i::after {
-  content: "";
-  position: absolute;
   top: 50%;
-  left: calc(var(--load) * 100%);
   width: 5px;
   height: 5px;
-  border-radius: 50%;
-  background: #fff3d6;
-  box-shadow: 0 0 10px 3px rgba(226, 189, 119, 0.65);
-  transform: translate(-50%, -50%);
-  transition: left 0.25s linear;
+  background: var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/*
-  Leaving: the logo is full gold, the words go, a seam of light runs down the
-  middle, and the two doors swing open onto the 3D house.
-*/
+/* the second line of the logo, in the top bar's own letters, as wide as the name */
+.sealSub {
+  margin: calc(var(--size) * 0.17) 0 0;
+  padding-left: 0.55em;
+  font: 550 max(10px, calc(var(--size) * 0.115)) / 1 var(--sans);
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--gold);
+  animation: rise-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.85s backwards;
+}
+
+/* nothing in the lockup starts until the logo's font is here (app/layout.tsx) */
+:global(html:not([data-fonts])) .sealEmblem,
+:global(html:not([data-fonts])) .sealName,
+:global(html:not([data-fonts])) .sealSub,
+:global(html:not([data-fonts])) .sealRule,
+:global(html:not([data-fonts])) .sealRows {
+  animation-play-state: paused;
+}
+
+/* leaving: the name finishes filling, the lockup lifts away, the dark clears onto the house */
 :global(html[data-stage="revealed"]) .seal {
   --load: 1;
   visibility: hidden;
-  transition: visibility 0s 1.7s;
+  transition:
+    --load 0.45s ease-out,
+    visibility 0s 1.6s;
 }
 
-:global(html[data-stage="revealed"]) .sealTop,
-:global(html[data-stage="revealed"]) .sealFoot,
-:global(html[data-stage="revealed"]) .wait {
+:global(html[data-stage="revealed"]) .sealRows {
   opacity: 0;
-  transition: opacity 0.3s ease 0.15s;
+  transition: opacity 0.5s ease 0.4s;
 }
 
-/* it keeps falling while the doors open, then fades */
+:global(html[data-stage="revealed"]) .lockup {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.55s ease 0.4s,
+    transform 0.8s cubic-bezier(0.5, 0, 0.2, 1) 0.4s;
+}
+
+:global(html[data-stage="revealed"]) .seal::before {
+  opacity: 0;
+  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1) 0.6s;
+}
+
 :global(html[data-stage="revealed"]) .glitter {
   opacity: 0;
-  transition: opacity 0.7s ease 1s;
+  transition: opacity 0.9s ease 0.5s;
 }
 
-/* the seam lights down the middle, then fades as the doors swing apart, so no line is left over the house */
-:global(html[data-stage="revealed"]) .seam {
-  animation: seam 0.95s var(--ease) 0.2s both;
-}
-
-@keyframes seam {
-  0% {
-    opacity: 0;
-    transform: scaleY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  55% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scaleY(1);
-  }
-}
-
-:global(html[data-stage="revealed"]) .door {
-  opacity: 0;
-  transform: rotateY(-82deg);
-  transition: transform 1.05s cubic-bezier(0.65, 0, 0.3, 1) 0.6s, opacity 0.45s ease 1.2s;
-}
-
-:global(html[data-stage="revealed"]) .door[data-side="r"] {
-  transform: rotateY(82deg);
-}
-
-:global(html[data-stage="revealed"]) .wait i::before {
-  transform: scaleX(1);
-}
-
-:global(html[data-stage="revealed"]) .wait i::after {
-  left: 100%;
-}
-
-@keyframes logo-in {
+@keyframes rise-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translateY(10px);
+  }
+}
+
+/* the name opens from its middle outwards */
+@keyframes name-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 -10% 0 -10%);
   }
 }
 
@@ -469,7 +403,6 @@
     transform: translateY(6px);
   }
 }
-
 
 /* ---------- top bar: tour control left, logo middle, "Book a visit" right ---------- */
 .bar {
@@ -495,7 +428,9 @@
 :global(html[data-stage="revealed"]) .bar > * {
   opacity: 1;
   transform: none;
-  transition: opacity 0.9s ease var(--wait), transform 0.9s var(--ease) var(--wait);
+  transition:
+    opacity 0.9s ease var(--wait),
+    transform 0.9s var(--ease) var(--wait);
 }
 
 /* the tour control: four words, the place the camera is at underlined in sage */
@@ -669,14 +604,20 @@
   opacity: 0;
   transform: translateY(14px);
   visibility: hidden;
-  transition: opacity 0.35s ease, transform 0.5s var(--ease), visibility 0s 0.5s;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--ease),
+    visibility 0s 0.5s;
 }
 
 :global(html[data-stage="revealed"]) .hero[data-room="home"] .lead {
   opacity: 1;
   transform: none;
   visibility: visible;
-  transition: opacity 0.8s ease 0.9s, transform 0.9s var(--ease) 0.9s, visibility 0s;
+  transition:
+    opacity 0.8s ease 0.9s,
+    transform 0.9s var(--ease) 0.9s,
+    visibility 0s;
 }
 
 .lead h1 {
@@ -773,7 +714,9 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.25s ease, visibility 0s 0.25s;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
 }
 
 .way::before {
@@ -796,7 +739,9 @@
 .hero[data-walk="suite"] .way[data-to="suite"] {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.4s ease 0.2s, visibility 0s;
+  transition:
+    opacity 0.4s ease 0.2s,
+    visibility 0s;
 }
 
 .hero:not([data-walk])[data-room=""] .way::before,
@@ -811,7 +756,11 @@
   what is in the room.
 */
 .card {
-  --gx: clamp(84px, 8.6vw, 168px); /* how far the headline's second line steps in */
+  --gx: clamp(
+    84px,
+    8.6vw,
+    168px
+  ); /* how far the headline's second line steps in */
   position: absolute;
   left: var(--pad);
   right: var(--pad);
@@ -822,7 +771,9 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0s 0.5s;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s 0.5s;
 }
 
 .card > *,
@@ -836,7 +787,9 @@
 .hero:not([data-walk])[data-room="suite"] .card[data-for="suite"] {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.5s ease 0.1s, visibility 0s;
+  transition:
+    opacity 0.5s ease 0.1s,
+    visibility 0s;
 }
 
 /* each part rises in a moment after the one before it */
@@ -844,15 +797,25 @@
 .more {
   transform: translateY(16px);
   opacity: 0;
-  transition: opacity 0.3s ease, transform 0.5s var(--ease);
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s var(--ease);
 }
 
-.hero:not([data-walk])[data-room="lounge"] .card[data-for="lounge"] :is(.title, .more),
-.hero:not([data-walk])[data-room="kitchen"] .card[data-for="kitchen"] :is(.title, .more),
-.hero:not([data-walk])[data-room="suite"] .card[data-for="suite"] :is(.title, .more) {
+.hero:not([data-walk])[data-room="lounge"]
+  .card[data-for="lounge"]
+  :is(.title, .more),
+.hero:not([data-walk])[data-room="kitchen"]
+  .card[data-for="kitchen"]
+  :is(.title, .more),
+.hero:not([data-walk])[data-room="suite"]
+  .card[data-for="suite"]
+  :is(.title, .more) {
   transform: none;
   opacity: 1;
-  transition: opacity 0.7s ease 0.15s, transform 0.9s var(--ease) 0.15s;
+  transition:
+    opacity 0.7s ease 0.15s,
+    transform 0.9s var(--ease) 0.15s;
 }
 
 .hero:not([data-walk])[data-room] .card .more {
@@ -992,16 +955,19 @@
 
 /* ---------- tall screens: phones, and tablets held upright ---------- */
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
-  .sealTop > span:last-child {
-    display: none;
-  }
-
-  .sealFoot em {
-    font-size: 19px;
-  }
-
   .seal {
-    --logo: 74vw;
+    --size: 19vw;
+  }
+
+  .sealSub {
+    padding-left: 0.32em;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+  }
+
+  .sealRows p {
+    font-size: 9px;
+    letter-spacing: 0.16em;
   }
 
   .hero {
@@ -1059,7 +1025,12 @@
   .shade::after {
     width: 100%;
     height: 38%;
-    background: linear-gradient(0deg, rgba(8, 10, 12, 0.8) 0, rgba(8, 10, 12, 0.5) 45%, rgba(8, 10, 12, 0) 100%);
+    background: linear-gradient(
+      0deg,
+      rgba(8, 10, 12, 0.8) 0,
+      rgba(8, 10, 12, 0.5) 45%,
+      rgba(8, 10, 12, 0) 100%
+    );
   }
 
   /* hangs from the foot of the big word, whose height follows the screen's width */
@@ -1093,7 +1064,6 @@
   .shade i {
     height: 72%;
   }
-
 }
 
 /* a tablet held upright: the big word stands higher here (see wordY in three/houseStage.ts) */
@@ -1126,17 +1096,12 @@
     animation: none;
   }
 
-  .wait,
-  .sealLogo,
-  .sealTop,
-  .sealFoot {
+  .sealEmblem,
+  .sealName,
+  .sealRule,
+  .sealRows,
+  .sealSub {
     animation-duration: 0.01s;
-  }
-
-  /* no swing: the doors simply fade */
-  :global(html[data-stage="revealed"]) .door,
-  :global(html[data-stage="revealed"]) .door[data-side="r"] {
-    transform: none;
   }
 
   .title,

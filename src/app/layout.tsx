@@ -44,6 +44,14 @@ export const viewport: Viewport = {
 */
 const RESCUE = `setTimeout(function(){var r=document.documentElement;if(r.dataset.stage!=="revealed"){var s=document.getElementById("top");if(s&&!s.querySelector("canvas"))s.setAttribute("data-no3d","");r.classList.remove("lock");r.dataset.stage="revealed"}},12000)`;
 
+/*
+  The loading screen's lockup is set in the logo's lettering, Cinzel. Its
+  entrance waits (html[data-fonts]) until that cut has arrived, so on a slow
+  phone the word never shows in a stand-in font first and then jumps; after
+  1.5 s it goes ahead regardless.
+*/
+const FONTS_READY = `(function(){var d=document.documentElement,go=function(){d.setAttribute("data-fonts","")};if(!document.fonts||!document.fonts.load){go();return}setTimeout(go,1500);document.fonts.load('500 100px Cinzel','EKAM').then(go,go)})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   /* the 3D house and the decoder for its packed shapes: asked for as the page starts, not once its scripts have run */
   preload("/house/house.glb", { as: "fetch", crossOrigin: "anonymous" });
@@ -55,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <script dangerouslySetInnerHTML={{ __html: RESCUE }} />
+        <script dangerouslySetInnerHTML={{ __html: FONTS_READY }} />
       </body>
     </html>
   );

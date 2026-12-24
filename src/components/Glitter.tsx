@@ -53,10 +53,56 @@ export default function Glitter({ className }: { className?: string }) {
     }
 
     const send = (m: object) => (worker ? worker.postMessage(m) : undefined);
+
+    /* where the loading line is, in the canvas's own pixels: the glitter settles on it */
+    const lineEl = document.querySelector<HTMLElement>("[data-seal-line]");
+    const tellLine = () => {
+      if (!lineEl) return;
+      const c = canvas.getBoundingClientRect();
+      const l = lineEl.getBoundingClientRect(); // its middle; its width is read untransformed, as it may still be growing in
+      const line = {
+        x: l.left + l.width / 2 - c.left,
+        y: l.top + l.height / 2 - c.top,
+        w: lineEl.offsetWidth,
+      };
+      if (worker) send({ type: "line", line });
+      else here?.setLine(line);
+      // the emblem, read untransformed too, as it may still be rising in
+      const markEl = document.querySelector<HTMLElement>("[data-seal-mark]");
+      if (markEl) {
+        const b = markEl.getBoundingClientRect();
+        const mw = markEl.offsetWidth;
+        const mh = markEl.offsetHeight;
+        const box = {
+          x: b.left + b.width / 2 - c.left - mw / 2,
+          y: b.top + b.height / 2 - c.top - mh / 2,
+          w: mw,
+          h: mh,
+        };
+        if (worker) send({ type: "mark", mark: box });
+        else here?.setMark(box);
+      }
+    };
+    tellLine();
+
+    /* how far loading has got, as components/Intro.tsx sets it on the loading screen */
+    const seal = canvas.closest<HTMLElement>("[data-load]");
+    let sent = -1;
+    const poll = window.setInterval(() => {
+      const load = seal
+        ? parseFloat(getComputedStyle(seal).getPropertyValue("--load")) || 0
+        : 1;
+      if (Math.abs(load - sent) < 0.005) return;
+      sent = load;
+      if (worker) send({ type: "load", load });
+      else here?.setLoad(load);
+    }, 120);
+
     const onResize = () => {
       const b = box();
       if (worker) send({ type: "resize", ...b });
       else here?.resize(b.w, b.h, b.dpr);
+      tellLine();
     };
     window.addEventListener("resize", onResize);
 
@@ -65,6 +111,7 @@ export default function Glitter({ className }: { className?: string }) {
     const watch = new MutationObserver(() => {
       if (root.dataset.stage !== "revealed") return;
       watch.disconnect();
+      window.clearInterval(poll);
       if (worker) send({ type: "leave" });
       else here?.leave();
       stopTimer = window.setTimeout(() => {
@@ -78,6 +125,7 @@ export default function Glitter({ className }: { className?: string }) {
 
     return () => {
       watch.disconnect();
+      window.clearInterval(poll);
       window.clearTimeout(stopTimer);
       window.removeEventListener("resize", onResize);
       if (worker) {

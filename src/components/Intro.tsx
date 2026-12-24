@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import { mark, task, watchLoading, when } from "@/lib/boot";
 
-const MIN_MS = 2400; // let the drawing be seen for a moment
-const AFTER_SCENE_MS = 3500; // once the house is drawn, wait at most this long for the rest of the loading
-const MAX_MS = 11000; // never hold the page longer than this
+const MIN_MS = 2000; // let the emblem be seen for a moment
+const AFTER_SCENE_MS = 2000; // once the house is drawn, wait at most this long for the rest of the loading
+const MAX_MS = 9000; // never hold the page longer than this
 
 /*
   Runs the opening. The page starts in its "loading" look: the logo, the glitter

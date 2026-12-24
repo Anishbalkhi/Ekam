@@ -1,102 +1,86 @@
 /*
-  Gold confetti for the loading screen, after the reference the client sent:
-  four-point stars and thin foil strips tumbling down, each turning and flipping
-  so it narrows to an edge and widens again, flashing bright as it faces the
-  light; nearer pieces are bigger and fall faster.
+  The loading screen's glitter, and its loading line. Specks of gold fall
+  slowly past the emblem and settle on the line under the name, at the part of
+  the line the loading has reached, so the line is built of glitter as the page
+  loads; settled specks twinkle, and now and then one flashes as a small
+  four-point glint. A few faint motes drift up round it all. When the page is
+  revealed the settled glitter lifts off the line and floats away.
 
   This runs in a worker (confetti/worker.ts) on a canvas handed over to it, so
-  it keeps moving while the page's own thread is busy building the 3D house;
-  where a browser cannot do that, components/Glitter.tsx runs it on the page.
+  it keeps moving while the page's own thread builds the 3D house; where a
+  browser cannot do that, components/Glitter.tsx runs it on the page. The page
+  tells it how far loading has got (setLoad) and where the line is (setLine).
 */
-const LEVELS = 6; // how many brightnesses each piece is drawn at, from its face turned away to full on
-
-type Piece = {
+type Speck = {
   x: number;
   y: number;
-  size: number; // 0.4 (far) to 1.6 (near)
-  kind: number; // 0 star, 1 strip, 2 small fleck
-  angle: number;
-  spin: number;
-  flip: number;
-  flipSpeed: number;
   vx: number;
   vy: number;
-  sway: number;
+  tx: number; // where on the line it will land
+  y0: number; // where it appeared
+  r: number; // radius in CSS pixels
+  phase: number;
+  speed: number; // how fast it twinkles
+  glint: boolean;
+  state: 0 | 1 | 2; // falling, settled, floating away
 };
 
+type Line = { x: number; y: number; w: number };
+type Box = { x: number; y: number; w: number; h: number };
 type Surface = OffscreenCanvas | HTMLCanvasElement;
 
-/** one piece at every brightness: index [kind][level] */
-function makeSprites(): OffscreenCanvas[][] {
-  const shapes = [
-    (g: OffscreenCanvasRenderingContext2D) => {
-      // a puffy four-point star
-      g.beginPath();
-      g.moveTo(32, 3);
-      g.bezierCurveTo(36, 24, 40, 28, 61, 32);
-      g.bezierCurveTo(40, 36, 36, 40, 32, 61);
-      g.bezierCurveTo(28, 40, 24, 36, 3, 32);
-      g.bezierCurveTo(24, 28, 28, 24, 32, 3);
-      g.closePath();
-    },
-    (g: OffscreenCanvasRenderingContext2D) => {
-      // a foil strip
-      g.beginPath();
-      g.roundRect(24, 6, 16, 52, 3);
-    },
-    (g: OffscreenCanvasRenderingContext2D) => {
-      // a small square fleck
-      g.beginPath();
-      g.roundRect(20, 20, 24, 24, 4);
-    },
-  ];
-  return shapes.map((shape) =>
-    Array.from({ length: LEVELS }, (_, level) => {
-      const c = new OffscreenCanvas(64, 64);
-      const g = c.getContext("2d")!;
-      const lit = level / (LEVELS - 1);
-      shape(g);
-      // the gold body, lighter towards the top left as if lit from there
-      const body = g.createLinearGradient(8, 8, 56, 56);
-      body.addColorStop(
-        0,
-        `rgb(${255}, ${Math.round(206 + 26 * lit)}, ${Math.round(110 + 50 * lit)})`,
+const sprite = (glint: boolean): OffscreenCanvas | HTMLCanvasElement => {
+  const c: OffscreenCanvas | HTMLCanvasElement =
+    typeof OffscreenCanvas === "function"
+      ? new OffscreenCanvas(64, 64)
+      : Object.assign(document.createElement("canvas"), {
+          width: 64,
+          height: 64,
+        });
+  const g = c.getContext("2d") as
+    CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+  const glow = g.createRadialGradient(32, 32, 0, 32, 32, glint ? 12 : 32);
+  if (glint) {
+    glow.addColorStop(0, "rgba(255, 240, 204, 1)");
+    glow.addColorStop(0.3, "rgba(232, 192, 116, 0.8)");
+    glow.addColorStop(1, "rgba(200, 150, 70, 0)");
+  } else {
+    // a crisp flake of gold with only a thin halo, not a soft blur
+    glow.addColorStop(0, "rgba(255, 244, 214, 1)");
+    glow.addColorStop(0.32, "rgba(236, 200, 130, 1)");
+    glow.addColorStop(0.44, "rgba(214, 172, 100, 0.9)");
+    glow.addColorStop(0.56, "rgba(200, 150, 70, 0.18)");
+    glow.addColorStop(1, "rgba(200, 150, 70, 0)");
+  }
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 64, 64);
+  if (glint) {
+    // two thin rays crossing: the light caught on a facet
+    for (const [w, h] of [
+      [64, 2],
+      [2, 64],
+    ]) {
+      const ray = g.createLinearGradient(
+        32 - w / 2,
+        32 - h / 2,
+        32 + w / 2,
+        32 + h / 2,
       );
-      body.addColorStop(
-        0.45,
-        `rgb(${Math.round(226 + 25 * lit)}, ${Math.round(170 + 40 * lit)}, ${Math.round(60 + 60 * lit)})`,
-      );
-      body.addColorStop(
-        1,
-        `rgb(${Math.round(150 + 60 * lit)}, ${Math.round(98 + 50 * lit)}, ${Math.round(28 + 30 * lit)})`,
-      );
-      g.fillStyle = body;
-      g.fill();
-      // a soft highlight in the middle (the puffiness), stronger as the face turns to the light
-      g.save();
-      g.clip();
-      const shine = g.createRadialGradient(28, 26, 0, 30, 30, 26);
-      shine.addColorStop(0, `rgba(255, 232, 170, ${0.3 + 0.5 * lit})`);
-      shine.addColorStop(1, "rgba(255, 232, 170, 0)");
-      g.fillStyle = shine;
-      g.fillRect(0, 0, 64, 64);
-      g.restore();
-      // a glint round a piece turned full to the light
-      if (lit > 0.75) {
-        g.globalCompositeOperation = "lighter";
-        const glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        glow.addColorStop(0, `rgba(255, 210, 120, ${(lit - 0.75) * 1.3})`);
-        glow.addColorStop(1, "rgba(255, 210, 120, 0)");
-        g.fillStyle = glow;
-        g.fillRect(0, 0, 64, 64);
-      }
-      return c;
-    }),
-  );
-}
+      ray.addColorStop(0, "rgba(255, 236, 190, 0)");
+      ray.addColorStop(0.5, "rgba(255, 246, 222, 0.95)");
+      ray.addColorStop(1, "rgba(255, 236, 190, 0)");
+      g.fillStyle = ray;
+      g.fillRect(32 - w / 2, 32 - h / 2, w, h);
+    }
+  }
+  return c;
+};
 
 export type Confetti = {
   resize: (w: number, h: number, dpr: number) => void;
+  setLine: (line: Line) => void;
+  setLoad: (load: number) => void;
+  setMark: (mark: Box) => void;
   leave: () => void;
   stop: () => void;
 };
@@ -119,73 +103,190 @@ export function startConfetti(
 ): Confetti {
   const ctx = canvas.getContext("2d") as
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  if (!ctx) return { resize() {}, leave() {}, stop() {} };
-  const sprites = makeSprites();
+  if (!ctx)
+    return {
+      resize() {},
+      setLine() {},
+      setLoad() {},
+      setMark() {},
+      leave() {},
+      stop() {},
+    };
+  const dot = sprite(false);
+  const star = sprite(true);
   let w = 0;
   let h = 0;
   let dpr = 1;
-  let pieces: Piece[] = [];
+  let line: Line | undefined;
+  let load = 0;
+  let specks: Speck[] = []; // falling, settled and floating away
+  let motes: Speck[] = []; // the faint drifting dust
+  let mark: Box | undefined;
+  /* light catching the gold of the emblem: a few points that flash in turn, each somewhere new next time */
+  const flashes = Array.from({ length: 6 }, (_, i) => ({
+    u: Math.random(),
+    v: Math.random(),
+    t: i / 6,
+    speed: 0.22 + Math.random() * 0.12,
+    size: 4 + Math.random() * 3,
+  }));
   let raf = 0;
   let last = 0;
   let leftAt = 0;
   let gone = false;
-  const start = performance.now() / 1000;
+  const start = performance.now();
+  const most = () =>
+    line ? Math.round(Math.min(200, Math.max(80, line.w * 0.95))) : 0; // specks on a full line
 
-  const piece = (anywhere: boolean): Piece => {
-    const size = 0.4 + Math.pow(Math.random(), 1.8) * 1.2;
-    const r = Math.random();
+  const twinkle = (glint: boolean) => ({
+    phase: Math.random() * Math.PI * 2,
+    speed: glint ? 0.8 + Math.random() * 1 : 1 + Math.random() * 2,
+    glint,
+  });
+
+  const mote = (anywhere: boolean): Speck => ({
+    x: Math.random() * w,
+    y: anywhere ? Math.random() * h : h + 10,
+    vx: 0,
+    vy: -(2 + Math.random() * 4),
+    tx: 0,
+    y0: 0,
+    ...(Math.random() < 0.16
+      ? { r: 2.4 + Math.random() * 1.8, ...twinkle(true) } // a four-point sparkle
+      : { r: 0.7 + Math.pow(Math.random(), 1.6) * 1.1, ...twinkle(false) }), // a medium gold speck
+    state: 0,
+  });
+
+  /* a speck that will land on the line, somewhere in the part loaded so far */
+  const speck = (settled: boolean): Speck | undefined => {
+    if (!line) return;
+    const reach = (line.w / 2) * Math.max(0.04, load);
+    // nearer the middle more often, so the line reads as filling from the middle out
+    const tx =
+      line.x + (Math.random() - 0.5) * 2 * reach * Math.sqrt(Math.random());
+    const glint = Math.random() < 0.2;
+    // they appear just under the name and drift down a short way, so nothing crosses the words
+    const fall = 16 + Math.random() * 30;
+    const y = settled ? line.y + (Math.random() - 0.5) * 1.6 : line.y - fall;
     return {
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : -20 - Math.random() * 60,
-      size,
-      kind: r < 0.42 ? 0 : r < 0.8 ? 1 : 2,
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 2.4,
-      flip: Math.random() * Math.PI * 2,
-      flipSpeed: 2 + Math.random() * 5,
-      vx: (Math.random() - 0.5) * 16,
-      vy: 22 + size * 50 + Math.random() * 16,
-      sway: Math.random() * Math.PI * 2,
+      x: settled ? tx : tx + (Math.random() - 0.5) * 24,
+      y,
+      y0: y,
+      vx: 0,
+      vy: 9 + Math.random() * 12,
+      tx,
+      r: glint ? 1.6 + Math.random() * 1 : 0.4 + Math.random() * 0.5,
+      ...twinkle(glint),
+      state: settled ? 1 : 0,
     };
   };
 
-  const draw = (dt: number, t: number) => {
+  const draw = (dt: number, now: number) => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const unit = 8; // a piece's half-size in CSS pixels at size 1
-    for (const p of pieces) {
-      if (!still) {
-        p.sway += dt * 1.3;
-        p.x += (p.vx + Math.sin(p.sway) * 12) * dt;
-        p.y += p.vy * dt;
-        p.angle += p.spin * dt;
-        p.flip += p.flipSpeed * dt;
-        if (p.y > h + 30)
-          Object.assign(p, piece(false), { size: p.size, kind: p.kind });
+    const arrive = Math.min(1, (now - start) / 1200);
+    const away = leftAt ? (now - leftAt) / 1000 : 0;
+    ctx.globalCompositeOperation = "lighter";
+
+    // more specks fall while the line has room for them
+    if (!still && !leftAt && line) {
+      const want = Math.round(most() * load);
+      let have = 0;
+      for (const s of specks) if (s.state !== 2) have++;
+      for (let i = 0; i < 3 && have < want; i++, have++) {
+        const s = speck(false);
+        if (s) specks.push(s);
       }
-      const face = Math.cos(p.flip); // -1 to 1: how far the piece is turned towards us
-      const across = Math.max(0.12, Math.abs(face));
-      const level = Math.min(
-        LEVELS - 1,
-        Math.floor(Math.pow(Math.abs(face), 2) * LEVELS),
-      );
-      const s = (p.size * unit * (p.kind === 2 ? 0.55 : 1) * dpr) / 32;
-      const c = Math.cos(p.angle);
-      const sn = Math.sin(p.angle);
-      // turn by its angle, then squash along one side for the flip
-      ctx.setTransform(
-        c * s,
-        sn * s,
-        -sn * s * across,
-        c * s * across,
-        p.x * dpr,
-        p.y * dpr,
-      );
-      ctx.globalAlpha =
-        Math.min(1, 0.55 + p.size * 0.4) * (t < 0.8 ? t / 0.8 : 1);
-      ctx.drawImage(sprites[p.kind][level], -32, -32);
     }
+
+    const paint = (s: Speck, a: number, grow = 1) => {
+      if (a < 0.02) return;
+      ctx.globalAlpha = Math.min(1, a);
+      const size = s.r * 2 * dpr * (s.glint ? 1 : 3.6) * grow; // the flake is the middle third of its sprite
+      ctx.drawImage(
+        s.glint ? star : dot,
+        s.x * dpr - size / 2,
+        s.y * dpr - size / 2,
+        size,
+        size,
+      );
+    };
+
+    for (const m of motes) {
+      if (!still) {
+        m.phase += m.speed * dt;
+        m.x += Math.sin(m.phase * 0.4) * 5 * dt;
+        m.y += m.vy * dt;
+        if (m.y < -12) Object.assign(m, mote(false));
+      }
+      paint(
+        m,
+        (m.glint
+          ? Math.pow(0.5 + 0.5 * Math.sin(m.phase), 6) // sparkles flash, then rest
+          : 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(m.phase))) *
+          arrive *
+          Math.max(0, 1 - away * 1.5),
+      );
+    }
+
+    if (mark) {
+      for (const f of flashes) {
+        if (!still) {
+          f.t += f.speed * dt;
+          if (f.t >= 1) {
+            f.t -= 1;
+            f.u = Math.random();
+            f.v = Math.random();
+          }
+        }
+        const a =
+          Math.pow(Math.max(0, Math.sin(f.t * Math.PI * 2)), 14) *
+          arrive *
+          (leftAt ? 0 : 1);
+        if (a < 0.02) continue;
+        ctx.globalAlpha = a;
+        const size = f.size * dpr * (0.5 + 0.5 * a);
+        const x = mark.x + mark.w * (0.14 + 0.72 * f.u);
+        const y = mark.y + mark.h * (0.12 + 0.72 * f.v);
+        ctx.drawImage(star, x * dpr - size / 2, y * dpr - size / 2, size, size);
+      }
+    }
+
+    for (const s of specks) {
+      if (!still) {
+        s.phase += s.speed * dt;
+        if (s.state === 0) {
+          // falling: drifting a little, easing in over its landing place
+          s.y += s.vy * dt;
+          s.x +=
+            (s.tx - s.x) * Math.min(1, dt * 1.4) + Math.sin(s.phase) * 3 * dt;
+          if (line && s.y >= line.y) {
+            s.y = line.y + (Math.random() - 0.5) * 1.6;
+            s.x = s.tx;
+            s.state = 1;
+          }
+        } else if (s.state === 2) {
+          s.vy -= 18 * dt; // rising, a little faster all the time
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vx *= 1 - dt * 0.6;
+        }
+      }
+      if (leftAt && s.state !== 2) {
+        // the page is ready: every speck lifts off and floats away
+        s.state = 2;
+        s.vx = (Math.random() - 0.5) * 50;
+        s.vy = -(10 + Math.random() * 40);
+      }
+      const sin = 0.5 + 0.5 * Math.sin(s.phase);
+      let a = s.glint ? Math.pow(sin, 6) : 0.45 + 0.5 * sin;
+      if (s.state === 0) a *= 0.8 * Math.min(1, (s.y - s.y0) / 10); // appearing out of the dark // falling specks stay soft, so the line they build reads strongest
+      if (s.state === 2) a *= Math.max(0, 1 - away / 1.1);
+      paint(s, a * arrive, s.glint ? 0.6 + 0.4 * Math.pow(sin, 6) : 1);
+    }
+
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
   };
 
   const loop = (now: number) => {
@@ -193,13 +294,25 @@ export function startConfetti(
     if (!last) last = now;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    draw(dt, now / 1000 - start);
-    if (leftAt && now - leftAt > 2400) {
+    draw(dt, now);
+    if (leftAt && now - leftAt > 1300) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return; // the loading screen has gone: stop drawing
     }
     raf = frame(loop);
+  };
+
+  /* with less motion: no falling, just the line of glitter as far as loading has got */
+  const settleAll = () => {
+    if (!still || !line) return;
+    specks = [];
+    const n = Math.round(most() * load);
+    for (let i = 0; i < n; i++) {
+      const s = speck(true);
+      if (s) specks.push(s);
+    }
+    draw(0, start + 2000);
   };
 
   const resize = (nw: number, nh: number, ndpr: number) => {
@@ -208,16 +321,37 @@ export function startConfetti(
     dpr = ndpr;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    const count = Math.round(Math.min(480, Math.max(180, (w * h) / 2600)));
-    pieces = Array.from({ length: count }, () => piece(true));
-    pieces.sort((a, b) => a.size - b.size); // the nearest drawn last, over the far ones
-    if (still) draw(0, 10);
+    const count = Math.round(Math.min(240, Math.max(110, (w * h) / 5400))); // glitter over the whole screen
+    motes = Array.from({ length: count }, () => mote(true));
+    if (still) draw(0, start + 2000);
   };
 
   resize(w0, h0, dpr0);
   if (!still) raf = frame(loop);
   return {
     resize,
+    setLine(next) {
+      // the line moved (a resize): carry the settled specks with it
+      if (line && specks.length) {
+        const k = next.w / line.w;
+        for (const s of specks) {
+          s.tx = next.x + (s.tx - line.x) * k;
+          if (s.state === 1) {
+            s.x = s.tx;
+            s.y = next.y + (s.y - line.y);
+          }
+        }
+      }
+      line = next;
+      settleAll();
+    },
+    setLoad(next) {
+      load = Math.max(load, Math.min(1, next));
+      settleAll();
+    },
+    setMark(next) {
+      mark = next;
+    },
     leave() {
       leftAt ||= performance.now();
     },
