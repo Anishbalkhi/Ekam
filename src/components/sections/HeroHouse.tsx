@@ -3,6 +3,7 @@ import { FLOW } from "@/content/site";
 import HouseCanvas from "@/components/three/HouseCanvas";
 import type { Stop } from "@/lib/walk";
 import styles from "./HeroHouse.module.css";
+import LoaderDrawing from "./LoaderDrawing";
 
 /*
   Section 1: the house walk-through.
@@ -90,21 +91,20 @@ export default function HeroHouse() {
         </div>
 
         {/*
-          The loading screen: an architect's line drawing of the show home, traced
-          from the 3D house itself, draws in from the left as the page loads
-          (components/Intro.tsx sets --load, 0 to 1), and the real colours and
-          lights wash in behind the line. When the page is ready the drawing
-          eases forward and the dusk dissolves into the live house.
+          The loading screen: the show home drawn in pen, stroke by stroke, as the
+          page loads (components/Intro.tsx sets --load, 0 to 1; LoaderDrawing has
+          the lines), with the Ekam emblem and name under it. The colour comes
+          into the house at the end, and the drawing glides towards the live house
+          as it fades.
         */}
         <div className={styles.seal} aria-hidden="true" data-load>
           <div className={styles.plate}>
             <div className={styles.drawing}>
-              <i className={styles.drawColour} />
-              <i className={styles.drawLines} />
+              <LoaderDrawing />
             </div>
-            <p className={styles.plateFoot}>
-              <span>Ekam Signature Developments</span>
-              <span>From plan to home</span>
+            <p className={styles.plateMark}>
+              <i />
+              <span>Ekam</span>
             </p>
           </div>
         </div>

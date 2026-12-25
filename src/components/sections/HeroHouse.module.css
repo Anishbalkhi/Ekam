@@ -165,7 +165,7 @@
   transition: opacity 0.7s ease;
 }
 
-/* ---------- the loading screen: the show home drawn in line, then coloured in ---------- */
+/* ---------- the loading screen: the show home drawn in pen, stroke by stroke ---------- */
 @property --load {
   syntax: "<number>";
   inherits: true;
@@ -182,182 +182,140 @@
   --load: 0;
   --dusk: #1d2030; /* the sky over the house just after sunset */
   --cream: #efe4d0; /* the hero's own lettering */
-  /* where the pen is, and where the colour has reached behind it, across the drawing (0 to 1) */
-  --pen: clamp(0, max(var(--load) * 1.6, var(--intro)), 1.2); /* --intro: the pen sets off at once, before the page reports progress */
-  --wash: clamp(-0.2, calc(var(--load) * 1.6 - 0.6), 1.2);
+  /* how far the drawing has got: the page's progress, but the pen never waits on it for the first half */
+  --pen: clamp(0, max(var(--load), var(--intro)), 1);
   position: absolute;
   inset: 0;
   z-index: 3;
-  display: grid;
-  place-items: center;
   overflow: hidden;
   background: var(--dusk);
   pointer-events: none;
   transition: --load 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
-  animation: pen-off 2.4s cubic-bezier(0.3, 0.2, 0.3, 1) 0.5s both;
+  animation: pen-on 5s cubic-bezier(0.25, 0.4, 0.35, 1) 0.35s both;
 }
 
-/* the drawing and its captions, held a little above the middle */
+/* the drawing and the mark under it, a little above the middle */
 .plate {
-  --pw: min(82vw, 150svh);
+  --pw: min(80vw, 140svh);
   position: absolute;
-  top: calc(50% - var(--pw) * 640 / 1400 / 2 - 3svh);
+  top: calc(50% - var(--pw) * 640 / 1400 / 2 - 4svh);
   left: calc(50% - var(--pw) / 2);
   display: grid;
-  gap: clamp(16px, 2.6svh, 28px);
+  justify-items: center;
+  gap: clamp(22px, 4svh, 44px);
   width: var(--pw);
 }
 
-/* the ground line, drawn first, a little wider than the house */
-.plate::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--pw) * 640 / 1400 * 0.86);
-  left: -6%;
-  right: -6%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(239, 228, 208, 0.42) 12%, rgba(239, 228, 208, 0.42) 88%, transparent);
-  animation: ground-in 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s backwards;
-}
-
 .drawing {
-  position: relative;
-  aspect-ratio: 1400 / 640;
-  /* the drawing has no hard edge: it fades out into the dusk at its sides and foot */
-  mask:
-    linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(180deg, #000 80%, transparent);
-  mask-composite: intersect;
+  width: 100%;
 }
 
-.drawColour,
-.drawLines {
-  position: absolute;
-  inset: 0;
-  background: center / 100% 100% no-repeat;
+.drawingSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-/* the real colours and lights, washing in behind the pen */
+/* each line draws itself in its own moment, a to b */
+.drawLines path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* the same pen at any size */
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--pen) - var(--a)) / (var(--b) - var(--a)), 1));
+  opacity: clamp(0, calc((var(--pen) - var(--a)) * 400), 1); /* no dot before the line starts */
+}
+
+.penHeavy {
+  stroke-width: 1.7px;
+}
+
+.penMid {
+  stroke-width: 1.05px;
+  stroke-opacity: 0.92;
+}
+
+.penFine {
+  stroke-width: 0.7px;
+  stroke-opacity: 0.6;
+}
+
+/* the colour, only inside the house, coming up at the end like the lights going on */
 .drawColour {
-  background-image: url(/photos/loader-house.webp);
-  mask: linear-gradient(90deg, #000 calc(var(--wash) * 100% - 16%), transparent calc(var(--wash) * 100% + 4%));
+  opacity: clamp(0, calc((var(--pen) - 0.8) * 5), 1);
+  filter: brightness(calc(0.6 + clamp(0, calc((var(--pen) - 0.8) * 5), 1) * 0.4));
 }
 
-/* the line, drawn in from the left; it softens away once the colour is under it */
-.drawLines {
-  background-image: url(/photos/loader-sketch.webp);
-  opacity: calc(1 - clamp(0, var(--load) * 2.5 - 1.9, 0.55));
-  mask: linear-gradient(90deg, #000 calc(var(--pen) * 100% - 10%), transparent calc(var(--pen) * 100% + 2%));
-  animation: lines-in 0.9s ease 0.2s backwards;
-}
-
-/* the pen: a fine upright line with a point of light, travelling with the drawing and gone when it is done */
-.drawing::after {
-  content: "";
-  position: absolute;
-  top: 6%;
-  bottom: 10%;
-  left: calc(var(--pen) * 100%);
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(239, 228, 208, 0.75) 30%, rgba(239, 228, 208, 0.75) 70%, transparent);
-  box-shadow: 0 0 12px 1px rgba(255, 226, 170, 0.35);
-  opacity: clamp(0, calc((1 - var(--pen)) * 12), 1);
-}
-
-/* two small lines under the drawing, on a hairline that fills as the page loads */
-.plateFoot {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
+/* the emblem and the name, in the logo's own letters */
+.plateMark {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
   margin: 0;
-  padding-top: 14px;
-  font: 500 10px / 1 var(--sans);
-  letter-spacing: 0.24em;
+  font: 500 clamp(13px, 1.1vw, 16px) / 1 var(--brand);
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
   text-transform: uppercase;
-  color: rgba(239, 228, 208, 0.66);
-  animation: foot-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
+  color: var(--cream);
+  animation: mark-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
-.plateFoot::before,
-.plateFoot::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(239, 228, 208, 0.14);
-}
-
-.plateFoot::after {
-  background: rgba(239, 228, 208, 0.7);
-  transform-origin: left;
-  transform: scaleX(var(--load));
+.plateMark i {
+  width: clamp(44px, 3.6vw, 58px);
+  aspect-ratio: 384 / 198;
+  background: url(/brand/ekam-emblem-md.webp) center / contain no-repeat;
 }
 
 /* nothing starts until the fonts are here (app/layout.tsx) */
-:global(html:not([data-fonts])) .plateFoot {
+:global(html:not([data-fonts])) .plateMark {
   animation-play-state: paused;
 }
 
-/* leaving: the drawing, now in colour, eases forward and the dusk dissolves into the live house */
+/* leaving: the drawing glides towards where the house stands in the live picture, fading as it goes,
+   and then the dusk clears; the two houses are never seen at once */
 :global(html[data-stage="revealed"]) .seal {
   --load: 1;
-  opacity: 0;
+  background: transparent;
   visibility: hidden;
   transition:
-    --load 0.4s ease-out,
-    opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s,
-    visibility 0s 1.7s;
+    --load 0.35s ease-out,
+    background 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.75s,
+    visibility 0s 1.5s;
 }
 
-/* the drawing glides to where the house stands in the live picture, and dissolves into it */
 :global(html[data-stage="revealed"]) .plate {
   --pw: 62.4vw;
   top: 33.7%;
   left: 32.2%;
+  opacity: 0;
   transition:
-    top 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s,
-    left 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s,
-    width 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
+    top 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
+    left 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
+    width 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
+    opacity 0.75s ease 0.3s;
 }
 
-:global(html[data-stage="revealed"]) .plate::before,
-:global(html[data-stage="revealed"]) .drawLines {
+:global(html[data-stage="revealed"]) .plateMark {
   opacity: 0;
-  transition: opacity 0.6s ease 0.15s;
+  transition: opacity 0.3s ease;
 }
 
-:global(html[data-stage="revealed"]) .plateFoot {
-  opacity: 0;
-  transition: opacity 0.4s ease 0.2s;
-}
-
-@keyframes pen-off {
+@keyframes pen-on {
   from {
     --intro: 0;
   }
   to {
-    --intro: 0.22;
+    --intro: 0.5;
   }
 }
 
-@keyframes ground-in {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes lines-in {
+@keyframes mark-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes foot-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 
@@ -926,11 +884,6 @@
     left: 2vw;
   }
 
-  .plateFoot {
-    padding: 14px 4vw 0;
-    font-size: 8.5px;
-    letter-spacing: 0.14em;
-  }
 
   .hero {
     --pad: 16px;
@@ -1058,8 +1011,7 @@
     animation: none;
   }
 
-  .drawLines,
-  .plateFoot {
+  .plateMark {
     animation-duration: 0.01s;
   }
 
