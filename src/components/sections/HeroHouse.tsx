@@ -1,4 +1,3 @@
-import Glitter from "@/components/Glitter";
 import WalkButton from "@/components/WalkButton";
 import { FLOW } from "@/content/site";
 import HouseCanvas from "@/components/three/HouseCanvas";
@@ -99,26 +98,11 @@ export default function HeroHouse() {
           drifts over the screen.
         */}
         <div className={styles.seal} aria-hidden="true" data-load>
-          <Glitter className={styles.glitter} />
-          {/* a printed page's margins: a line of words at the top and at the foot, each on a hairline */}
-          <div className={styles.sealRows}>
-            <p>
-              <span>The show home</span>
-              <span>Loading the 3D tour</span>
-            </p>
-            <p>
-              <span>Scroll to step inside, drag to look around</span>
-            </p>
-          </div>
-          <div className={styles.lockup}>
-            <i className={styles.sealEmblem} data-seal-mark />
-            <p className={styles.sealName}>
-              <span className={styles.nameDim}>Ekam</span>
-              <span className={styles.nameLit}>Ekam</span>
-            </p>
-            <i className={styles.sealRule} />
-            <p className={styles.sealSub}>Signature Developments LLP</p>
-          </div>
+          <p className={styles.sealName}>
+            <span>Ek</span>
+            <i className={styles.sealWindow} />
+            <span>am</span>
+          </p>
         </div>
 
         <header className={styles.bar}>
