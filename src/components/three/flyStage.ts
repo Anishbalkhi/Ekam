@@ -134,7 +134,8 @@ function shadowPicture() {
 
 export function createFlyStage(host: HTMLElement, opts: FlyStageOptions): FlyStage {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  let sharpness = Math.min(window.devicePixelRatio || 1, 2);
+  /* phones draw at most 1.5 pixels per screen point: past that the eye cannot tell, and the graphics chip does twice the work */
+  let sharpness = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
   renderer.setPixelRatio(sharpness);
   /* checking each drawing program for mistakes makes the page wait for it; only worth it while building the site */
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";

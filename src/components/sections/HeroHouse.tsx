@@ -4,6 +4,7 @@ import HouseCanvas from "@/components/three/HouseCanvas";
 import type { Stop } from "@/lib/walk";
 import styles from "./HeroHouse.module.css";
 import LoaderDrawing from "./LoaderDrawing";
+import LoaderGlide from "./LoaderGlide";
 
 /*
   Section 1: the house walk-through.
@@ -107,6 +108,7 @@ export default function HeroHouse() {
               <span>Ekam</span>
             </p>
           </div>
+          <LoaderGlide />
         </div>
 
         <header className={styles.bar}>

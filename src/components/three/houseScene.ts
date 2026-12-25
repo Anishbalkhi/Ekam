@@ -433,6 +433,25 @@ export async function buildHouse(
   */
   await breathe();
   await warmUp(renderer, scene, new THREE.PerspectiveCamera());
+  /*
+    The rooms' reflection pictures (capture, in settle) are drawn into a picture rather than the screen, which
+    needs its own build of every drawing program. Build those now too, with the lamps hidden as capture hides
+    them; otherwise the first capture builds them all at once and the page stops for about a second just as
+    the visitor starts to scroll.
+  */
+  if (!opts.stopped()) {
+    const show = hide();
+    const into = new THREE.WebGLCubeRenderTarget(16, { type: THREE.HalfFloatType });
+    const was = renderer.getRenderTarget();
+    renderer.setRenderTarget(into);
+    try {
+      await renderer.compileAsync(scene, new THREE.PerspectiveCamera());
+    } finally {
+      renderer.setRenderTarget(was);
+      show();
+      into.dispose();
+    }
+  }
   if (opts.stopped()) {
     gone = true;
     kit.dispose();

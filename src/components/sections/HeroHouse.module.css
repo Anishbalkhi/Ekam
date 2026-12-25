@@ -204,6 +204,7 @@
   justify-items: center;
   gap: clamp(22px, 4svh, 44px);
   width: var(--pw);
+  transform-origin: 0 0;
 }
 
 .drawing {
@@ -287,14 +288,10 @@
 }
 
 :global(html[data-stage="revealed"]) .plate {
-  --pw: 62.4vw;
-  top: 33.7%;
-  left: 32.2%;
   opacity: 0;
+  transform: translate(var(--gx, 0px), var(--gy, 0px)) scale(var(--gs, 1)); /* worked out in LoaderGlide.tsx */
   transition:
-    top 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
-    left 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
-    width 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
+    transform 1.2s cubic-bezier(0.65, 0, 0.25, 1) 0.2s,
     opacity 0.75s ease 0.3s;
 }
 
@@ -877,8 +874,7 @@
 
 /* ---------- tall screens: phones, and tablets held upright ---------- */
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
-  .plate,
-  :global(html[data-stage="revealed"]) .plate {
+  .plate {
     --pw: 96vw;
     top: calc(50% - var(--pw) * 640 / 1400 / 2 - 3svh);
     left: 2vw;
