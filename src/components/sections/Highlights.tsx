@@ -31,9 +31,6 @@ export default function Highlights({ id }: { id: string }) {
               />
             </div>
             <div className={styles.zigWords}>
-              <span className={styles.tag}>
-                ({String(i + 1).padStart(2, "0")})
-              </span>
               <h3>{it.title}</h3>
               <p>{it.text}</p>
             </div>

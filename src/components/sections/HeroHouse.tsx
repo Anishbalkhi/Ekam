@@ -90,19 +90,23 @@ export default function HeroHouse() {
         </div>
 
         {/*
-          The loading screen: the Ekam lockup, emblem, name and "Signature
-          Developments LLP", set exactly as the logo in the top bar, alone on a
-          plain deep black in one flat gold. The name is the progress: it fills
-          with gold from left to right as the page loads (components/Intro.tsx
-          sets --load, 0 to 1), and so does the hairline at the foot. Gold dust
-          drifts over the screen.
+          The loading screen: an architect's line drawing of the show home, traced
+          from the 3D house itself, draws in from the left as the page loads
+          (components/Intro.tsx sets --load, 0 to 1), and the real colours and
+          lights wash in behind the line. When the page is ready the drawing
+          eases forward and the dusk dissolves into the live house.
         */}
         <div className={styles.seal} aria-hidden="true" data-load>
-          <p className={styles.sealName}>
-            <span>Ek</span>
-            <i className={styles.sealWindow} />
-            <span>am</span>
-          </p>
+          <div className={styles.plate}>
+            <div className={styles.drawing}>
+              <i className={styles.drawColour} />
+              <i className={styles.drawLines} />
+            </div>
+            <p className={styles.plateFoot}>
+              <span>Ekam Signature Developments</span>
+              <span>From plan to home</span>
+            </p>
+          </div>
         </div>
 
         <header className={styles.bar}>

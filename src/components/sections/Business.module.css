@@ -235,8 +235,6 @@
   --o: var(--r0);
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: clamp(18px, 2vw, 32px);
   row-gap: 6px;
   padding: clamp(14px, 2.4svh, 26px) 0 clamp(14px, 2.4svh, 26px) 20px;
   border-top: 1px solid rgba(226, 189, 119, 0.22);
@@ -261,13 +259,6 @@
 
 .reasonList li:nth-child(3) {
   --o: var(--r2);
-}
-
-.reasonList span {
-  grid-row: span 2;
-  font: 400 clamp(15px, 1.1vw, 18px) / 2 var(--brand);
-  letter-spacing: 0.1em;
-  color: var(--accent);
 }
 
 .reasonList h3 {
@@ -507,12 +498,6 @@
   padding-top: 12px;
   border-top: 1px solid rgba(226, 189, 119, 0.22);
   font: 400 clamp(17px, 1.3vw, 22px) / 1.2 var(--serif);
-}
-
-.stripPic span {
-  font: 600 11px var(--sans);
-  letter-spacing: 0.2em;
-  color: var(--accent);
 }
 
 /* ---------- Space: a dome rising over the lounge, the words inside ---------- */

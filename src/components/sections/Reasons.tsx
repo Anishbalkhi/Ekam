@@ -49,7 +49,6 @@ export default function Reasons({ id }: { id: string }) {
         <ol className={styles.reasonList}>
           {REASONS.items.map((r, i) => (
             <li key={r.title}>
-              <span>{String(i + 1).padStart(2, "0")}</span>
               <h3>{r.title}</h3>
               <p>{r.text}</p>
             </li>

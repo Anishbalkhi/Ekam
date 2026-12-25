@@ -60,7 +60,6 @@ export default function Quote({ id }: { id: string }) {
                 />
               </div>
               <p>
-                <span>{String(i + 1).padStart(2, "0")}</span>
                 {s.label}
               </p>
             </li>

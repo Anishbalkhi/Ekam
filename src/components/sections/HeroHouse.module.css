@@ -165,8 +165,14 @@
   transition: opacity 0.7s ease;
 }
 
-/* ---------- the loading screen: EK [window] AM, the window opening onto the house ---------- */
+/* ---------- the loading screen: the show home drawn in line, then coloured in ---------- */
 @property --load {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --intro {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -176,138 +182,182 @@
   --load: 0;
   --dusk: #1d2030; /* the sky over the house just after sunset */
   --cream: #efe4d0; /* the hero's own lettering */
-  --size: clamp(64px, min(13vw, 22svh), 210px); /* the name's height */
+  /* where the pen is, and where the colour has reached behind it, across the drawing (0 to 1) */
+  --pen: clamp(0, max(var(--load) * 1.6, var(--intro)), 1.2); /* --intro: the pen sets off at once, before the page reports progress */
+  --wash: clamp(-0.2, calc(var(--load) * 1.6 - 0.6), 1.2);
   position: absolute;
   inset: 0;
   z-index: 3;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #181c2c 0%, var(--dusk) 55%, #262233 100%); /* deeper overhead, a little mauve low down, as the hero sky */
+  background: var(--dusk);
   pointer-events: none;
   transition: --load 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
+  animation: pen-off 2.4s cubic-bezier(0.3, 0.2, 0.3, 1) 0.5s both;
 }
 
-/* held at the very middle, so the window stays centred while it grows past the screen */
-.sealName {
+/* the drawing and its captions, held a little above the middle */
+.plate {
+  --pw: min(82vw, 150svh);
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  top: calc(50% - var(--pw) * 640 / 1400 / 2 - 3svh);
+  left: calc(50% - var(--pw) / 2);
+  display: grid;
+  gap: clamp(16px, 2.6svh, 28px);
+  width: var(--pw);
+}
+
+/* the ground line, drawn first, a little wider than the house */
+.plate::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pw) * 640 / 1400 * 0.86);
+  left: -6%;
+  right: -6%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(239, 228, 208, 0.42) 12%, rgba(239, 228, 208, 0.42) 88%, transparent);
+  animation: ground-in 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s backwards;
+}
+
+.drawing {
+  position: relative;
+  aspect-ratio: 1400 / 640;
+  /* the drawing has no hard edge: it fades out into the dusk at its sides and foot */
+  mask:
+    linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(180deg, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+.drawColour,
+.drawLines {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+
+/* the real colours and lights, washing in behind the pen */
+.drawColour {
+  background-image: url(/photos/loader-house.webp);
+  mask: linear-gradient(90deg, #000 calc(var(--wash) * 100% - 16%), transparent calc(var(--wash) * 100% + 4%));
+}
+
+/* the line, drawn in from the left; it softens away once the colour is under it */
+.drawLines {
+  background-image: url(/photos/loader-sketch.webp);
+  opacity: calc(1 - clamp(0, var(--load) * 2.5 - 1.9, 0.55));
+  mask: linear-gradient(90deg, #000 calc(var(--pen) * 100% - 10%), transparent calc(var(--pen) * 100% + 2%));
+  animation: lines-in 0.9s ease 0.2s backwards;
+}
+
+/* the pen: a fine upright line with a point of light, travelling with the drawing and gone when it is done */
+.drawing::after {
+  content: "";
+  position: absolute;
+  top: 6%;
+  bottom: 10%;
+  left: calc(var(--pen) * 100%);
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(239, 228, 208, 0.75) 30%, rgba(239, 228, 208, 0.75) 70%, transparent);
+  box-shadow: 0 0 12px 1px rgba(255, 226, 170, 0.35);
+  opacity: clamp(0, calc((1 - var(--pen)) * 12), 1);
+}
+
+/* two small lines under the drawing, on a hairline that fills as the page loads */
+.plateFoot {
+  position: relative;
   display: flex;
-  align-items: center;
+  justify-content: space-between;
   margin: 0;
-  padding-left: 0.16em; /* the last letter's spacing, so the name sits in the middle */
-  font: 500 var(--size) / 1 var(--brand);
-  letter-spacing: 0.16em;
+  padding-top: 14px;
+  font: 500 10px / 1 var(--sans);
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--cream);
+  color: rgba(239, 228, 208, 0.66);
+  animation: foot-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
 }
 
-.sealName > span {
-  position: relative;
-  z-index: 1;
-  --from: -0.12em;
-  animation: letters-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
-}
-
-.sealName > span:last-child {
-  --from: 0.12em;
-}
-
-/* the window: it opens wider as the page loads, showing the house at dusk.
-   Its shadow is the colour of the whole screen, so when it grows it opens onto the real house. */
-.sealWindow {
-  position: relative;
-  flex: none;
-  width: calc(0.24em + var(--load) * 1.26em);
-  height: 0.7em;
-  margin: -0.03em 0.22em 0 0.06em; /* K's own spacing makes up the left gap */
-  overflow: hidden;
-  border-radius: 0.03em;
-  box-shadow: 0 0 0 300vmax var(--dusk);
-  animation: window-in 1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
-}
-
-.sealWindow::before {
+.plateFoot::before,
+.plateFoot::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url(/photos/loader-house.webp) 42% 55% / cover no-repeat;
-  filter: brightness(calc(0.42 + var(--load) * 0.58)) saturate(calc(0.6 + var(--load) * 0.4)); /* the lights come on as it loads */
-  animation: window-drift 9s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(239, 228, 208, 0.14);
 }
 
-/* a hairline round the window */
-.sealWindow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(239, 228, 208, 0.45);
+.plateFoot::after {
+  background: rgba(239, 228, 208, 0.7);
+  transform-origin: left;
+  transform: scaleX(var(--load));
 }
 
-/* nothing starts until the logo's font is here (app/layout.tsx) */
-:global(html:not([data-fonts])) .sealName > span,
-:global(html:not([data-fonts])) .sealWindow {
+/* nothing starts until the fonts are here (app/layout.tsx) */
+:global(html:not([data-fonts])) .plateFoot {
   animation-play-state: paused;
 }
 
-/* leaving: the window grows past the screen's edges, pushing the letters apart, onto the live house */
+/* leaving: the drawing, now in colour, eases forward and the dusk dissolves into the live house */
 :global(html[data-stage="revealed"]) .seal {
   --load: 1;
+  opacity: 0;
   visibility: hidden;
-  background: transparent;
   transition:
-    --load 0.3s ease-out,
-    background 0s 0.1s,
-    visibility 0s 1.6s;
+    --load 0.4s ease-out,
+    opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s,
+    visibility 0s 1.7s;
 }
 
-:global(html[data-stage="revealed"]) .sealName > span {
+/* the drawing glides to where the house stands in the live picture, and dissolves into it */
+:global(html[data-stage="revealed"]) .plate {
+  --pw: 62.4vw;
+  top: 33.7%;
+  left: 32.2%;
+  transition:
+    top 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s,
+    left 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s,
+    width 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
+}
+
+:global(html[data-stage="revealed"]) .plate::before,
+:global(html[data-stage="revealed"]) .drawLines {
   opacity: 0;
-  transform: translateX(-0.9em);
-  transition:
-    opacity 0.6s ease 0.4s,
-    transform 1.15s cubic-bezier(0.75, 0, 0.2, 1) 0.3s;
+  transition: opacity 0.6s ease 0.15s;
 }
 
-:global(html[data-stage="revealed"]) .sealName > span:last-child {
-  transform: translateX(0.9em);
-}
-
-:global(html[data-stage="revealed"]) .sealWindow {
-  width: 140vw;
-  height: 140svh;
-  transition:
-    width 1.15s cubic-bezier(0.75, 0, 0.2, 1) 0.3s,
-    height 1.15s cubic-bezier(0.75, 0, 0.2, 1) 0.3s;
-}
-
-/* the photo gives way to the real house behind it */
-:global(html[data-stage="revealed"]) .sealWindow::before,
-:global(html[data-stage="revealed"]) .sealWindow::after {
+:global(html[data-stage="revealed"]) .plateFoot {
   opacity: 0;
-  transition: opacity 0.6s ease 0.1s;
+  transition: opacity 0.4s ease 0.2s;
 }
 
-@keyframes letters-in {
+@keyframes pen-off {
   from {
-    opacity: 0;
-    transform: translateX(var(--from));
+    --intro: 0;
+  }
+  to {
+    --intro: 0.22;
   }
 }
 
-@keyframes window-in {
+@keyframes ground-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes lines-in {
   from {
     opacity: 0;
   }
 }
 
-@keyframes window-drift {
+@keyframes foot-in {
   from {
-    transform: scale(1.12);
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
@@ -869,8 +919,17 @@
 
 /* ---------- tall screens: phones, and tablets held upright ---------- */
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
-  .seal {
-    --size: 15.5vw;
+  .plate,
+  :global(html[data-stage="revealed"]) .plate {
+    --pw: 96vw;
+    top: calc(50% - var(--pw) * 640 / 1400 / 2 - 3svh);
+    left: 2vw;
+  }
+
+  .plateFoot {
+    padding: 14px 4vw 0;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
   }
 
   .hero {
@@ -999,9 +1058,8 @@
     animation: none;
   }
 
-  .sealName > span,
-  .sealWindow,
-  .sealWindow::before {
+  .drawLines,
+  .plateFoot {
     animation-duration: 0.01s;
   }
 
