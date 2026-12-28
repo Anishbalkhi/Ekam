@@ -150,16 +150,16 @@
   }
 }
 
-/* phones: a little smaller, closer to the edge */
+/* phones: smaller and tucked into the corner, so it covers as little of the words as it can */
 @media (max-width: 760px) {
   .toggle {
-    --corner: 34px;
-    width: 66px;
-    height: 66px;
+    --corner: 10px;
+    width: 58px;
+    height: 58px;
   }
 
   .toggle::before {
-    inset: 15px;
+    inset: 13px;
   }
 }
 

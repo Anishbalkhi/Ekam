@@ -67,31 +67,13 @@
 }
 
 /*
-  A section that rises over the one before with a rounded top, the curve
-  flattening as it arrives: the same dome as Reasons and Space, so the joins
-  between chapters read as one movement rather than cuts.
+  A section that slides up over the one before with a straight top edge (it had a
+  rounded, dome-like top; never an arch shape on this site, 28 Dec 2026).
 */
 .rise {
   z-index: 2;
   margin-top: -14svh;
   overflow: clip;
-  border-radius: 50% 50% 0 0 / 14svh 14svh 0 0;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .rise {
-      animation: flatten linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-@keyframes flatten {
-  to {
-    border-radius: 0 0 0 0 / 0 0 0 0;
-  }
 }
 
 /* the small label in brackets, as Realevate sets them */
@@ -1030,30 +1012,46 @@
   transform: scale(calc(1.25 - var(--o) * 0.25));
 }
 
-/* ---------- Leadership: tall portraits, the second set lower (after Kononenko) ---------- */
+/* ---------- Leadership: two equal cards side by side, a small monogram tile and the words beside it (28 Dec 2026) ---------- */
 .leaders {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 6vw, 120px);
+  gap: 0;
+  border-top: 1px solid rgb(var(--line-rgb) / 0.14);
+  border-bottom: 1px solid rgb(var(--line-rgb) / 0.14);
 }
 
 .leader {
-  grid-template-columns: 1fr;
-  gap: 0;
-  max-width: 540px;
+  grid-template-columns: clamp(130px, 12vw, 210px) minmax(0, 1fr);
+  gap: clamp(22px, 2.4vw, 44px);
+  align-items: start;
+  padding: clamp(32px, 5svh, 60px) clamp(20px, 3vw, 56px) clamp(32px, 5svh, 60px) 0;
 }
 
-/* the second sits lower and toward the middle, so no wide hole opens between the two */
 .leader:nth-child(2) {
-  margin-top: clamp(70px, 12svh, 160px);
-  justify-self: center;
+  padding-left: clamp(20px, 3vw, 56px);
+  padding-right: 0;
+  border-left: 1px solid rgb(var(--line-rgb) / 0.14);
 }
 
+/* until the portraits arrive: the initials in white on the theme's steel blue */
 .leader .portrait {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(160deg, #6fa6b9, #4f8597);
+}
+
+.leader .portrait::after {
+  inset: 8px;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.leader .initials {
+  font-size: clamp(30px, 2.6vw, 46px);
+  color: #ffffff;
+  opacity: 0.95;
 }
 
 .leaderWords {
-  padding-top: clamp(20px, 3svh, 30px);
+  padding-top: 4px;
 }
 
 /* ---------- phones, and tablets held upright ---------- */
@@ -1160,12 +1158,14 @@
 
   .leader,
   .leader:nth-child(2) {
-    margin-top: 0;
-    justify-self: start;
-    max-width: none;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-columns: clamp(96px, 24vw, 150px) minmax(0, 1fr);
     gap: 20px;
-    align-items: center;
+    padding: 28px 0;
+    border-left: 0;
+  }
+
+  .leader + .leader {
+    border-top: 1px solid rgb(var(--line-rgb) / 0.14);
   }
 
   .leaderWords {
@@ -1176,11 +1176,8 @@
 @media (max-width: 480px) {
   .leader,
   .leader:nth-child(2) {
-    grid-template-columns: 1fr;
-  }
-
-  .portrait {
-    max-width: 260px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
   }
 }
 

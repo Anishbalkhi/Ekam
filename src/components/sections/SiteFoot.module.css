@@ -1,396 +1,173 @@
-/*
-  The footer: the house at night, full screen, darkened at the top (where
-  section 3 ends) and at the foot (where the links sit), clear in the middle.
-  The words are porcelain, the fine lines and marks the logo's gold.
-*/
+/* ---------- the footer, minimal: an invitation, a fine rule, one quiet row ---------- */
 .foot {
+  --pad: clamp(20px, 4vw, 72px);
+  --mist: rgba(246, 246, 246, 0.62);
+  --line: rgba(246, 246, 246, 0.14);
   --porcelain: #f6f6f6;
-  --mist: rgba(246, 246, 246, 0.72);
-  --pad: clamp(18px, 3.2vw, 60px);
+  --gold-hi: #609aae;
   position: relative;
   z-index: 2;
-  isolation: isolate;
-  overflow: hidden;
-  /* it rises over the last section with a rounded top that flattens as it arrives */
-  margin-top: -14svh;
-  border-radius: 50% 50% 0 0 / 14svh 14svh 0 0;
+  padding: clamp(64px, 11svh, 128px) var(--pad) max(28px, env(safe-area-inset-bottom));
   background: var(--logo-ink);
   color: var(--porcelain);
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .foot {
-      animation: flatten linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-@keyframes flatten {
-  to {
-    border-radius: 0 0 0 0 / 0 0 0 0;
-  }
-}
-
-/* ---------- the house at night ---------- */
-/* under the words: its sky runs up behind the buttons, the house stands below them */
-.night {
-  position: relative;
-  z-index: -1;
-  aspect-ratio: 2400 / 1350;
-  margin-top: calc(clamp(60px, 9vw, 170px) * -1);
-  overflow: hidden;
-}
-
-.night img {
-  object-fit: cover;
-  object-position: 58% 70%;
-}
-
-.tall {
-  display: none;
-}
-
-/* dark at the top, so section 3's end runs into it; dark at the foot, under the links; the sky kept quiet behind the words */
-.night::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, var(--logo-ink) 0%, rgba(42, 45, 42, 0.7) 14%, rgba(42, 45, 42, 0) 36%, rgba(42, 45, 42, 0) 58%, rgba(42, 45, 42, 0.8) 84%, var(--logo-ink) 100%);
-}
-
-/* ---------- the logo and the invitation ---------- */
+/* the invitation: the words on the left, the one button on the right */
 .say {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(80px, 13svh, 150px) var(--pad) 0;
-  text-align: center;
-}
-
-.logo {
-  width: clamp(120px, 11vw, 180px);
-  height: auto;
-  margin-bottom: clamp(6px, 1svh, 14px);
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.5));
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-bottom: clamp(44px, 8svh, 88px);
+  border-bottom: 1px solid var(--line);
 }
 
 .head {
-  font: 400 clamp(52px, 7vw, 132px) / 0.95 var(--serif);
-  letter-spacing: -0.012em;
-  text-shadow: 0 2px 30px rgba(10, 8, 5, 0.55);
+  margin: 0;
+  font: 400 clamp(36px, 4.8vw, 76px) / 1.02 var(--serif);
+  letter-spacing: -0.02em;
 }
 
 .text {
-  max-width: 34ch;
-  margin-top: clamp(14px, 1.8svh, 22px);
-  font: 400 clamp(14.5px, 1.1vw, 17px) / 1.6 var(--clean);
+  max-width: 38ch;
+  margin: 16px 0 0;
+  font: 400 clamp(14px, 1.05vw, 16px) / 1.6 var(--clean);
   color: var(--mist);
-  text-shadow: 0 1px 14px rgba(10, 8, 5, 0.7);
-  text-wrap: balance;
 }
 
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 14px 24px;
-  margin-top: clamp(24px, 3.2svh, 36px);
-}
-
-/* the cream pill, as "Book a visit" in the top bar */
 .main {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
-  padding: 0 22px;
+  height: 50px;
+  padding: 0 26px;
   border-radius: 999px;
   background: var(--porcelain);
-  color: var(--logo-ink);
-  font: 600 14px / 1 var(--clean);
+  color: #2a2d2a;
+  font: 600 clamp(14px, 1vw, 15px) / 1 var(--clean);
   text-decoration: none;
-  transition: background-color 0.3s, transform 0.4s var(--ease);
+  transition: background 0.25s, color 0.25s;
 }
 
 .main:hover,
 .main:focus-visible {
   background: var(--gold-hi);
-  transform: translateY(-2px);
-}
-
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 22px;
-  border: 1px solid rgba(246, 246, 246, 0.45);
-  border-radius: 999px;
-  background: rgba(42, 45, 42, 0.28);
-  color: var(--porcelain);
-  font: 500 14px / 1 var(--clean);
-  text-decoration: none;
-  transition: border-color 0.3s, color 0.3s;
-}
-
-.ghost:hover,
-.ghost:focus-visible {
-  border-color: var(--gold-hi);
-  color: var(--gold-hi);
+  color: #ffffff;
 }
 
 .main svg,
 .up svg {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
 }
 
-/* the ways to get in touch, once they are filled in */
+/* phone, email and office, once Ekam gives them */
 .reach {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 32px;
-  margin-top: 26px;
+  gap: 10px 36px;
+  margin: 26px 0 0;
+  padding: 0;
   list-style: none;
-  font: 400 15px / 1.4 var(--clean);
+  font: 400 15px / 1.5 var(--clean);
 }
 
 .reach span {
   display: block;
-  margin-bottom: 4px;
-  font: 550 10.5px / 1.2 var(--sans);
-  letter-spacing: 0.13em;
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-hi);
+  color: var(--mist);
 }
 
 .reach a {
   color: var(--porcelain);
+  text-decoration: none;
 }
 
-/* ---------- over the foot of the picture: the places in the house, running slowly across, and the last line ---------- */
-.low {
-  position: relative;
-  margin-top: calc(clamp(110px, 12vw, 220px) * -1);
-}
-
-/* the name-plate: the logo's own lettering, in its gold, between fine rules that fade out at their ends */
-.plate {
-  display: grid;
-  justify-items: center;
-  gap: clamp(8px, 1.2svh, 14px);
-  padding: 0 var(--pad);
-  pointer-events: none;
-  user-select: none;
-}
-
-.plateName,
-.plateSub {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.plateName i,
-.plateSub i {
-  flex: 1 1 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(184, 137, 59, 0), rgba(96, 154, 174, 0.8));
-  transform-origin: right;
-}
-
-.plateName i:last-child,
-.plateSub i:last-child {
-  background: linear-gradient(90deg, rgba(96, 154, 174, 0.8), rgba(184, 137, 59, 0));
-  transform-origin: left;
-}
-
-.plateName b {
-  padding: 0 clamp(18px, 2.6vw, 44px) 0 calc(clamp(18px, 2.6vw, 44px) + 0.32em);
-  font: 500 clamp(40px, 5.6vw, 104px) / 1 var(--brand);
-  letter-spacing: 0.32em;
-  background: linear-gradient(180deg, #ffffff 0%, #d6e7ed 45%, #8fbccc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.plateSub {
-  max-width: min(760px, 100%);
-}
-
-.plateSub i {
-  flex-basis: 40px;
-}
-
-.plateSub span {
-  padding: 0 14px 0 calc(14px + 0.34em);
-  font: 550 clamp(9.5px, 0.9vw, 13px) / 1 var(--sans);
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(96, 154, 174, 0.85);
-}
-
-/* the small diamond at the foot, as under the logo */
-.plate em {
-  width: 9px;
-  height: 9px;
-  margin-top: 4px;
-  background: var(--gold-hi);
-  transform: rotate(45deg);
-  box-shadow: 0 0 12px rgba(96, 154, 174, 0.45);
-}
-
-/* ---------- the last line ---------- */
+/* the last row: the name, the links, the way back up */
 .bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 14px clamp(20px, 3vw, 48px);
-  margin: clamp(28px, 4.4svh, 52px) var(--pad) 0;
-  padding: 20px 0 max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(184, 137, 59, 0.35);
-  font: 400 13.5px / 1.4 var(--clean);
+  gap: 20px 32px;
+  padding-top: 28px;
+}
+
+.brand {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.brand b {
+  font: 500 18px / 1 var(--brand);
+  letter-spacing: 0.3em;
+}
+
+.brand span {
+  font: 400 12.5px / 1.4 var(--clean);
+  color: var(--mist);
 }
 
 .bar nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-}
-
-.bar nav + nav {
-  padding-left: clamp(20px, 3vw, 48px);
-  border-left: 1px solid rgba(246, 246, 246, 0.16);
-}
-
-.copy {
-  margin-left: auto;
-  color: var(--mist);
+  justify-content: center;
+  gap: 8px 28px;
 }
 
 .bar a {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--porcelain);
+  color: rgba(246, 246, 246, 0.84);
+  font: 400 14px / 1.4 var(--clean);
   text-decoration: none;
-  background: linear-gradient(var(--gold-hi), var(--gold-hi)) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.4s var(--ease), color 0.25s;
+  transition: color 0.25s;
+}
+
+.bar a:hover,
+.bar a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* a larger, unseen area to tap, though the words look the same */
 .bar a::after {
   content: "";
   position: absolute;
-  inset: -8px -6px;
+  inset: -12px -8px;
 }
 
-.bar a:hover,
-.bar a:focus-visible {
-  color: var(--gold-hi);
-  background-size: 100% 1px;
+.up {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
 }
 
-/* ---------- as the footer comes into view, where the browser can tie it to the scroll ---------- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* the house comes a little closer */
-    .night img {
-      animation: closer linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 60%;
-    }
-
-    /* the rules of the name-plate draw out from the name */
-    .plate i {
-      animation: draw linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%; /* done by the time they are on screen: the page ends soon after */
-    }
-
-    /* the invitation rises into place */
-    .say {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 30% entry 100%;
-    }
-  }
-}
-
-@keyframes closer {
-  from {
-    transform: scale(1.14);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes draw {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-
-/* ---------- phones, and tablets held upright ---------- */
-@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
-  .foot {
-    --pad: 16px;
-  }
-
-  .wide {
-    display: none;
-  }
-
-  .tall {
-    display: block;
-  }
-
-  .night {
-    aspect-ratio: 3 / 4;
-    margin-top: -40px;
-  }
-
-  .night img {
-    object-position: 50% 64%;
-  }
-
-  .low {
-    margin-top: -90px;
-  }
-
-  .bar {
+/* phones and narrow tablets: everything in one column */
+@media (max-width: 760px) {
+  .say {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .bar nav + nav {
-    padding-left: 0;
-    border-left: 0;
+  .bar {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-right: 64px; /* clear of the music seal in the corner */
   }
 
-  .copy {
-    margin-left: 0;
+  .bar nav {
+    justify-content: flex-start;
+    gap: 10px 22px;
+  }
+
+  .up {
+    justify-self: start;
   }
 }

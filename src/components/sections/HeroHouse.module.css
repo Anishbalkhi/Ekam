@@ -771,7 +771,7 @@
 .name i {
   display: block;
   margin-top: 6px;
-  font: 550 clamp(9.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
+  font: 550 clamp(10.5px, 0.74vw, 11.5px) / 1.25 var(--sans);
   font-style: normal;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1106,12 +1106,12 @@
   display: none;
   position: absolute;
   inset: 0;
-  background: #4c5a70 url("/house/still.webp") 50% 50% / cover; /* centred, as the 3D view is */
+  background: #a9c3d6 url("/house/still-morning.webp") 50% 50% / cover; /* centred, as the 3D view is */
 }
 
 @media (max-aspect-ratio: 9 / 10) {
   .fallback {
-    background-image: url("/house/still-tall.webp");
+    background-image: url("/house/still-morning-tall.webp");
   }
 }
 

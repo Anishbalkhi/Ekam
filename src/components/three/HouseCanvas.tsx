@@ -100,7 +100,7 @@ export default function HouseCanvas() {
       ref={host}
       className={styles.host}
       role="img"
-      aria-label="A 3D picture of a dark timber and glass house at dusk. Scrolling walks the view from the garden into the lounge, the kitchen and the suite."
+      aria-label="A 3D picture of a dark timber and glass house in morning light. Scrolling walks the view from the garden into the lounge, the kitchen and the suite."
     />
   );
 }
