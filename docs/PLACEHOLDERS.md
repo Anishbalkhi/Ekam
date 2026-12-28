@@ -37,7 +37,10 @@ Who supplies: **Client** = Ekam sends it. **Us** = we write or make it. **Both**
 | [ ] | Quote "We don't just build houses. We build homes people are proud to come back to." | `content/site.ts` → `QUOTE` | A line from Ekam's Commitment, e.g. "We don't just develop spaces. We create the foundations for tomorrow's landmarks." | Both | Day 3 |
 | [ ] | Photo strip, 8 stock photos (Entrances, Living rooms, Bathrooms…) | `content/site.ts` → `STRIP` | Ekam project photos, or remove | Client | Day 6 |
 | [ ] | Closing "The space to live in" + stock photo | `content/site.ts` → `CLOSING`, `sections/Space.tsx` | **Remove** (plan) | Us | Day 3 |
-| [ ] | Missing: Projects section (Vihighar, Bougainville, SH Interiors) | new | Three cards from the deck | Us | Day 4 |
+| [x] | Projects section and pages: all six projects from the deck (built 28 Dec 2026) | new | Plain steel-blue panels stand in for photos | Us | Day 4 |
+| [ ] | Project photos (full size) for all six projects | /projects | Each card and page shows a plain panel until they arrive | Ekam | Day 4 |
+| [ ] | RERA numbers (where registered) | /projects/... | Hidden until given | Ekam | Day 4 |
+| [ ] | Koynavale: location | /projects/koynavale | Shown without a place | Ekam | Day 4 |
 | [ ] | Missing: Footprint (Panvel, Navi Mumbai periphery, Ahilyanagar) | new | From the deck | Us | Day 3 |
 | [ ] | Missing: Leadership in short | new | Two founders + photos | Client (photos) | Day 3 |
 | [ ] | Missing: Enquiry form, call and WhatsApp buttons | new | Form + their numbers | Both | Day 5 |

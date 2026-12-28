@@ -24,6 +24,7 @@ export type SectionKind =
   | "reasons"
   | "highlights"
   | "footprint"
+  | "projects"
   | "quote"
   | "leadership"
   | "closing";
@@ -39,7 +40,7 @@ export type Chapter = {
 
 /**
  * The flow: the order the visitor meets the sections in. The footer ("Book a site visit", id "contact") always ends the page.
- *   show home → who Ekam is → inside the show home → the tagline → values → where Ekam builds → commitment → leadership → enquiry
+ *   show home → who Ekam is → inside the show home → the tagline → values → where Ekam builds → projects → commitment → leadership → enquiry
  * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
@@ -49,6 +50,7 @@ export const FLOW: Chapter[] = [
   { kind: "signature", id: "legacy" },
   { kind: "reasons", id: "values", menu: "Values" },
   { kind: "footprint", id: "footprint", menu: "Where we build" },
+  { kind: "projects", id: "projects", menu: "Projects" },
   { kind: "quote", id: "commitment" },
   { kind: "leadership", id: "leadership", menu: "Leadership" },
 ];
@@ -134,6 +136,138 @@ export const FOOTPRINT = {
   places: ["Panvel", "Navi Mumbai periphery", "Ahilyanagar"],
   kinds: ["Residential", "Commercial", "Industrial", "Plotted"],
   line: "Luxury residential, commercial, industrial and master-planned plotted developments.",
+};
+
+/**
+ * Ekam's projects, word for word from the deck (Corporate Builder Profile, slides 3–6), in the deck's own order.
+ * Nothing here that the deck does not state: no prices, sizes, dates or RERA numbers of our own.
+ *   slug: the page's address, /projects/<slug>
+ *   kind: the deck's group; place: as the deck gives it ("" when it gives none)
+ *   line: the deck's one line for the project; quote: its longer line, where it has one
+ *   facts: the figures the deck states; highlights: its other lines
+ *   rera: the project's RERA number, when Ekam gives it (the page shows it only when set)
+ *   photos: the project's own photos, when Ekam sends them (until then the card shows a plain panel with the name)
+ */
+export type ProjectKind = "Residential" | "Plotted" | "Commercial & industrial";
+
+export type Project = {
+  slug: string;
+  name: string;
+  place: string;
+  kind: ProjectKind;
+  line: string;
+  quote?: string;
+  flagship?: boolean;
+  facts: { label: string; value: string }[];
+  highlights: string[];
+  rera: string;
+  photos: { src: string; alt: string }[];
+};
+
+export const PROJECTS: Project[] = [
+  {
+    slug: "koynavale",
+    name: "Koynavale",
+    place: "",
+    kind: "Residential",
+    line: "Upcoming construction development.",
+    facts: [
+      { label: "Land", value: "10 Guntha" },
+      { label: "Floors", value: "G+7" },
+    ],
+    highlights: ["Contemporary housing"],
+    rera: "",
+    photos: [],
+  },
+  {
+    slug: "vihighar",
+    name: "Vihighar",
+    place: "Panvel",
+    kind: "Residential",
+    line: "Capsule lifts and signature elevation.",
+    facts: [
+      { label: "Land", value: "1.5 Acres" },
+      { label: "Floors", value: "G+14" },
+    ],
+    highlights: ["G+14 configuration", "Distinctive architectural elevation", "Innovative capsule lifts"],
+    rera: "",
+    photos: [],
+  },
+  {
+    slug: "bhoomi-anant",
+    name: "Bhoomi Anant",
+    place: "Rohinjan, Panvel",
+    kind: "Residential",
+    line: "High-rise residential configuration.",
+    facts: [
+      { label: "Land", value: "28 Guntha" },
+      { label: "Floors", value: "G+14" },
+    ],
+    highlights: ["G+14 high-rise development", "Rohinjan, Panvel node connectivity"],
+    rera: "",
+    photos: [],
+  },
+  {
+    slug: "bougainville",
+    name: "Bougainville",
+    place: "Jite, Maharashtra",
+    kind: "Plotted",
+    flagship: true,
+    line: "1,200 to 2,000 sq. ft. planned living.",
+    quote: "An expansive vision of planned community living.",
+    facts: [
+      { label: "Land", value: "14.5 Acres" },
+      { label: "Residential plots", value: "360+" },
+      { label: "Plot sizes", value: "1,200–2,000 sq. ft." },
+    ],
+    highlights: [
+      "High-growth corridor with seamless regional transit access",
+      "Road network: planned internal avenues and utilities",
+      "Township design: organised, community-oriented development",
+    ],
+    rera: "",
+    photos: [],
+  },
+  {
+    slug: "gulmohar-society",
+    name: "Gulmohar Society",
+    place: "Savedi, Ahilyanagar",
+    kind: "Residential",
+    line: "Standard residential society.",
+    facts: [{ label: "Floors", value: "G+7" }],
+    highlights: ["G+7 standard residential", "Established city centre in Ahilyanagar"],
+    rera: "",
+    photos: [],
+  },
+  {
+    slug: "sh-interiors",
+    name: "SH Interiors",
+    place: "Tilak Nagar Road, Ahilyanagar",
+    kind: "Commercial & industrial",
+    line: "Manufacturing and retail infrastructure.",
+    quote: "Integrated industrial and commercial infrastructure.",
+    facts: [
+      { label: "Land", value: "2 Acres" },
+      { label: "Facility", value: "Factory + showroom" },
+    ],
+    highlights: [
+      "A modern commercial facility purpose-built for trade and production",
+      "Manufacturing: dedicated interior production floors",
+      "Showroom: premium architectural display suites",
+      "Integration: direct factory-to-retail supply workflow",
+    ],
+    rera: "",
+    photos: [],
+  },
+];
+
+/** The projects section on the home page and the top of /projects, in the deck's words (slide 3). */
+export const PORTFOLIO = {
+  tag: "Active portfolio",
+  title: "Six projects.",
+  titleAccent: "Multiple development opportunities.",
+  line: "Diversified across Panvel, Navi Mumbai periphery and Ahilyanagar.",
+  groups: ["Residential", "Plotted", "Commercial & industrial"] as ProjectKind[],
 };
 
 /** The two co-founders, in Ekam's own words. photo: their portrait, when Ekam sends it (until then their initials are shown). */

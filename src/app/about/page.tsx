@@ -46,6 +46,7 @@ export default function AboutPage() {
           <Link href="/about" aria-current="page">
             About
           </Link>
+          <Link href="/projects">Projects</Link>
           <Link href="/#contact" className={styles.navCta}>
             Enquire now
           </Link>
