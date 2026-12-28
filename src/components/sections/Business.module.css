@@ -274,13 +274,13 @@
   border-radius: 0;
   background: var(--frame);
   clip-path: inset(100% 0 0 0);
-  transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition: clip-path 0.85s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 .valuePic img {
   object-fit: cover;
   transform: scale(1.18);
-  transition: transform 1.8s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 .valueWords {
@@ -288,8 +288,8 @@
   opacity: 0;
   transform: translateY(26px);
   transition:
-    opacity 0.9s ease 0.3s,
-    transform 1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s;
+    opacity 0.6s ease 0.12s,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) 0.12s;
 }
 
 .valueWords h3 {

@@ -26,7 +26,7 @@ export default function Reasons({ id }: { id: string }) {
           }
         }
       },
-      { rootMargin: "0px 0px -18% 0px" },
+      { rootMargin: "0px 0px -6% 0px" },
     );
     items.forEach((li) => seen.observe(li));
     return () => seen.disconnect();

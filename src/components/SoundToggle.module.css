@@ -52,8 +52,6 @@
   border-radius: 50%;
   /* solid enough to read as the logo's ink on the light paper sections as well as the dark ones */
   background: rgba(42, 45, 42, 0.86);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition:
     border-color 0.3s ease,
     background 0.3s ease,
