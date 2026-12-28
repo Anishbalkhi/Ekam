@@ -18,13 +18,14 @@ import { FLOW, type SectionKind } from "@/content/site";
 
 /*
   The page is drawn from FLOW in content/site.ts: the order the visitor
-  meets the sections in (arrive, who Ekam is, inside, outside, the tagline, values,
+  meets the sections in (arrive, who Ekam is, inside, the tagline, values,
   where they build, their commitment, the people), and the
   footer, "Book a visit", always ends it. To reorder the page, or reuse it
   for another project, change content/site.ts; TEMPLATE.md explains how.
 
-  The 3D sections (walk-through, rooms, flyover) are built round this
-  house's model and keep their own ids (top, rooms, outside). The rest take
+  The 3D sections (walk-through, rooms) are built round this house's
+  model and keep their own ids (top, rooms). The flyover round the outside
+  (id outside) is still mapped here but out of FLOW since 28 Dec 2026. The rest take
   the id given in FLOW. Two earlier versions of the walk-through are kept,
   unused: the arch gate (sections/Hero.tsx) and the ring of words
   (sections/HeroRing.tsx).

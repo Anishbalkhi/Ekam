@@ -167,8 +167,10 @@
     font-size: 14vw;
   }
 
+  /* kept on a phone, smaller, so the words half is never a bare cream screen */
   .frame {
-    display: none;
+    width: min(22svh, 40vw);
+    outline-offset: 6px;
   }
 
   .words h3 {

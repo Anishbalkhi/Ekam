@@ -39,14 +39,13 @@ export type Chapter = {
 
 /**
  * The flow: the order the visitor meets the sections in. The footer ("Book a site visit", id "contact") always ends the page.
- *   show home → who Ekam is → inside the show home → architecture → the tagline → values → where Ekam builds → commitment → leadership → enquiry
+ *   show home → who Ekam is → inside the show home → the tagline → values → where Ekam builds → commitment → leadership → enquiry
  * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
   { kind: "walkthrough", id: "top", menu: "Show home" },
   { kind: "about", id: "about", menu: "About" },
   { kind: "rooms", id: "rooms" },
-  { kind: "flyover", id: "outside" },
   { kind: "signature", id: "legacy" },
   { kind: "reasons", id: "values", menu: "Values" },
   { kind: "footprint", id: "footprint", menu: "Where we build" },
@@ -83,15 +82,15 @@ export const ABOUT = {
   ],
   text: "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments.",
   more: { href: "/about", label: "Read our story" },
-  image: "/photos/home-about.webp",
-  alt: "A modern home in dark panels and warm timber, its entrance lit at dusk.",
+  image: "/photos/about-dusk.webp",
+  alt: "A modern home of timber and glass under a large tree, lit at dusk.",
 };
 
 /** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
 export const SIGNATURE = {
   words: ["Building Landmarks", "Creating Legacies"],
-  image: "/photos/home-dusk.webp",
-  alt: "A modern home at dusk, its windows lit.",
+  image: "/photos/sign-pool.webp",
+  alt: "A low white villa beside its pool at night, every window lit.",
 };
 
 /** Ekam's own text, word for word, for the About page. */
@@ -181,7 +180,7 @@ export const LEADERSHIP = {
 /** One line the developer stands by: the last line of Ekam's Commitment. Its credit is BRAND.full. Never a made-up customer review. */
 /** The last line of Ekam's Commitment, after Realevate: a small photo above a large centred quote. */
 export const QUOTE = {
-  image: "/photos/estate-outdoors.webp",
+  image: "/photos/quote-dining.webp",
   text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
 };
 

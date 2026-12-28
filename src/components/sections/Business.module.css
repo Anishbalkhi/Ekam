@@ -203,14 +203,14 @@
 /* ---------- Values: a photo, a name and a line for each, stepping side to side
    down the page, each opening as it comes up the screen (after Realevate) ---------- */
 .reasons {
-  padding: clamp(110px, 18svh, 200px) var(--pad) clamp(100px, 16svh, 180px);
+  padding: clamp(90px, 13svh, 150px) var(--pad) clamp(80px, 11svh, 130px);
 }
 
 .valuesHead {
   display: grid;
   justify-items: center;
   text-align: center;
-  margin-bottom: clamp(64px, 12svh, 140px);
+  margin-bottom: clamp(44px, 7svh, 90px);
 }
 
 .reasonsTag {
@@ -243,20 +243,25 @@
 
 .values {
   display: grid;
-  gap: clamp(56px, 9svh, 130px);
+  gap: 0;
   list-style: none;
+}
+
+/* each value rises beside the one before it, on the other side, so the zig-zag interlocks with no empty band between rows */
+.value + .value {
+  margin-top: clamp(-200px, -15svh, -90px);
 }
 
 .value {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: clamp(20px, 2.4vw, 44px);
   align-items: end;
-  width: min(680px, 46vw);
+  width: min(740px, 44vw);
 }
 
 .value:nth-child(odd) {
-  margin-left: 7vw;
+  margin-left: 5vw;
 }
 
 .value:nth-child(even) {
@@ -683,7 +688,7 @@
 /* ---------- Footprint: a gold line drawing itself across the page, the places
    appearing as it reaches them (after Era Residence) ---------- */
 .footprint {
-  padding: clamp(110px, 18svh, 200px) var(--pad) clamp(90px, 14svh, 160px);
+  padding: clamp(90px, 13svh, 150px) var(--pad) clamp(64px, 9svh, 110px);
   background:
     radial-gradient(50% 60% at 50% 70%, rgb(184 137 59 / 0.08), transparent 70%),
     var(--paper);
@@ -717,8 +722,8 @@
 .route {
   --d: clamp(0, calc((var(--p, 0) - 0.16) / 0.34), 1);
   position: relative;
-  height: clamp(240px, 34svh, 360px);
-  margin: clamp(40px, 8svh, 90px) 0 clamp(36px, 6svh, 60px);
+  height: clamp(200px, 27svh, 300px);
+  margin: clamp(28px, 5svh, 60px) 0 clamp(24px, 4svh, 44px);
 }
 
 .route svg {
@@ -836,7 +841,7 @@
 
 /* ---------- Leadership: two portraits, names, roles, a line each ---------- */
 .leadership {
-  padding: clamp(100px, 16svh, 180px) var(--pad) clamp(90px, 14svh, 160px);
+  padding: clamp(90px, 13svh, 150px) var(--pad) clamp(80px, 11svh, 130px);
   border-top: 1px solid rgb(var(--line-rgb) / 0.12);
 }
 
@@ -941,7 +946,7 @@
    to fill the screen (after Realevate's Rare Gems) ---------- */
 .signature {
   --g: clamp(0, calc((var(--p, 0) - 0.4) / 0.5), 1); /* the photo opens */
-  --s: 11vw; /* half the small photo's side */
+  --s: 15vw; /* half the small photo's side: big enough that the screen never sits mostly empty */
   height: 280vh;
   height: 280svh;
 }
@@ -1033,12 +1038,13 @@
 .leader {
   grid-template-columns: 1fr;
   gap: 0;
-  max-width: 460px;
+  max-width: 540px;
 }
 
+/* the second sits lower and toward the middle, so no wide hole opens between the two */
 .leader:nth-child(2) {
-  margin-top: clamp(90px, 18svh, 220px);
-  justify-self: end;
+  margin-top: clamp(70px, 12svh, 160px);
+  justify-self: center;
 }
 
 .leader .portrait {
@@ -1076,6 +1082,11 @@
 
   .signature {
     --s: 18vw;
+  }
+
+  /* one under another on a phone: no interlocking, an even gap */
+  .values {
+    gap: clamp(40px, 6svh, 64px);
   }
 
   .value,

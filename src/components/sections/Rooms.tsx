@@ -146,7 +146,7 @@ export default function Rooms() {
         if (!near.isIntersecting) return;
         early.disconnect();
         for (const img of el.querySelectorAll("img")) {
-          if (!img.parentElement?.offsetWidth) continue; // not shown on this screen (the framed pictures on a phone)
+          if (!img.parentElement?.offsetWidth) continue; // not shown on this screen
           img.loading = "eager";
           img.decode().catch(() => {});
         }
@@ -186,7 +186,7 @@ export default function Rooms() {
             {FACES.map((f, i) => (
               <div key={f.name} className={styles.face} style={{ "--i": i } as React.CSSProperties}>
                 <span className={styles.frame}>
-                  <Image src={f.arch} alt="" fill quality={90} sizes="(max-width: 900px) 1px, 340px" style={{ objectPosition: f.archAt }} />
+                  <Image src={f.arch} alt="" fill quality={90} sizes="(max-width: 900px) 180px, 340px" style={{ objectPosition: f.archAt }} />
                 </span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
