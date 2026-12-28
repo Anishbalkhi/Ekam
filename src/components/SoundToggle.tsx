@@ -5,20 +5,28 @@ import { hasTrack, savedSoundOn, seenBefore, setSound, soundOn, subscribe } from
 import styles from "./SoundToggle.module.css";
 
 /*
-  The small sound switch that stays in the corner of every screen once the page is open:
-  four little bars that move while the music plays and lie flat when it is off. It only
-  shows when there is a music file.
+  The music switch in the bottom corner: a small gold seal with "Sound on" turning slowly round
+  its edge and four bars in the middle that move while the music plays. It appears on the
+  opening with the Enter button and stays on every screen after. It only shows when there is
+  a music file.
 
-  On a later visit the opening is short and has no buttons, so a visitor who left the sound
-  on hears it again from their first tap or key press (browsers allow sound only after one).
+  Music is on by default. Before Enter it shows the visitor's wish (on unless they turned it
+  off); tapping it then starts or stops the music at once, since a tap is what a browser needs
+  before it allows sound. On a later visit the opening is short and has no buttons, so a
+  visitor who left the sound on hears it again from their first tap or key press.
 */
 export default function SoundToggle() {
   const [music, setMusic] = useState(false);
   const [on, setOn] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [wish, setWish] = useState(true);
 
   useEffect(() => {
     let live = true;
-    const stop = subscribe(() => setOn(soundOn()));
+    const stop = subscribe(() => {
+      setTouched(true);
+      setOn(soundOn());
+    });
     const resume = () => {
       off();
       if (!soundOn()) setSound(true);
@@ -30,6 +38,7 @@ export default function SoundToggle() {
     void hasTrack().then((ok) => {
       if (!live) return;
       setMusic(ok);
+      setWish(savedSoundOn());
       if (ok && seenBefore() && savedSoundOn()) {
         window.addEventListener("pointerdown", resume, { once: true });
         window.addEventListener("keydown", resume, { once: true });
@@ -44,16 +53,30 @@ export default function SoundToggle() {
 
   if (!music) return null;
 
+  const shown = touched ? on : wish;
+  const words = shown ? "Sound on · Sound on · " : "Sound off · Sound off · ";
+
   return (
     <button
       type="button"
       className={styles.toggle}
-      aria-pressed={on}
-      aria-label={on ? "Turn the music off" : "Turn the music on"}
-      title={on ? "Music off" : "Music on"}
-      onClick={() => setSound(!on)}
+      data-on={shown || undefined}
+      aria-pressed={shown}
+      aria-label={shown ? "Turn the music off" : "Turn the music on"}
+      title={shown ? "Music off" : "Music on"}
+      onClick={() => setSound(!shown)}
     >
-      <span className={styles.bars} data-on={on || undefined} aria-hidden="true">
+      <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <path id="ekam-sound-ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" />
+        </defs>
+        <text>
+          <textPath href="#ekam-sound-ring" textLength="236" lengthAdjust="spacing">
+            {words}
+          </textPath>
+        </text>
+      </svg>
+      <span className={styles.bars} data-on={shown || undefined} aria-hidden="true">
         <i />
         <i />
         <i />

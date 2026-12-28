@@ -1,47 +1,115 @@
-/* the sound switch: a round gold-ringed button in the bottom corner, shown once the page is open */
+/* the music switch: a small gold seal in the bottom corner, its words turning round the edge.
+   On the opening it sits inside the sheet's corner mark and comes in with the Enter button. */
 .toggle {
+  --corner: calc(clamp(18px, 3vw, 44px) + 26px);
   position: fixed;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(var(--corner), env(safe-area-inset-right));
+  bottom: max(var(--corner), env(safe-area-inset-bottom));
   z-index: 60;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 76px;
+  height: 76px;
   padding: 0;
-  border: 1px solid rgba(198, 151, 74, 0.55);
+  border: 0;
   border-radius: 50%;
-  background: rgba(15, 13, 11, 0.42);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #e3bf73;
+  background: transparent;
+  color: var(--text-gold, #ebbd6a);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.6s ease 1.6s,
-    visibility 0s 1.6s,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    opacity 0.9s ease,
+    visibility 0s 0.9s,
+    color 0.3s ease;
+}
+
+/* comes in with the Enter button, and stays once the page is open */
+:global(html[data-stage="ready"]) .toggle {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.9s ease 2.75s,
+    visibility 0s 2.75s,
+    color 0.3s ease;
 }
 
 :global(html[data-stage="revealed"]) .toggle {
   opacity: 1;
   visibility: visible;
+  transition:
+    opacity 0.6s ease 1.6s,
+    visibility 0s 1.6s,
+    color 0.3s ease;
 }
 
-.toggle:hover {
-  border-color: #e3bf73;
-  background: rgba(15, 13, 11, 0.6);
+/* the inner disc behind the bars */
+.toggle::before {
+  content: "";
+  position: absolute;
+  inset: 17px;
+  border: 1px solid rgba(235, 189, 106, 0.5);
+  border-radius: 50%;
+  background: rgba(15, 13, 11, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.toggle:hover::before {
+  border-color: currentColor;
+  background: rgba(15, 13, 11, 0.75);
+  transform: scale(1.06);
+}
+
+.toggle:not([data-on]) {
+  color: rgba(239, 228, 208, 0.5);
 }
 
 .toggle:focus-visible {
-  outline: 2px solid #e3bf73;
-  outline-offset: 3px;
+  outline: 2px solid var(--gold-hi, #f6dc9c);
+  outline-offset: 2px;
+}
+
+/* the words round the edge: turning slowly while the music plays, still when it is off */
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: ring-turn 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.toggle[data-on] .ring {
+  animation-play-state: running;
+}
+
+.ring text {
+  font: 500 10.5px var(--brand, serif);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  fill: currentColor;
+  /* a thin dark edge keeps the words readable over the photographs */
+  paint-order: stroke;
+  stroke: rgba(15, 13, 11, 0.6);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* four bars: moving while the music plays, a flat line when it is off */
 .bars {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2.5px;
@@ -81,7 +149,24 @@
   }
 }
 
+/* phones: a little smaller, closer to the edge */
+@media (max-width: 760px) {
+  .toggle {
+    --corner: 34px;
+    width: 66px;
+    height: 66px;
+  }
+
+  .toggle::before {
+    inset: 15px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+
   .bars[data-on] i {
     animation: none;
     height: 10px;

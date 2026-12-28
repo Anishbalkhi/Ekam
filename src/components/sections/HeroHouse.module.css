@@ -486,7 +486,7 @@
   animation: words-in 1s ease 2.45s both;
 }
 
-/* the way in: a gold-ringed pill, and a small round music switch beside it */
+/* the way in: a gold-ringed pill (the music seal sits in the corner: components/SoundToggle) */
 .gate {
   display: flex;
   flex-wrap: wrap;
@@ -540,43 +540,7 @@
   border-color: rgba(239, 228, 208, 0.25);
 }
 
-.gateSound {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  border: 1px solid rgba(235, 189, 106, 0.4);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-gold);
-  cursor: pointer;
-  transition:
-    border-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.gateSound svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.gateSound[aria-pressed="false"] {
-  color: rgba(239, 228, 208, 0.55);
-  border-color: rgba(239, 228, 208, 0.22);
-}
-
-.gateSound:hover {
-  border-color: var(--text-gold);
-}
-
 .gateMain:focus-visible,
-.gateSound:focus-visible,
 .gateQuiet:focus-visible {
   outline: 2px solid var(--gold-hi);
   outline-offset: 3px;
