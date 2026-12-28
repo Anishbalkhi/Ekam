@@ -65,7 +65,7 @@
 .panel {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   width: 100%;
   height: clamp(440px, 64svh, 600px);
   padding: 0;
@@ -89,16 +89,6 @@
 .panel:focus-visible {
   outline: 2px solid #609aae;
   outline-offset: 4px;
-}
-
-.mark {
-  padding: 16px 16px 0;
-}
-
-.mark img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
 }
 
 /* the coloured part: the name running up its right side, the line at its foot */

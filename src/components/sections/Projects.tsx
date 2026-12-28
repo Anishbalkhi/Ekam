@@ -8,7 +8,7 @@ import styles from "./Projects.module.css";
 
 /*
   Ekam's projects on the home page, after the selection cards on Realevate (one of the user's
-  Awwwards references): a row of tall panels, one per project, each in its own colour with the name
+  Awwwards references): a row of tall panels, one per project, each in its own colour (no emblem: removed 28 Dec 2026) with the name
   running up its side, the deck's line, and the project's photo at its foot (until Ekam sends photos,
   the project's first figure, such as its land). The panels rise in one after another.
   Choosing a panel opens it to fill the screen: the project's name runs past in huge type behind a
@@ -136,9 +136,6 @@ export default function Projects({ id }: { id: string }) {
               data-cursor="Open"
               onClick={(e) => choose(i, e.currentTarget)}
             >
-              <span className={styles.mark} aria-hidden="true">
-                <Image src="/brand/ekam-emblem-md.webp" alt="" width={28} height={28} />
-              </span>
               <span className={styles.body}>
                 <span className={styles.name}>{pr.name}</span>
                 <span className={styles.blurb}>
