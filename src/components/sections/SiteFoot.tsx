@@ -35,7 +35,7 @@ const ROOMS = [
   { label: "Suite", to: "suite" },
 ] as const;
 
-const NIGHT_ALT = "Ekam's show home in the morning sun, its glass front open to the meadow.";
+const NIGHT_ALT = "White modern homes stacked in clean blocks against a clear blue sky.";
 
 export default function SiteFoot() {
   const reach = [
@@ -99,14 +99,14 @@ export default function SiteFoot() {
       <div className={styles.night}>
         <Image
           className={styles.wide}
-          src="/photos/foot-morning.webp"
+          src="/photos/foot-blocks.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"
         />
         <Image
           className={styles.tall}
-          src="/photos/foot-morning-tall.webp"
+          src="/photos/foot-blocks-tall.webp"
           alt={NIGHT_ALT}
           fill
           sizes="100vw"
