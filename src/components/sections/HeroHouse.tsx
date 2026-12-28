@@ -108,18 +108,8 @@ export default function HeroHouse() {
             </div>
             <div className={styles.lockup}>
               <div className={styles.lockMain}>
-                <i className={styles.lockEmblem} aria-hidden="true" />
-                <p className={styles.lockName}>
-                  <span className={styles.reader}>Ekam</span>
-                  <span className={styles.lockLetters} aria-hidden="true">
-                    {["E", "K", "A", "M"].map((c, i) => (
-                      <span key={c} style={{ animationDelay: `${1.7 + i * 0.09}s` }}>
-                        {c}
-                      </span>
-                    ))}
-                  </span>
-                </p>
-                <p className={styles.lockFull}>Signature Developments</p>
+                {/* the emblem and the name were taken off the loading screen (28 Dec 2026); kept for screen readers */}
+                <p className={styles.reader}>Ekam Signature Developments</p>
                 <p className={styles.lockLine}>Building Landmarks. Creating Legacies.</p>
                 <OpeningGate />
               </div>

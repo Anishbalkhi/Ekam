@@ -8,6 +8,7 @@ const MIN_MS = 4400; // let the drawing finish and the rooms light up before the
 const MIN_MS_AGAIN = 1200; // a visitor who has been in before gets the short opening
 const AFTER_SCENE_MS = 2000; // once the house is drawn, wait at most this long for the rest of the loading
 const MAX_MS = 9000; // never hold the page longer than this
+const READY_HOLD_MS = 1800; // once ready, the light passes and the tagline shows, then the page opens by itself (no Enter button)
 
 /*
   Runs the opening. The page starts in its "loading" look: the logo, the glitter
@@ -16,10 +17,10 @@ const MAX_MS = 9000; // never hold the page longer than this
   on the page, fetched and decoded now so none stalls the first scroll. Once
   the house is drawn and that work is done (or has had long enough), the bar
   fills and the page is switched to "ready": a light passes over the drawing,
-  the emblem and the name rise, and the Enter buttons show
-  (components/OpeningGate.tsx). The tap on one of them ("ekam:enter") switches
-  the page to "revealed". A visitor who has been in before skips the buttons:
-  the page opens as soon as it is ready.
+  the tagline shows, and a moment later the page switches itself to "revealed"
+  (there is no Enter button since 28 Dec 2026; music waits for the first tap,
+  components/OpeningGate.tsx). A visitor who has been in before skips the
+  pause: the page opens as soon as it is ready.
 */
 export default function Intro() {
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function Intro() {
     let gone = false;
     let sceneAt = 0;
     const again = seenBefore();
+    let holdTimer = 0;
 
     /* every photograph further down: fetch and decode it now (each is one task) */
     const photosAsked = task();
@@ -78,6 +80,7 @@ export default function Intro() {
       bar?.style.setProperty("--load", "1");
       root.dataset.stage = "ready";
       performance.mark("ekam:ready");
+      holdTimer = window.setTimeout(reveal, READY_HOLD_MS);
     };
     const open = () => (again ? reveal() : ready());
     window.addEventListener("ekam:enter", reveal);
@@ -130,6 +133,7 @@ export default function Intro() {
       stopWatching();
       cancelAnimationFrame(raf);
       window.clearTimeout(failsafe);
+      window.clearTimeout(holdTimer);
       window.removeEventListener("ekam:enter", reveal);
       root.classList.remove("lock");
     };

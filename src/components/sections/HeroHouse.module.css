@@ -200,7 +200,7 @@
 /* the drawing and the lockup under it: the drawing sits high enough for the name and the buttons to fit below */
 .plate {
   --pw: min(70vw, 92svh);
-  --under: 40svh; /* about how tall the emblem, the name and the button are */
+  --under: 8svh; /* about how tall the tagline is (the emblem, name and Enter button were removed) */
   --nudge: calc(var(--pw) * 0.035); /* the tall wing is on the right, so the drawing moves left a touch */
   position: absolute;
   top: calc(50% - (var(--pw) * 640 / 1400 + var(--under)) / 2);
@@ -1192,7 +1192,7 @@
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
   .plate {
     --pw: 96vw;
-    --under: 33svh;
+    --under: 10svh;
     --nudge: 0px;
     top: calc(50% - (var(--pw) * 640 / 1400 + var(--under)) / 2);
     left: calc(2vw - var(--nudge));
