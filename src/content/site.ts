@@ -77,13 +77,13 @@ export const ABOUT = {
   tag: "About Ekam",
   lead: "Vision. Development. Execution.",
   inline: [
-    { after: "residential", image: "/photos/home-garden.webp" },
+    { after: "residential", image: "/photos/pill-house.webp" },
     { after: "commercial", image: "/house/biz-front.webp" },
   ],
   text: "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments.",
   more: { href: "/about", label: "Read our story" },
-  image: "/photos/about-roofline.webp",
-  alt: "A metal roof edge and its downpipe against a clear blue sky.",
+  image: "/photos/about-steel.webp",
+  alt: "White modern buildings with a steel-blue panel, rising into a pale morning sky.",
 };
 
 /** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
@@ -120,10 +120,10 @@ export const REASONS = {
   /** best when it is the view the section before ends on, so the two meet without a cut */
   image: "/photos/home-reasons.webp",
   items: [
-    { title: "Quality", text: "Uncompromising structural integrity.", image: "/photos/value-quality.webp" },
-    { title: "Innovation", text: "Contemporary architectural design.", image: "/photos/value-innovation.webp" },
-    { title: "Trust", text: "Transparent development governance.", image: "/photos/value-trust.webp" },
-    { title: "Commitment", text: "Client-centric project delivery.", image: "/photos/value-commitment.webp" },
+    { title: "Quality", text: "Uncompromising structural integrity.", image: "/photos/value-quality-2.webp" },
+    { title: "Innovation", text: "Contemporary architectural design.", image: "/photos/value-innovation-2.webp" },
+    { title: "Trust", text: "Transparent development governance.", image: "/photos/value-trust-2.webp" },
+    { title: "Commitment", text: "Client-centric project delivery.", image: "/photos/value-commitment-2.webp" },
   ],
 };
 
@@ -180,7 +180,7 @@ export const LEADERSHIP = {
 /** One line the developer stands by: the last line of Ekam's Commitment. Its credit is BRAND.full. Never a made-up customer review. */
 /** The last line of Ekam's Commitment, after Realevate: a small photo above a large centred quote. */
 export const QUOTE = {
-  image: "/photos/quote-wall.webp",
+  image: "/photos/quote-white.webp",
   text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
 };
 
