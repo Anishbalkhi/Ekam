@@ -1,36 +1,120 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useRef } from "react";
-import ProjectCard from "@/components/ProjectCard";
-import { PORTFOLIO, PROJECTS } from "@/content/site";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { PORTFOLIO, PROJECTS, type Project } from "@/content/site";
 import styles from "./Projects.module.css";
 
 /*
-  Ekam's projects on the home page: the deck's heading ("Six projects. Multiple development
-  opportunities.") over a grid of the six project cards, each linking to its own page, and a link
-  to /projects. The cards rise in one after another as the grid comes up. The words and figures
-  come from content/site.ts, as the deck gives them.
+  Ekam's projects on the home page, after the selection cards on Realevate (one of the user's
+  Awwwards references): a row of tall panels, one per project, each in its own colour with the name
+  running up its side, the deck's line, and the project's photo at its foot (until Ekam sends photos,
+  the project's first figure, such as its land). The panels rise in one after another.
+  Choosing a panel opens it to fill the screen: the project's name runs past in huge type behind a
+  small framed picture, with its figures under it and buttons to its page and back. On phones the
+  row scrolls sideways. The words and figures come from content/site.ts, as the deck gives them.
 */
-export default function Projects({ id }: { id: string }) {
-  const grid = useRef<HTMLUListElement>(null);
 
+/* each panel's ground and words, in the deck's order; the site's charcoal, steel blues and white */
+const TONES: { bg: string; ink: string }[] = [
+  { bg: "#ffffff", ink: "#2a2d2a" },
+  { bg: "#2a2d2a", ink: "#f6f6f6" },
+  { bg: "#598ea1", ink: "#ffffff" },
+  { bg: "#3f6f80", ink: "#ffffff" },
+  { bg: "#4b5153", ink: "#ffffff" },
+  { bg: "#1f2b30", ink: "#f6f6f6" },
+];
+
+const tone = (i: number) => TONES[i % TONES.length];
+
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+/* the picture at a panel's foot or in the open view: the photo, or the project's first figure */
+function Picture({ project, sizes }: { project: Project; sizes: string }) {
+  const photo = project.photos[0];
+  const lead = project.facts[0];
+  if (photo) return <Image src={photo.src} alt={photo.alt} fill sizes={sizes} />;
+  return (
+    <span className={styles.figure}>
+      <small>{lead.label}</small>
+      {lead.value}
+    </span>
+  );
+}
+
+export default function Projects({ id }: { id: string }) {
+  const row = useRef<HTMLUListElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [shown, setShown] = useState(false);
+  const [from, setFrom] = useState("inset(0)");
+
+  // the panels rise in one after another as the row comes up
   useEffect(() => {
-    const list = grid.current;
+    const list = row.current;
     if (!list) return;
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.setAttribute("data-in", "");
-          seen.unobserve(e.target);
-        }
+        if (!entries.some((e) => e.isIntersecting)) return;
+        list.setAttribute("data-in", "");
+        seen.disconnect();
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -12% 0px" },
     );
-    for (const card of Array.from(list.children)) seen.observe(card);
+    seen.observe(list);
     return () => seen.disconnect();
   }, []);
+
+  // the open view grows out of the chosen panel: a clip from the panel's place to the whole screen
+  const choose = (i: number, el: HTMLButtonElement) => {
+    const r = el.getBoundingClientRect();
+    setFrom(`inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`);
+    opener.current = el;
+    setOpen(i);
+    requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+  };
+
+  const close = useCallback(() => {
+    const el = opener.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      setFrom(`inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`);
+    }
+    setShown(false);
+  }, []);
+
+  // while open: no page scroll, Escape closes, focus on the close button; after closing, back to the panel
+  useEffect(() => {
+    if (open === null) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    addEventListener("keydown", key);
+    closer.current?.focus({ preventScroll: true });
+    return () => {
+      root.style.overflow = before;
+      removeEventListener("keydown", key);
+    };
+  }, [open, close]);
+
+  const ended = () => {
+    if (shown) return;
+    setOpen(null);
+    opener.current?.focus({ preventScroll: true });
+  };
+
+  const p = open === null ? null : PROJECTS[open];
+  const t = open === null ? null : tone(open);
 
   return (
     <section id={id} className={styles.projects} aria-labelledby={`${id}-title`}>
@@ -42,20 +126,91 @@ export default function Projects({ id }: { id: string }) {
         <p className={styles.line}>{PORTFOLIO.line}</p>
       </div>
 
-      <ul ref={grid} className={styles.grid}>
-        {PROJECTS.map((p, i) => (
-          <li key={p.slug} style={{ "--i": i % 3 } as CSSProperties}>
-            <ProjectCard project={p} />
+      <ul ref={row} className={styles.row}>
+        {PROJECTS.map((pr, i) => (
+          <li key={pr.slug} style={{ "--i": i, "--bg": tone(i).bg, "--ink": tone(i).ink } as CSSProperties}>
+            <button
+              type="button"
+              className={styles.panel}
+              aria-haspopup="dialog"
+              data-cursor="Open"
+              onClick={(e) => choose(i, e.currentTarget)}
+            >
+              <span className={styles.mark} aria-hidden="true">
+                <Image src="/brand/ekam-emblem-md.webp" alt="" width={28} height={28} />
+              </span>
+              <span className={styles.body}>
+                <span className={styles.name}>{pr.name}</span>
+                <span className={styles.blurb}>
+                  {pr.place && <b>{pr.place}</b>}
+                  {pr.line}
+                </span>
+              </span>
+              <span className={styles.foot}>
+                <Picture project={pr} sizes="(max-width: 760px) 64vw, 16vw" />
+              </span>
+            </button>
           </li>
         ))}
       </ul>
 
       <Link href="/projects" className={styles.all}>
         All projects
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
+        <Arrow />
       </Link>
+
+      {p && t && (
+        <div
+          ref={sheet}
+          className={styles.sheet}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-sheet-name"
+          data-shown={shown ? "" : undefined}
+          style={{ "--bg": t.bg, "--ink": t.ink, clipPath: shown ? "inset(0px 0px 0px 0px)" : from } as CSSProperties}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && e.propertyName === "clip-path") ended();
+          }}
+        >
+          <div className={styles.sheetBar}>
+            <span>{p.flagship ? `Flagship · ${p.kind}` : p.kind}</span>
+            <button ref={closer} type="button" className={styles.close} onClick={close} aria-label="Close and go back to the projects">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <div className={styles.stage}>
+            <h3 id="project-sheet-name" className={styles.reader}>
+              {p.name}
+            </h3>
+            <div className={styles.marquee} aria-hidden="true">
+              <span>
+                {p.name}&nbsp;&nbsp;{p.name}&nbsp;&nbsp;{p.name}&nbsp;&nbsp;
+              </span>
+              <span>
+                {p.name}&nbsp;&nbsp;{p.name}&nbsp;&nbsp;{p.name}&nbsp;&nbsp;
+              </span>
+            </div>
+            <div className={styles.frame}>
+              <Picture project={p} sizes="30vw" />
+            </div>
+          </div>
+
+          <div className={styles.sheetWords}>
+            <p>
+              {p.place && <>{p.place}. </>}
+              {p.quote ?? p.line}
+            </p>
+            <p className={styles.facts}>{p.facts.map((f) => f.value).join("  ·  ")}</p>
+            <Link href={`/projects/${p.slug}`} className={styles.view}>
+              View project
+              <Arrow />
+            </Link>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
