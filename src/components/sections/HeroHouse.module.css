@@ -180,11 +180,11 @@
 
 .seal {
   --load: 0;
-  --ground: #f6f6f6; /* the light sheet (inverted 28 Dec 2026: was charcoal with blue lines) */
-  --gold: #2a2d2a; /* the pen: charcoal lines on the light sheet */
-  --gold-hi: #4a7d8f; /* where the passing light catches the lines: steel blue */
-  --text-gold: #2a2d2a; /* the words */
-  --cream: #1f211f; /* the quiet button when hovered */
+  --ground: #609aae; /* the main theme steel blue (28 Dec 2026) */
+  --gold: #ffffff; /* the pen: white lines on the blue sheet */
+  --gold-hi: #ffffff; /* where the passing light catches the lines */
+  --text-gold: #ffffff; /* the words */
+  --cream: #ffffff; /* the quiet button when hovered */
   /* how far the drawing has got: the page's progress, but the pen never waits on it for the first half */
   --pen: clamp(0, max(var(--load), var(--intro)), 1);
   position: absolute;
@@ -312,7 +312,7 @@
   position: absolute;
   width: clamp(16px, 1.6vw, 26px);
   aspect-ratio: 1;
-  border: 0 solid rgba(42, 45, 42, 0.3);
+  border: 0 solid rgba(255, 255, 255, 0.45);
 }
 
 .sheetMarks i:nth-child(1) {
@@ -532,12 +532,12 @@
 .gateQuiet {
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(42, 45, 42, 0.66);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .gateQuiet:hover {
   color: var(--cream);
-  border-color: rgba(42, 45, 42, 0.25);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .gateMain:focus-visible,
