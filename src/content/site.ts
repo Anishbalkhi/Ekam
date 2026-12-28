@@ -146,7 +146,8 @@ export const FOOTPRINT = {
  *   line: the deck's one line for the project; quote: its longer line, where it has one
  *   facts: the figures the deck states; highlights: its other lines
  *   rera: the project's RERA number, when Ekam gives it (the page shows it only when set)
- *   photos: the project's own photos, when Ekam sends them (until then the card shows a plain panel with the name)
+ *   photos: the project's own photos, when Ekam sends them. Until then each has one stand-in from Pexels (marked so),
+ *     chosen to match the deck's words: swap them for Ekam's photos before the site goes out as final
  */
 export type ProjectKind = "Residential" | "Plotted" | "Commercial & industrial";
 
@@ -177,7 +178,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: ["Contemporary housing"],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/koynavale.webp", alt: "A plain modern apartment front with rows of balconies." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "vihighar",
@@ -191,7 +192,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: ["G+14 configuration", "Distinctive architectural elevation", "Innovative capsule lifts"],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/vihighar.webp", alt: "A tall residential tower against an evening sky, with trees in front." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "bhoomi-anant",
@@ -205,7 +206,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: ["G+14 high-rise development", "Rohinjan, Panvel node connectivity"],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/bhoomi-anant.webp", alt: "A high-rise apartment block behind green trees." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "bougainville",
@@ -226,7 +227,7 @@ export const PROJECTS: Project[] = [
       "Township design: organised, community-oriented development",
     ],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/bougainville.webp", alt: "Houses on planned plots along straight streets, seen from above." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "gulmohar-society",
@@ -237,7 +238,7 @@ export const PROJECTS: Project[] = [
     facts: [{ label: "Floors", value: "G+7" }],
     highlights: ["G+7 standard residential", "Established city centre in Ahilyanagar"],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/gulmohar-society.webp", alt: "A housing society round a green courtyard, seen from above." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "sh-interiors",
@@ -257,7 +258,7 @@ export const PROJECTS: Project[] = [
       "Integration: direct factory-to-retail supply workflow",
     ],
     rera: "",
-    photos: [],
+    photos: [{ src: "/projects/sh-interiors.webp", alt: "A bright, modern furniture showroom with tall windows." }], // stand-in from Pexels until Ekam sends its own
   },
 ];
 

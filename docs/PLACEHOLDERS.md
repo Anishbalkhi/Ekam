@@ -38,7 +38,7 @@ Who supplies: **Client** = Ekam sends it. **Us** = we write or make it. **Both**
 | [ ] | Photo strip, 8 stock photos (Entrances, Living rooms, Bathrooms…) | `content/site.ts` → `STRIP` | Ekam project photos, or remove | Client | Day 6 |
 | [ ] | Closing "The space to live in" + stock photo | `content/site.ts` → `CLOSING`, `sections/Space.tsx` | **Remove** (plan) | Us | Day 3 |
 | [x] | Projects section and pages: all six projects from the deck (built 28 Dec 2026) | new | Plain steel-blue panels stand in for photos | Us | Day 4 |
-| [ ] | Project photos (full size) for all six projects | /projects | Each card and page shows a plain panel until they arrive | Ekam | Day 4 |
+| [ ] | Project photos (full size) for all six projects | /projects, home Projects | Stand-in Pexels photos (public/projects/*.webp, marked in site.ts) until they arrive: replace before going final | Ekam | Day 4 |
 | [ ] | RERA numbers (where registered) | /projects/... | Hidden until given | Ekam | Day 4 |
 | [ ] | Koynavale: location | /projects/koynavale | Shown without a place | Ekam | Day 4 |
 | [ ] | Missing: Footprint (Panvel, Navi Mumbai periphery, Ahilyanagar) | new | From the deck | Us | Day 3 |
