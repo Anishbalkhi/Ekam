@@ -20,6 +20,7 @@ export type SectionKind =
   | "about"
   | "rooms"
   | "flyover"
+  | "signature"
   | "reasons"
   | "highlights"
   | "footprint"
@@ -38,7 +39,7 @@ export type Chapter = {
 
 /**
  * The flow: the order the visitor meets the sections in. The footer ("Book a site visit", id "contact") always ends the page.
- *   show home → who Ekam is → inside the show home → architecture → values → where Ekam builds → commitment → leadership → enquiry
+ *   show home → who Ekam is → inside the show home → architecture → the tagline → values → where Ekam builds → commitment → leadership → enquiry
  * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
@@ -46,6 +47,7 @@ export const FLOW: Chapter[] = [
   { kind: "about", id: "about", menu: "About" },
   { kind: "rooms", id: "rooms" },
   { kind: "flyover", id: "outside" },
+  { kind: "signature", id: "legacy" },
   { kind: "reasons", id: "values", menu: "Values" },
   { kind: "footprint", id: "footprint", menu: "Where we build" },
   { kind: "quote", id: "commitment" },
@@ -67,13 +69,29 @@ export const BRAND = {
   mark: "/brand/ekam-emblem-md.webp",
 };
 
-/** The home page's few large lines about the developer (Ekam's own sentence); a picture grows from under them to fill the screen. */
+/**
+ * The home page's About, after BCG Building Design: Ekam's three words held in the middle, then a photo slides in
+ * across them and their own sentence lights up beside it, word by word, with small photos set inside it (after Made Good).
+ * inline: a small photo set in the sentence straight after the word named.
+ */
 export const ABOUT = {
   tag: "About Ekam",
+  lead: "Vision. Development. Execution.",
+  inline: [
+    { after: "residential", image: "/photos/home-garden.webp" },
+    { after: "commercial", image: "/house/biz-front.webp" },
+  ],
   text: "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments.",
   more: { href: "/about", label: "Read our story" },
   image: "/photos/home-about.webp",
   alt: "A modern home in dark panels and warm timber, its entrance lit at dusk.",
+};
+
+/** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
+export const SIGNATURE = {
+  words: ["Building Landmarks", "Creating Legacies"],
+  image: "/photos/home-dusk.webp",
+  alt: "A modern home at dusk, its windows lit.",
 };
 
 /** Ekam's own text, word for word, for the About page. */
@@ -95,7 +113,7 @@ export const STORY = {
   ],
 };
 
-/** Ekam's four values, from the deck: the title left, the values lighting one by one; a photo opens on the right. */
+/** Ekam's four values, from the deck, after Realevate: each a photo, its name and its line, stepping from side to side down the page. The photos are stock until Ekam sends their own. */
 export const REASONS = {
   tag: "Our values",
   title: "Building with purpose,",
@@ -103,10 +121,10 @@ export const REASONS = {
   /** best when it is the view the section before ends on, so the two meet without a cut */
   image: "/photos/home-reasons.webp",
   items: [
-    { title: "Quality", text: "Uncompromising structural integrity." },
-    { title: "Innovation", text: "Contemporary architectural design." },
-    { title: "Trust", text: "Transparent development governance." },
-    { title: "Commitment", text: "Client-centric project delivery." },
+    { title: "Quality", text: "Uncompromising structural integrity.", image: "/photos/strip-facade.webp" },
+    { title: "Innovation", text: "Contemporary architectural design.", image: "/photos/home-light.webp" },
+    { title: "Trust", text: "Transparent development governance.", image: "/photos/home-kitchen.webp" },
+    { title: "Commitment", text: "Client-centric project delivery.", image: "/photos/strip-poolstair.webp" },
   ],
 };
 
@@ -161,7 +179,9 @@ export const LEADERSHIP = {
 };
 
 /** One line the developer stands by: the last line of Ekam's Commitment. Its credit is BRAND.full. Never a made-up customer review. */
+/** The last line of Ekam's Commitment, after Realevate: a small photo above a large centred quote. */
 export const QUOTE = {
+  image: "/photos/estate-light.webp",
   text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
 };
 

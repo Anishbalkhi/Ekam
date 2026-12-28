@@ -10,6 +10,7 @@ import Leadership from "@/components/sections/Leadership";
 import Quote from "@/components/sections/Quote";
 import Reasons from "@/components/sections/Reasons";
 import Rooms from "@/components/sections/Rooms";
+import Signature from "@/components/sections/Signature";
 import SiteFoot from "@/components/sections/SiteFoot";
 import Space from "@/components/sections/Space";
 import Statement from "@/components/sections/Statement";
@@ -17,7 +18,7 @@ import { FLOW, type SectionKind } from "@/content/site";
 
 /*
   The page is drawn from FLOW in content/site.ts: the order the visitor
-  meets the sections in (arrive, who Ekam is, inside, outside, values,
+  meets the sections in (arrive, who Ekam is, inside, outside, the tagline, values,
   where they build, their commitment, the people), and the
   footer, "Book a visit", always ends it. To reorder the page, or reuse it
   for another project, change content/site.ts; TEMPLATE.md explains how.
@@ -33,6 +34,7 @@ const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
   about: Statement,
   rooms: Rooms,
   flyover: Flyover,
+  signature: Signature,
   reasons: Reasons,
   highlights: Highlights,
   footprint: Footprint,

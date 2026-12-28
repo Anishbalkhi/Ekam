@@ -10,8 +10,8 @@ import styles from "./Business.module.css";
 const WORDS = `“${QUOTE.text}”`.split(" ");
 
 /*
-  After Realevate and Era Residence: one line set as a large centred
-  quotation, then a strip of labelled photographs of homes, one even row sliding
+  After Realevate and Era Residence: a small photograph that opens from its middle,
+  then one line set as a large centred quotation, then a strip of labelled photographs of homes, one even row sliding
   sideways with the scroll, each drifting a little inside its frame. The
   quotation lights up word by word as it comes up the screen. With no
   photographs in STRIP, only the quotation shows.
@@ -27,6 +27,9 @@ export default function Quote({ id }: { id: string }) {
       className={styles.quote}
       aria-label={`What ${BRAND.short} believes`}
     >
+      <div className={styles.quotePic} aria-hidden="true">
+        <Image src={QUOTE.image} alt="" fill sizes="140px" />
+      </div>
       <blockquote className={styles.quoteText}>
         <p style={{ "--n": WORDS.length } as React.CSSProperties}>
           {WORDS.map((w, i) => (
@@ -44,7 +47,7 @@ export default function Quote({ id }: { id: string }) {
       {STRIP.length > 0 && (
         <div className={styles.stripView} aria-hidden="true">
           <ul className={styles.strip}>
-            {STRIP.map((s, i) => (
+            {STRIP.map((s) => (
               <li
                 key={s.image}
                 className={
