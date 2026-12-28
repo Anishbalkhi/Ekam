@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Cinzel, Cormorant_Garamond, DM_Serif_Display, Manrope, Mrs_Saint_Delafield } from "next/font/google";
-import { preload } from "react-dom";
 import "./globals.css";
 
 /* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
@@ -56,10 +55,6 @@ const RESCUE = `setTimeout(function(){var r=document.documentElement;if(!r.datas
 const FONTS_READY = `(function(){var d=document.documentElement,go=function(){d.setAttribute("data-fonts","")};if(!document.fonts||!document.fonts.load){go();return}setTimeout(go,1500);document.fonts.load('500 100px Cinzel','EKAM').then(go,go)})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  /* the 3D house and the decoder for its packed shapes: asked for as the page starts, not once its scripts have run */
-  preload("/house/house.glb", { as: "fetch", crossOrigin: "anonymous" });
-  preload("/draco/draco_wasm_wrapper.js", { as: "fetch", crossOrigin: "anonymous" });
-  preload("/draco/draco_decoder.wasm", { as: "fetch", crossOrigin: "anonymous" });
   return (
     /* suppressHydrationWarning: RESCUE may have marked this element before React got to it */
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${fine.variable} ${clean.variable}`}>

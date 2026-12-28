@@ -5,11 +5,13 @@
   the words and pictures here and the order of FLOW, and leave the section
   components alone. TEMPLATE.md at the project root explains each part.
 
-  For Ekam: every line below is a draft written for the layout, to be confirmed
-  by Ekam before launch. Nothing here is a fact about a real project (no prices,
-  sizes, places or dates); add those only from Ekam's own material. The
-  photographs in public/photos are free Unsplash stock, stand-ins until Ekam's
-  own project photos are ready.
+  For Ekam: the company's own words (About Us, Vision, Commitment, the two
+  leaders' profiles) are copied as Ekam gave them in the project group on
+  26 Dec 2026; the values, footprint and asset classes are from their
+  Corporate Builder Profile deck. Headings and short labels around them are
+  ours, to be confirmed by Ekam. Never add facts Ekam has not given (prices,
+  sizes, dates, RERA numbers, testimonials). The photographs in public/photos
+  are free Unsplash stock, stand-ins until Ekam's own project photos arrive.
 */
 
 /** The kinds of section the template has. The first three show the 3D house; the rest are plain pages any project can fill. */
@@ -20,7 +22,9 @@ export type SectionKind =
   | "flyover"
   | "reasons"
   | "highlights"
+  | "footprint"
   | "quote"
+  | "leadership"
   | "closing";
 
 export type Chapter = {
@@ -28,24 +32,24 @@ export type Chapter = {
   kind: SectionKind;
   /** the section's id on the page, for links (#about) */
   id: string;
-  /** the link's words in the footer's menu; leave out to keep the chapter out of the menu */
+  /** the link's words in the header and footer menus; leave out to keep the chapter out of the menus */
   menu?: string;
 };
 
 /**
- * The flow: the order the visitor meets the sections in, read as one visit
- * to a real-estate company. The footer ("Book a site visit", id "contact") always ends the page.
- *   show home → about the company → our homes → architecture → why Ekam → amenities → promise → last word → enquiry
+ * The flow: the order the visitor meets the sections in. The footer ("Book a site visit", id "contact") always ends the page.
+ *   show home → who Ekam is → inside the show home → architecture → values → where Ekam builds → commitment → leadership → enquiry
+ * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
   { kind: "walkthrough", id: "top", menu: "Show home" },
   { kind: "about", id: "about", menu: "About" },
-  { kind: "rooms", id: "rooms", menu: "Our homes" },
-  { kind: "flyover", id: "outside", menu: "Architecture" },
-  { kind: "reasons", id: "reasons", menu: "Why Ekam" },
-  { kind: "highlights", id: "highlights", menu: "Amenities" },
-  { kind: "quote", id: "quote" },
-  { kind: "closing", id: "space" },
+  { kind: "rooms", id: "rooms" },
+  { kind: "flyover", id: "outside" },
+  { kind: "reasons", id: "values", menu: "Values" },
+  { kind: "footprint", id: "footprint", menu: "Where we build" },
+  { kind: "quote", id: "commitment" },
+  { kind: "leadership", id: "leadership", menu: "Leadership" },
 ];
 
 export const BRAND = {
@@ -53,42 +57,121 @@ export const BRAND = {
   short: "Ekam Signature",
   /** the full name, used as the quote's credit */
   full: "Ekam Signature Developments",
-  /** the small mark set in the dome of the reasons section */
+  /** the legal name */
+  legal: "Ekam Signature Developments LLP",
+  /** from the deck's cover */
+  venture: "A Mehra & Rathod Venture",
+  /** the main line, from the deck's cover (to be confirmed by Ekam: see docs/POSITIONING.md) */
+  tagline: "Building Landmarks. Creating Legacies.",
+  /** the small mark set beside the values' title */
   mark: "/brand/ekam-emblem-md.webp",
 };
 
-/** A few large lines about the developer; a picture grows from under them to fill the screen. */
+/** The home page's few large lines about the developer (Ekam's own sentence); a picture grows from under them to fill the screen. */
 export const ABOUT = {
   tag: "About Ekam",
-  text: "Ekam Signature Developments is a real-estate developer creating residential projects for people who want more from where they live: thoughtfully planned homes, honest construction and a clear process from booking to possession.",
+  text: "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments.",
+  more: { href: "/about", label: "Read our story" },
   image: "/photos/home-about.webp",
   alt: "A modern home in dark panels and warm timber, its entrance lit at dusk.",
 };
 
-/** A dome rises over a picture, its title set along the curve; three reasons below. */
-export const REASONS = {
-  tag: "Why Ekam",
-  title: "Three reasons to",
-  titleAccent: "choose Ekam",
-  /** best when it is the view the section before ends on, so the two meet without a cut */
-  image: "/photos/home-reasons.webp",
-  items: [
-    {
-      title: "Design-led projects",
-      text: "Every project is planned around how people live, not only around the built-up area.",
-    },
-    {
-      title: "Quality construction",
-      text: "Trusted materials, skilled teams and checks at every stage of the build.",
-    },
-    {
-      title: "A transparent process",
-      text: "Clear plans, clear paperwork and steady updates from booking to possession.",
-    },
+/** Ekam's own text, word for word, for the About page. */
+export const STORY = {
+  lead: "Vision. Development. Execution.",
+  about: [
+    "At Ekam Signature Developments, we believe that exceptional developments are built on a foundation of vision, strategic planning and execution excellence.",
+    "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments. Our approach encompasses the entire development journey, from land acquisition and project conceptualisation to design coordination, development management, construction and execution.",
+    "With an emphasis on architectural distinction, efficient planning, construction quality and responsible development, we strive to create spaces that deliver lasting value and contribute meaningfully to the evolving urban landscape.",
+    "Driven by a shared vision and a hands-on approach to development, our leadership brings together strategic thinking, project management and execution capabilities to turn development opportunities into enduring landmarks.",
+  ],
+  services: "Real Estate Development | Construction | Project Execution",
+  vision:
+    "To establish Ekam Signature Developments as a distinguished name in real estate development and construction, recognised for architectural distinction, strategic development, execution excellence and the creation of enduring landmarks.",
+  commitment: [
+    "We believe that every development is an opportunity to create something meaningful.",
+    "From the first vision to the final structure, we are committed to thoughtful planning, responsible development and uncompromising dedication to quality.",
+    "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
   ],
 };
 
-/** Numbered entries stepping from side to side down the page. Four reads best. */
+/** Ekam's four values, from the deck: the title left, the values lighting one by one; a photo opens on the right. */
+export const REASONS = {
+  tag: "Our values",
+  title: "Building with purpose,",
+  titleAccent: "developing with vision",
+  /** best when it is the view the section before ends on, so the two meet without a cut */
+  image: "/photos/home-reasons.webp",
+  items: [
+    { title: "Quality", text: "Uncompromising structural integrity." },
+    { title: "Innovation", text: "Contemporary architectural design." },
+    { title: "Trust", text: "Transparent development governance." },
+    { title: "Commitment", text: "Client-centric project delivery." },
+  ],
+};
+
+/** Where Ekam builds and what, from the deck. */
+export const FOOTPRINT = {
+  tag: "Strategic footprint",
+  title: "Where we build",
+  places: ["Panvel", "Navi Mumbai periphery", "Ahilyanagar"],
+  kinds: ["Residential", "Commercial", "Industrial", "Plotted"],
+  line: "Luxury residential, commercial, industrial and master-planned plotted developments.",
+};
+
+/** The two co-founders, in Ekam's own words. photo: their portrait, when Ekam sends it (until then their initials are shown). */
+export const LEADERS = [
+  {
+    name: "Shashank Mehra",
+    initials: "SM",
+    role: "Co-Founder & Director",
+    focus: "Strategy, Land Acquisition & Execution",
+    photo: "",
+    short:
+      "Shashank brings extensive experience in the real estate industry, with a strong understanding of development strategy, land acquisition, project conceptualisation, business planning and execution management.",
+    bio: [
+      "Shashank brings extensive experience in the real estate industry, with a strong understanding of development strategy, land acquisition, project conceptualisation, business planning and execution management.",
+      "His professional journey across multiple real estate organisations has provided him with comprehensive exposure to the real estate development ecosystem, spanning land evaluation, development feasibility, project structuring, strategic planning and execution.",
+      "At Ekam Signature Developments, he spearheads strategic growth, land acquisition initiatives, project development and execution, while driving stakeholder relationships and development opportunities. His approach combines commercial understanding with a strong focus on project viability, structured planning and effective execution.",
+      "With a vision to build a distinguished development enterprise, he is focused on creating projects that reflect architectural individuality, development efficiency and long-term value.",
+    ],
+  },
+  {
+    name: "Rutuja Ashok Rathod",
+    initials: "RR",
+    role: "Co-Founder & Director",
+    focus: "Project Development, Design & Management",
+    photo: "",
+    short:
+      "Rutuja plays a pivotal role in shaping the project development, design coordination and management framework of Ekam Signature Developments.",
+    bio: [
+      "Rutuja plays a pivotal role in shaping the project development, design coordination and management framework of Ekam Signature Developments.",
+      "With a focus on project conceptualisation, development planning, design coordination and operational management, she contributes to translating development visions into structured and executable project plans.",
+      "Her approach brings together design sensibilities, systematic planning and effective coordination of resources and stakeholders, ensuring that every stage of development progresses with clarity, consistency and purpose.",
+      "At Ekam Signature Developments, she drives project development and management initiatives, with an emphasis on architectural identity, functional design, operational efficiency and development standards.",
+      "As a co-founder, she is committed to building an organisation that values thoughtful design, quality, accountability and excellence in every aspect of development.",
+    ],
+  },
+];
+
+export const LEADERSHIP = {
+  tag: "Our leadership",
+  title: "The people behind Ekam",
+  more: { href: "/about#leadership", label: "Read full profiles" },
+};
+
+/** One line the developer stands by: the last line of Ekam's Commitment. Its credit is BRAND.full. Never a made-up customer review. */
+export const QUOTE = {
+  text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
+};
+
+/**
+ * A strip of photographs under the quote, sliding sideways as the page scrolls. Six to eight reads best.
+ * Empty for now: the stock photos showed a sample villa's rooms, not Ekam's projects. Fill it with Ekam's own photos.
+ */
+export const STRIP: { image: string; label: string; tall?: boolean }[] = [];
+
+/** Not in the flow (a sample villa's amenities); kept for a project page that has real ones. */
 export const HIGHLIGHTS = {
   tag: "Amenities and features",
   title: "Living, well planned",
@@ -116,24 +199,7 @@ export const HIGHLIGHTS = {
   ],
 };
 
-/** One line the developer stands by. Its credit is BRAND.full. Never a made-up customer review. */
-export const QUOTE = {
-  text: "We don't just build houses. We build homes people are proud to come back to.",
-};
-
-/** A strip of photographs under the quote, sliding sideways as the page scrolls. Six to eight reads best. */
-export const STRIP = [
-  { image: "/photos/home-about.webp", label: "Entrances", tall: true },
-  { image: "/photos/strip-living.webp", label: "Living rooms" },
-  { image: "/photos/strip-bath.webp", label: "Bathrooms", tall: true },
-  { image: "/photos/home-garden.webp", label: "Gardens" },
-  { image: "/photos/strip-facade.webp", label: "Architecture" },
-  { image: "/photos/home-kitchen.webp", label: "Kitchens", tall: true },
-  { image: "/photos/strip-bedroom.webp", label: "Bedrooms" },
-  { image: "/photos/strip-poolstair.webp", label: "Pools and terraces" },
-];
-
-/** The last word before the footer: a dome rises over a picture, the final words in the script hand. */
+/** Not in the flow; kept for later. The last word before the footer: a dome rises over a picture, the final words in the script hand. */
 export const CLOSING = {
   lines: ["The space", "to"],
   script: "live in",

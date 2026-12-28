@@ -7,7 +7,7 @@ import { useScrub } from "@/lib/useScrub";
 import styles from "./Business.module.css";
 
 /*
-  Reasons: the title top left with the reasons under it, lighting one after
+  Values (once "reasons"): the title top left with the values under it, lighting one after
   another as you scroll, while a photograph opens as a framed picture on the
   right. The words and picture come from content/site.ts.
 */
@@ -47,7 +47,7 @@ export default function Reasons({ id }: { id: string }) {
           </h2>
         </div>
         <ol className={styles.reasonList}>
-          {REASONS.items.map((r, i) => (
+          {REASONS.items.map((r) => (
             <li key={r.title}>
               <h3>{r.title}</h3>
               <p>{r.text}</p>

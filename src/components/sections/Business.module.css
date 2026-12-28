@@ -10,7 +10,9 @@
 .statement,
 .reasons,
 .highlights,
+.footprint,
 .quote,
+.leadership,
 .space {
   /* the logo's colours: a deep warm espresso ground, porcelain words, gold accents */
   --paper: #1b150f;
@@ -130,13 +132,14 @@
 }
 
 /* ---------- Reasons: the photo held on screen, a straight title on its dark side,
-   the three reasons lit one after another as you scroll ---------- */
+   the four values lit one after another as you scroll ---------- */
 .reasons {
   height: 320vh;
   /* each reason lights in turn: 0 before its moment, 1 after */
-  --r0: clamp(0, calc((var(--p, 0) - 0.14) * 7), 1);
-  --r1: clamp(0, calc((var(--p, 0) - 0.36) * 7), 1);
-  --r2: clamp(0, calc((var(--p, 0) - 0.58) * 7), 1);
+  --r0: clamp(0, calc((var(--p, 0) - 0.12) * 7), 1);
+  --r1: clamp(0, calc((var(--p, 0) - 0.29) * 7), 1);
+  --r2: clamp(0, calc((var(--p, 0) - 0.46) * 7), 1);
+  --r3: clamp(0, calc((var(--p, 0) - 0.63) * 7), 1);
 }
 
 /* the photo opens as a framed picture on the right; the title sits top left
@@ -259,6 +262,10 @@
 
 .reasonList li:nth-child(3) {
   --o: var(--r2);
+}
+
+.reasonList li:nth-child(4) {
+  --o: var(--r3);
 }
 
 .reasonList h3 {
@@ -634,5 +641,294 @@
   .statement .stick,
   .space .stick {
     position: relative;
+  }
+}
+
+/* ---------- About's link to the full story ---------- */
+.statementMore {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  margin-top: clamp(18px, 3svh, 30px);
+  opacity: clamp(0, calc((var(--p, 0) - 0.12) * 8), 1);
+}
+
+/* a quiet gold link with an arrow, used under About and Leadership */
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(226, 189, 119, 0.45);
+  font: 600 12px / 1 var(--clean);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition:
+    gap 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.moreLink svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.moreLink:hover {
+  gap: 18px;
+  border-color: var(--accent);
+}
+
+.moreLink:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 4px;
+}
+
+/* ---------- Footprint: the three places, large, between gold hairlines ---------- */
+.footprint {
+  padding: clamp(110px, 18svh, 200px) var(--pad) clamp(90px, 14svh, 160px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  column-gap: clamp(36px, 6vw, 120px);
+  row-gap: clamp(36px, 6svh, 64px);
+  background:
+    radial-gradient(50% 60% at 85% 40%, rgb(184 137 59 / 0.08), transparent 70%),
+    var(--paper);
+}
+
+.footprintHead h2 {
+  margin-top: 14px;
+  font: 400 clamp(40px, 4.6vw, 84px) / 1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.footprintLine {
+  max-width: 34ch;
+  margin-top: clamp(18px, 3svh, 28px);
+  font: 400 clamp(14px, 1vw, 16px) / 1.6 var(--clean);
+  color: var(--quiet);
+}
+
+.places {
+  list-style: none;
+  align-self: center;
+  border-bottom: 1px solid rgba(226, 189, 119, 0.24);
+}
+
+/* each place: its hairline draws across, then the name rises into view */
+.places li {
+  --o: clamp(0, calc((var(--p, 0) - 0.14 - var(--i) * 0.06) * 7), 1);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 2.8svh, 30px) 0;
+}
+
+.places li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(226, 189, 119, 0.24);
+  transform: scaleX(var(--o));
+  transform-origin: left;
+}
+
+.places span {
+  display: block;
+  font: 400 clamp(34px, 4.2vw, 76px) / 1.05 var(--serif);
+  letter-spacing: -0.01em;
+  opacity: var(--o);
+  transform: translateY(calc((1 - var(--o)) * 60%));
+}
+
+.places li:nth-child(2) span {
+  color: var(--accent);
+}
+
+.kinds {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 0;
+  list-style: none;
+  font: 500 clamp(11px, 0.85vw, 13px) / 1 var(--brand);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: clamp(0, calc((var(--p, 0) - 0.32) * 7), 1);
+}
+
+.kinds li + li::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 clamp(14px, 1.6vw, 24px);
+  vertical-align: 0.15em;
+  background: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+/* ---------- Leadership: two portraits, names, roles, a line each ---------- */
+.leadership {
+  padding: clamp(100px, 16svh, 180px) var(--pad) clamp(90px, 14svh, 160px);
+  border-top: 1px solid rgba(226, 189, 119, 0.12);
+}
+
+.leadershipHead {
+  margin-bottom: clamp(40px, 7svh, 80px);
+}
+
+.leadershipHead h2 {
+  margin-top: 14px;
+  max-width: 16ch;
+  font: 400 clamp(40px, 4.6vw, 84px) / 1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.leaders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 72px);
+  list-style: none;
+  margin-bottom: clamp(36px, 6svh, 64px);
+}
+
+.leader {
+  --o: clamp(0, calc((var(--p, 0) - 0.12 - var(--i) * 0.07) * 6), 1);
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 40px);
+  align-items: start;
+  opacity: var(--o);
+  transform: translateY(calc((1 - var(--o)) * 40px));
+}
+
+/* the portrait frame: a tall rectangle with a fine gold inner line */
+.portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(80% 60% at 50% 30%, rgb(214 165 82 / 0.16), transparent 70%),
+    linear-gradient(160deg, #2a2118, #15110d);
+}
+
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(226, 189, 119, 0.3);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.portrait img {
+  object-fit: cover;
+}
+
+.initials {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 clamp(40px, 4.4vw, 76px) / 1 var(--brand);
+  letter-spacing: 0.12em;
+  color: #ebbd6a;
+  opacity: 0.85;
+}
+
+.leaderWords {
+  padding-top: clamp(24px, 4.4vw, 80px);
+}
+
+.leaderWords h3 {
+  font: 400 clamp(26px, 2.2vw, 38px) / 1.1 var(--serif);
+}
+
+.leaderRole {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font: 600 11px / 1.4 var(--clean);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.leaderRole span {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.leaderShort {
+  margin-top: 16px;
+  max-width: 40ch;
+  font: 400 clamp(14px, 1vw, 16px) / 1.65 var(--clean);
+  color: var(--quiet);
+}
+
+@media (max-aspect-ratio: 9 / 10), (max-width: 860px) {
+  .statementMore {
+    grid-column: 1;
+  }
+
+  .leaderWords {
+    padding-top: 0;
+  }
+
+  .footprint {
+    grid-template-columns: 1fr;
+  }
+
+  .kinds {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 14px 28px;
+  }
+
+  .kinds li + li::before {
+    display: none;
+  }
+
+  .places span {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+
+  .leaders {
+    grid-template-columns: 1fr;
+  }
+
+  .leader {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .leader {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait {
+    max-width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .places li,
+  .leader {
+    --o: 1;
   }
 }

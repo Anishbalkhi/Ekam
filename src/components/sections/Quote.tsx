@@ -13,7 +13,8 @@ const WORDS = `“${QUOTE.text}”`.split(" ");
   After Realevate and Era Residence: one line set as a large centred
   quotation, then a strip of labelled photographs of homes, one even row sliding
   sideways with the scroll, each drifting a little inside its frame. The
-  quotation lights up word by word as it comes up the screen.
+  quotation lights up word by word as it comes up the screen. With no
+  photographs in STRIP, only the quotation shows.
   The words and photographs come from content/site.ts.
 */
 export default function Quote({ id }: { id: string }) {
@@ -40,32 +41,32 @@ export default function Quote({ id }: { id: string }) {
         </p>
         <footer>{BRAND.full}</footer>
       </blockquote>
-      <div className={styles.stripView} aria-hidden="true">
-        <ul className={styles.strip}>
-          {STRIP.map((s, i) => (
-            <li
-              key={s.image}
-              className={
-                s.tall
-                  ? `${styles.stripPic} ${styles.stripTall}`
-                  : styles.stripPic
-              }
-            >
-              <div className={styles.stripFrame}>
-                <Image
-                  src={s.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 860px) 80vw, 40vw"
-                />
-              </div>
-              <p>
-                {s.label}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {STRIP.length > 0 && (
+        <div className={styles.stripView} aria-hidden="true">
+          <ul className={styles.strip}>
+            {STRIP.map((s, i) => (
+              <li
+                key={s.image}
+                className={
+                  s.tall
+                    ? `${styles.stripPic} ${styles.stripTall}`
+                    : styles.stripPic
+                }
+              >
+                <div className={styles.stripFrame}>
+                  <Image
+                    src={s.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 860px) 80vw, 40vw"
+                  />
+                </div>
+                <p>{s.label}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

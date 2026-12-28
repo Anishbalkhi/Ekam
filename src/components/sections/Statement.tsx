@@ -46,6 +46,15 @@ export default function Statement({ id }: { id: string }) {
               </span>
             ))}
           </p>
+          <a
+            className={`${styles.moreLink} ${styles.statementMore}`}
+            href={ABOUT.more.href}
+          >
+            {ABOUT.more.label}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
         </div>
         <div className={styles.grow}>
           <Image src={ABOUT.image} alt={ABOUT.alt} fill sizes="100vw" />

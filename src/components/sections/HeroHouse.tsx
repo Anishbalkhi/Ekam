@@ -28,7 +28,7 @@ import OpeningGate from "@/components/OpeningGate";
   are ready.
 */
 
-/* the company's menu, from the page's flow: About, Our homes, Why Ekam, Amenities */
+/* the company's menu, from the page's flow: About, Values, Where we build, Leadership */
 const MENU = FLOW.filter((c) => c.menu && c.kind !== "walkthrough" && c.kind !== "flyover");
 
 /* shown between rooms: where the walk is heading */

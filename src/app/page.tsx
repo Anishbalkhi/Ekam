@@ -1,9 +1,12 @@
 import type { ComponentType } from "react";
+import { preload } from "react-dom";
 import Intro from "@/components/Intro";
 import SoundToggle from "@/components/SoundToggle";
 import Flyover from "@/components/sections/Flyover";
+import Footprint from "@/components/sections/Footprint";
 import HeroHouse from "@/components/sections/HeroHouse";
 import Highlights from "@/components/sections/Highlights";
+import Leadership from "@/components/sections/Leadership";
 import Quote from "@/components/sections/Quote";
 import Reasons from "@/components/sections/Reasons";
 import Rooms from "@/components/sections/Rooms";
@@ -14,8 +17,8 @@ import { FLOW, type SectionKind } from "@/content/site";
 
 /*
   The page is drawn from FLOW in content/site.ts: the order the visitor
-  meets the sections in, read as one visit to the home (arrive, who builds
-  it, inside, outside, why, the details, belief, the last word), and the
+  meets the sections in (arrive, who Ekam is, inside, outside, values,
+  where they build, their commitment, the people), and the
   footer, "Book a visit", always ends it. To reorder the page, or reuse it
   for another project, change content/site.ts; TEMPLATE.md explains how.
 
@@ -32,11 +35,23 @@ const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
   flyover: Flyover,
   reasons: Reasons,
   highlights: Highlights,
+  footprint: Footprint,
   quote: Quote,
+  leadership: Leadership,
   closing: Space,
 };
 
 export default function Home() {
+  /* the 3D house and the decoder for its packed shapes: asked for as the page starts, not once its scripts have run */
+  preload("/house/house.glb", { as: "fetch", crossOrigin: "anonymous" });
+  preload("/draco/draco_wasm_wrapper.js", {
+    as: "fetch",
+    crossOrigin: "anonymous",
+  });
+  preload("/draco/draco_decoder.wasm", {
+    as: "fetch",
+    crossOrigin: "anonymous",
+  });
   return (
     <>
       <Intro />
