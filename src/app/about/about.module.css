@@ -5,11 +5,11 @@
   (the last line, the button, the footer).
 */
 .page {
-  --paper: #f5f0e8;
-  --ink: #1c2c4c;
-  --quiet: #5a6478;
-  --gold-text: #9a7432;
-  --line: rgb(154 116 50 / 0.28);
+  --paper: #f6f6f6;
+  --ink: #2a2d2a;
+  --quiet: #6b6e6b;
+  --gold-text: #598ea1;
+  --line: rgb(96 154 174 / 0.28);
   --pad: clamp(18px, 3.2vw, 60px);
   min-height: 100vh;
   background: var(--paper);
@@ -22,10 +22,10 @@
 .end,
 .foot {
   --paper: var(--logo-ink);
-  --ink: #f5f0e8;
-  --quiet: rgba(245, 240, 232, 0.66);
-  --gold-text: #e2bd77;
-  --line: rgba(226, 189, 119, 0.22);
+  --ink: #f6f6f6;
+  --quiet: rgba(246, 246, 246, 0.66);
+  --gold-text: #609aae;
+  --line: rgba(96, 154, 174, 0.22);
   background-color: var(--paper);
   color: var(--ink);
 }
@@ -39,10 +39,10 @@
   justify-content: space-between;
   gap: 20px;
   padding: 14px var(--pad);
-  background: rgba(28, 44, 76, 0.86);
+  background: rgba(42, 45, 42, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(226, 189, 119, 0.12);
+  border-bottom: 1px solid rgba(96, 154, 174, 0.12);
 }
 
 .logo {
@@ -111,7 +111,7 @@
 .hero {
   padding: clamp(90px, 18svh, 200px) var(--pad) clamp(60px, 10svh, 110px);
   text-align: center;
-  background-image: radial-gradient(60% 80% at 50% 0%, rgb(184 137 59 / 0.12), transparent 70%);
+  background-image: radial-gradient(60% 80% at 50% 0%, rgb(96 154 174 / 0.12), transparent 70%);
 }
 
 .kicker,
@@ -183,7 +183,7 @@
   padding: clamp(28px, 3.4vw, 56px);
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(160deg, rgb(184 137 59 / 0.08), transparent 60%);
+  background: linear-gradient(160deg, rgb(96 154 174 / 0.08), transparent 60%);
 }
 
 .vision {
@@ -277,15 +277,15 @@
   overflow: hidden;
   border-radius: 0;
   background:
-    radial-gradient(80% 60% at 50% 30%, rgb(214 165 82 / 0.16), transparent 70%),
-    linear-gradient(160deg, #2a3b5e, #16223d);
+    radial-gradient(80% 60% at 50% 30%, rgb(96 154 174 / 0.16), transparent 70%),
+    linear-gradient(160deg, #3a3e3a, #232623);
 }
 
 .portrait::after {
   content: "";
   position: absolute;
   inset: 10px;
-  border: 1px solid rgba(226, 189, 119, 0.3);
+  border: 1px solid rgba(96, 154, 174, 0.3);
   border-radius: 0;
 }
 

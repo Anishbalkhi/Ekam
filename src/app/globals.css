@@ -5,13 +5,13 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  --logo-ink: #1c2c4c; /* the site's navy (navy, cream and gold, chosen 28 Dec 2026): the page, the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #b8893b; /* the logo's mid gold: fine lines */
-  --gold-hi: #e2bd77; /* the logo's light gold: buttons and marks on dark */
-  --gold-deep: #8a6524; /* gold dark enough for small text on a light ground */
+  --logo-ink: #2a2d2a; /* the charcoal of Bright Avenue (light grey, charcoal and steel blue, chosen 28 Dec 2026): the page, the loading screen, the footer. The logo files used on it are see-through */
+  --gold: #598ea1; /* the steel blue, a step deeper: fine lines (the names say gold from the earlier palette) */
+  --gold-hi: #609aae; /* Bright Avenue's steel blue: buttons and marks */
+  --gold-deep: #4a7d8f; /* gold dark enough for small text on a light ground */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #f5f0e8;
+  --page: #f6f6f6;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -40,7 +40,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #4a5b7e var(--logo-ink);
+  scrollbar-color: #5a5e5a var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -51,7 +51,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #f5f0e8;
+  color: #f6f6f6;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;

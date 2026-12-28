@@ -14,7 +14,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-gold, #ebbd6a);
+  color: var(--text-gold, #8fbccc);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -51,7 +51,7 @@
   border: 1px solid rgba(235, 189, 106, 0.5);
   border-radius: 50%;
   /* solid enough to read as the logo's ink on the light paper sections as well as the dark ones */
-  background: rgba(28, 44, 76, 0.86);
+  background: rgba(42, 45, 42, 0.86);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition:
@@ -62,7 +62,7 @@
 
 .toggle:hover::before {
   border-color: currentColor;
-  background: rgba(17, 27, 48, 0.75);
+  background: rgba(31, 33, 31, 0.75);
   transform: scale(1.06);
 }
 
@@ -71,7 +71,7 @@
 }
 
 .toggle:focus-visible {
-  outline: 2px solid var(--gold-hi, #f6dc9c);
+  outline: 2px solid var(--gold-hi, #b9d6e0);
   outline-offset: 2px;
 }
 
@@ -97,7 +97,7 @@
   fill: currentColor;
   /* a thin dark edge keeps the words readable over the photographs */
   paint-order: stroke;
-  stroke: rgba(17, 27, 48, 0.6);
+  stroke: rgba(31, 33, 31, 0.6);
   stroke-width: 2.4px;
   stroke-linejoin: round;
 }
