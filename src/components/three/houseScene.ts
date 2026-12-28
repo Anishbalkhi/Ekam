@@ -12,7 +12,9 @@ import { DUSK, lit, type Probe } from "./houseLook";
   Metres; x runs right along the front, y up, z towards the garden.
 */
 
-export const FOG = 0x4c5a70; // shown for the moment before the first picture
+/** Morning: the lamps are as good as off, so their shades and halos barely glow (1 at the old dusk). Keep near model/kit.py LAMP_SCALE. */
+const MORNING_LAMPS = 0.12;
+export const FOG = 0xbcd3e4; // shown for the moment before the first picture: the morning sky
 export const FLOOR = 1.0; // height of the floors above the ground
 /** The whole house, deck and steps included: the first view is fitted to it. */
 export const HOUSE_BOX = { x0: -10.2, x1: 9.7, y0: 0, y1: 7.2, z0: -4.6, z1: 5.9 };
@@ -86,11 +88,11 @@ function wordTexture(family: string) {
   const high = up + Math.ceil(m.actualBoundingBoxDescent) + 6;
   const { c, g } = canvas(wide, high);
   setFont(g);
-  /* lit like the sky behind it: pale at the top, warmer towards the horizon */
+  /* lit like the morning sky behind it: white, a touch cooler towards the horizon */
   const wash = g.createLinearGradient(0, 0, 0, high);
-  wash.addColorStop(0, "#fbf5e8");
-  wash.addColorStop(0.5, "#f8efdd");
-  wash.addColorStop(1, "#f3e1c6");
+  wash.addColorStop(0, "#ffffff");
+  wash.addColorStop(0.5, "#fafbfb");
+  wash.addColorStop(1, "#eef1f3");
   g.fillStyle = wash;
   g.fillText("EKAM", left, up);
   const map = new THREE.CanvasTexture(c);
@@ -249,7 +251,7 @@ export async function buildHouse(
     }
     if (s.roughTex) mat.roughnessMap = kit.picture(s.tex + "_r");
     if (s.sheer) Object.assign(mat, { transparent: true, opacity: 0.6, depthWrite: false });
-    lit(mat, probes[room], layer === "out" || room === "garden" ? DUSK : 1.25);
+    lit(mat, probes[room], layer === "out" || room === "garden" ? DUSK : 2.9); // indoors: daylight through the glass, the lamps off, so shown brighter than at dusk (1.25)
     users[room].push(mat);
     made.set(id, mat);
     return mat;
@@ -293,7 +295,7 @@ export async function buildHouse(
         scene.add(new THREE.Mesh(mesh.geometry, fire));
       } else {
         /* lampshades and bulbs simply shine */
-        const mat = new THREE.ShaderMaterial({ uniforms: { colour: { value: new THREE.Color(s.glow!).multiplyScalar(s.power ?? 1) }, edge: { value: key === "shade" ? 0.22 : 0.7 } }, ...SHINE, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide });
+        const mat = new THREE.ShaderMaterial({ uniforms: { colour: { value: new THREE.Color(s.glow!).multiplyScalar((s.power ?? 1) * MORNING_LAMPS) }, edge: { value: key === "shade" ? 0.22 : 0.7 } }, ...SHINE, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide });
         const m = new THREE.Mesh(mesh.geometry, mat);
         if (key === "bulb") bulbs.push(m);
         scene.add(m);
@@ -322,7 +324,7 @@ export async function buildHouse(
     g.fillRect(0, 0, 128, 128);
     const map = new THREE.CanvasTexture(c);
     const glow = (x: number, y: number, z: number, size: number, strength: number, colour = 0xffc98a) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: colour, opacity: strength, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: colour, opacity: strength * MORNING_LAMPS, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       s.position.set(x, y, z);
       s.scale.setScalar(size);
       s.renderOrder = 4;

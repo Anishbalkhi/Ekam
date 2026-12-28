@@ -51,7 +51,7 @@ def mesh(name, V, faces, mat, smooth=True):
     if smooth: me.polygons.foreach_set("use_smooth", np.ones(len(k), bool))
     me.update(calc_edges=True); me.validate(); me.materials.append(mat); return me
 
-# ---------- surfaces, all fading into the evening haze ----------
+# ---------- surfaces, all fading into the morning haze ----------
 def surface(name, build, see_through=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); L = nt.links.new; new = nt.nodes.new
     col = build(nt)
@@ -64,7 +64,7 @@ def surface(name, build, see_through=0.0):
     geo = new("ShaderNodeNewGeometry"); dot = new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"; nz = new("ShaderNodeVectorMath"); nz.operation = "NORMALIZE"
     L(geo.outputs["Position"], nz.inputs[0]); L(nz.outputs[0], dot.inputs[0]); g = math.radians(GLOW); dot.inputs[1].default_value = (math.sin(g), math.cos(g), 0)
     rm = new("ShaderNodeMapRange"); rm.inputs[1].default_value = 0.35; rm.inputs[2].default_value = 1.0; L(dot.outputs["Value"], rm.inputs[0]); pw = new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.8; L(rm.outputs[0], pw.inputs[0])
-    hz = new("ShaderNodeMix"); hz.data_type = "RGBA"; hz.inputs[6].default_value = (*lin((122, 126, 146)), 1); hz.inputs[7].default_value = (*lin((206, 164, 138)), 1); L(pw.outputs[0], hz.inputs[0])
+    hz = new("ShaderNodeMix"); hz.data_type = "RGBA"; hz.inputs[6].default_value = (*lin((176, 200, 222)), 1); hz.inputs[7].default_value = (*lin((226, 228, 222)), 1); L(pw.outputs[0], hz.inputs[0])
     em = new("ShaderNodeEmission"); L(hz.outputs[2], em.inputs[0]); mix = new("ShaderNodeMixShader"); L(top.outputs[0], mix.inputs[0]); L(last, mix.inputs[1]); L(em.outputs[0], mix.inputs[2])
     out = new("ShaderNodeOutputMaterial"); L(mix.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
 def grassland(nt):

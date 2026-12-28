@@ -65,10 +65,10 @@ export function buildLand(scene: THREE.Scene, kit: Kit) {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx);
-    const mat = new THREE.MeshBasicMaterial({ map: kit.picture(name), color: new THREE.Color(1.5, 1.48, 1.56), side: THREE.DoubleSide, depthWrite: false });
-    /* a little more colour in the last light */
+    const mat = new THREE.MeshBasicMaterial({ map: kit.picture(name), color: new THREE.Color(1.12, 1.12, 1.16), side: THREE.DoubleSide, depthWrite: false });
+    /* a touch more colour in the morning sky */
     mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 1.38 ) );");
+      shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 1.3 ) );");
     };
     const m = new THREE.Mesh(g, mat);
     m.renderOrder = -10;

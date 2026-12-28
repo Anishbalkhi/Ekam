@@ -107,8 +107,8 @@ vec3 gardenAt( vec2 p ) {
 	return ${DECODE} * ${DUSK.toFixed(2)};
 }`;
 
-const LAMPS = "1.5"; // how much further the lamps' pools of light are brought up against the dusk
-const LAST_LIGHT = "vec3( 0.0695, 0.05, -0.9963 )"; // the way to the last glow in the sky
+const LAMPS = "1.0"; // how much further the lamps' pools of light are brought up (1.5 at the old dusk; morning: as baked)
+const LAST_LIGHT = "vec3( -0.635, 0.559, 0.533 )"; // the way to the morning sun (model/sky.py GLOW -130, SUN_UP 34)
 
 export type LandKind = "ground" | "slab" | "grass" | "leaf" | "bark";
 
@@ -154,11 +154,11 @@ ${kind === "grass" ? "attribute vec2 cell;" : ""}${kind === "leaf" ? "attribute 
 		here += max( vec3( 0.0 ), here - open ) * ${LAMPS};
 		irradiance += PI * here * mix( 0.30, 1.25, smoothstep( 0.0, 0.8, vShade ) );
 		/* light from the sky shining through the blades */
-		irradiance += PI * vec3( 0.30, 0.19, 0.10 ) * pow( max( 0.0, dot( normalize( vPlace - cameraPosition ), ${LAST_LIGHT} ) ), 3.0 ) * smoothstep( 0.2, 1.0, vShade );`
+		irradiance += PI * vec3( 0.20, 0.19, 0.14 ) * pow( max( 0.0, dot( normalize( vPlace - cameraPosition ), ${LAST_LIGHT} ) ), 3.0 ) * smoothstep( 0.2, 1.0, vShade );`
               : `vec3 near = gardenAt( vPlace.xz );
 		vec3 lampLight = max( vec3( 0.0 ), near - open ) * exp( - vPlace.y * 0.5 );
 		irradiance += PI * vShade * ( mix( vec3( 0.045, 0.045, 0.03 ), open, 0.5 + 0.5 * up.y ) + lampLight );
-		irradiance += PI * vShade * vec3( 0.34, 0.21, 0.12 ) * ( 0.25 + 0.75 * max( 0.0, dot( up, ${LAST_LIGHT} ) ) ) * 0.6;`
+		irradiance += PI * vShade * vec3( 0.42, 0.40, 0.32 ) * ( 0.25 + 0.75 * max( 0.0, dot( up, ${LAST_LIGHT} ) ) ) * 0.6;`
         }
 	}`,
       );

@@ -304,8 +304,12 @@ def curtain(axis, pos, a0, a1, y0, y1, folds, deep=0.055, seed=0):
 LAMPS = []
 
 
+LAMP_SCALE = 0.06  # morning: the lamps are as good as off, the light comes in through the glass (1.0 for the old dusk)
+
+
 def light(kind, x, y, z, watts, colour=(1, 0.70, 0.42), size=0.05, aim=(0, -1, 0), angle=100, blend=0.7, size_y=None):
     d = bpy.data.lights.new("lamp", {"spot": "SPOT", "point": "POINT", "area": "AREA"}[kind])
+    watts = watts * LAMP_SCALE
     d.energy = watts; d.color = colour
     if kind == "area":
         d.shape = "RECTANGLE"; d.size = size; d.size_y = size_y or size

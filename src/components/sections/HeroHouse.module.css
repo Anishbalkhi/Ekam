@@ -118,7 +118,7 @@
     rgba(31, 33, 31, 0.04) 89%,
     rgba(31, 33, 31, 0) 100%
   );
-  opacity: clamp(0.28, calc((var(--p) - 0.08) * 9), 1);
+  opacity: clamp(0.14, calc((var(--p) - 0.08) * 9), 1);
 }
 
 /* behind the heading, bottom left of the first view only */

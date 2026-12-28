@@ -1,5 +1,6 @@
 """The sky, the ground and the web page's camera positions, for renders and light baking."""
-import bpy, math, os
+import bpy, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from mathutils import Vector
 
@@ -8,9 +9,23 @@ F = 1.0
 BOX = dict(x0=-10.2, x1=9.7, y0=0, y1=7.2, z0=-4.6, z1=5.9)
 
 
-def sky(strength=1.0, lift=2.4):
-    """lift: how much stronger the sky lights things than it looks. A camera at dusk is set for the
-    house and the sky at once by the same trick; without it the land would be black."""
+SUN = 3.2  # the morning sun, W/m2 (Blender's sun strength)
+
+
+def sun(strength=SUN):
+    """The morning sun, from where the sky picture paints it (sky.GLOW, sky.SUN_UP)."""
+    import sky as S
+    a, e = math.radians(S.GLOW), math.radians(S.SUN_UP)
+    to_sun = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))  # Blender axes: three -z is +y
+    d = bpy.data.lights.new("sun", "SUN"); d.energy = strength; d.color = (1.0, 0.965, 0.9); d.angle = math.radians(1.2)
+    o = bpy.data.objects.new("sun", d); o.rotation_euler = (-to_sun).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(o)
+
+
+def sky(strength=1.0, lift=1.0, with_sun=True):
+    """lift: how much stronger the sky lights things than it looks (2.4 for the old dusk; 1 in daylight).
+    with_sun: also puts the morning sun in the scene."""
+    if with_sun: sun()
     a = np.load(os.path.join(OUT, "sky.npy"))
     h, w, _ = a.shape
     a = np.roll(a, -w // 4, 1)[::-1]
