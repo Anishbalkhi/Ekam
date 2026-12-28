@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 import { mark, task, watchLoading, when } from "@/lib/boot";
+import { seenBefore } from "@/lib/sound";
 
-const MIN_MS = 2000; // let the emblem be seen for a moment
+const MIN_MS = 4400; // let the drawing finish and the rooms light up before the name comes in
+const MIN_MS_AGAIN = 1200; // a visitor who has been in before gets the short opening
 const AFTER_SCENE_MS = 2000; // once the house is drawn, wait at most this long for the rest of the loading
 const MAX_MS = 9000; // never hold the page longer than this
 
@@ -13,7 +15,11 @@ const MAX_MS = 9000; // never hold the page longer than this
   model and pictures, its first frame, the flight's set-up and every photograph
   on the page, fetched and decoded now so none stalls the first scroll. Once
   the house is drawn and that work is done (or has had long enough), the bar
-  fills and the page is switched to "revealed".
+  fills and the page is switched to "ready": a light passes over the drawing,
+  the emblem and the name rise, and the Enter buttons show
+  (components/OpeningGate.tsx). The tap on one of them ("ekam:enter") switches
+  the page to "revealed". A visitor who has been in before skips the buttons:
+  the page opens as soon as it is ready.
 */
 export default function Intro() {
   useEffect(() => {
@@ -37,6 +43,7 @@ export default function Intro() {
     let raf = 0;
     let gone = false;
     let sceneAt = 0;
+    const again = seenBefore();
 
     /* every photograph further down: fetch and decode it now (each is one task) */
     const photosAsked = task();
@@ -64,12 +71,23 @@ export default function Intro() {
       mark("reveal");
     };
 
+    /* the house is drawn: show the emblem, the name and the way in, and wait for the tap */
+    const ready = () => {
+      if (root.dataset.stage) return;
+      target = shown = 1;
+      bar?.style.setProperty("--load", "1");
+      root.dataset.stage = "ready";
+      performance.mark("ekam:ready");
+    };
+    const open = () => (again ? reveal() : ready());
+    window.addEventListener("ekam:enter", reveal);
+
     const maybeReveal = () => {
       if (!drawn || gone) return;
       const now = performance.now();
-      if (now - t0 < MIN_MS) return;
+      if (now - t0 < (again ? MIN_MS_AGAIN : MIN_MS)) return;
       if (left > 0 && now - sceneAt < AFTER_SCENE_MS) return;
-      reveal();
+      open();
     };
 
     /* the bar eases towards the work done, never going back, and only fills once the page is ready */
@@ -83,7 +101,7 @@ export default function Intro() {
       if (line && line.textContent !== w) line.textContent = w;
       for (const c of counts) if (c.textContent !== n) c.textContent = n;
       maybeReveal();
-      if (root.dataset.stage === "revealed") return;
+      if (root.dataset.stage) return;
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -101,9 +119,9 @@ export default function Intro() {
       askPhotos();
     });
     const failsafe = window.setTimeout(() => {
-      if (root.dataset.stage === "revealed") return;
+      if (root.dataset.stage) return;
       if (!drawn) document.getElementById("top")?.setAttribute("data-still", ""); // a still of the house stands in until the 3D one is here
-      reveal();
+      open();
     }, MAX_MS);
 
     return () => {
@@ -112,6 +130,7 @@ export default function Intro() {
       stopWatching();
       cancelAnimationFrame(raf);
       window.clearTimeout(failsafe);
+      window.removeEventListener("ekam:enter", reveal);
       root.classList.remove("lock");
     };
   }, []);

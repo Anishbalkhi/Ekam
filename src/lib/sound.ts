@@ -1,0 +1,128 @@
+/*
+  The opening's music: one quiet instrumental track (public/audio/opening.mp3), looped.
+
+  Browsers only let a page make sound after the visitor taps or presses a key, so the
+  music starts from the opening's "Enter with sound" button (components/OpeningGate.tsx),
+  and on later visits from the visitor's first tap if they left the sound on
+  (components/SoundToggle.tsx). The choice is kept in this browser (localStorage).
+
+  The volume goes through Web Audio so it can fade in and out everywhere: an iPhone
+  ignores a media element's own volume. If the track file is not there, hasTrack()
+  answers false and nothing about sound is shown.
+*/
+export const TRACK = "/audio/opening.mp3";
+const VOLUME = 0.4; // never loud: the music sits under the page
+const KEY_SOUND = "ekam:sound";
+const KEY_SEEN = "ekam:entered";
+
+let checked: Promise<boolean> | null = null;
+let audio: HTMLAudioElement | null = null;
+let ctx: AudioContext | null = null;
+let gain: GainNode | null = null;
+let on = false;
+let stopAt = 0;
+const listeners = new Set<() => void>();
+
+/* is the track there? asked once */
+export function hasTrack(): Promise<boolean> {
+  checked ??= fetch(TRACK, { method: "HEAD" }).then(
+    (r) => r.ok && (r.headers.get("content-type") || "").startsWith("audio"),
+    () => false,
+  );
+  return checked;
+}
+
+/* has this browser been through the opening before? */
+export function seenBefore(): boolean {
+  try {
+    return localStorage.getItem(KEY_SEEN) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/* did the visitor leave the sound on last time? */
+export function savedSoundOn(): boolean {
+  try {
+    return localStorage.getItem(KEY_SOUND) === "on";
+  } catch {
+    return false;
+  }
+}
+
+/* the opening has been entered: the next visit gets the short version */
+export function markSeen() {
+  try {
+    localStorage.setItem(KEY_SEEN, "1");
+  } catch {}
+}
+
+export const soundOn = () => on;
+
+export function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+const tell = () => listeners.forEach((listener) => listener());
+
+function ensure() {
+  if (audio) return;
+  audio = new Audio(TRACK);
+  audio.loop = true;
+  audio.preload = "auto";
+  const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (Context) {
+    ctx = new Context();
+    gain = ctx.createGain();
+    gain.gain.value = 0;
+    ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+  } else {
+    audio.volume = 0;
+  }
+  /* a hidden tab goes quiet, and picks up again when it is looked at */
+  document.addEventListener("visibilitychange", () => {
+    if (!audio) return;
+    if (document.hidden) audio.pause();
+    else if (on) void audio.play().catch(() => {});
+  });
+}
+
+function fade(to: number, seconds: number) {
+  if (gain && ctx) {
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(to, now + seconds);
+  } else if (audio) {
+    audio.volume = to;
+  }
+}
+
+/* turn the music on (it fades in) or off (it fades out), and remember the choice */
+export function setSound(want: boolean) {
+  on = want;
+  try {
+    localStorage.setItem(KEY_SOUND, want ? "on" : "off");
+  } catch {}
+  tell();
+  window.clearTimeout(stopAt);
+  if (want) {
+    ensure();
+    void ctx?.resume();
+    audio!.play().then(
+      () => fade(VOLUME, 1.5),
+      () => {
+        on = false; // the browser said no (no tap yet): show it as off
+        tell();
+      },
+    );
+  } else if (audio) {
+    fade(0, 0.6);
+    stopAt = window.setTimeout(() => {
+      if (!on) audio?.pause();
+    }, 700);
+  }
+}

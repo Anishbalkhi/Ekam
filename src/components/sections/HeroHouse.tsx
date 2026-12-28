@@ -5,6 +5,7 @@ import type { Stop } from "@/lib/walk";
 import styles from "./HeroHouse.module.css";
 import LoaderDrawing from "./LoaderDrawing";
 import LoaderGlide from "./LoaderGlide";
+import OpeningGate from "@/components/OpeningGate";
 
 /*
   Section 1: the house walk-through.
@@ -94,19 +95,42 @@ export default function HeroHouse() {
         {/*
           The loading screen: the show home drawn in pen, stroke by stroke, as the
           page loads (components/Intro.tsx sets --load, 0 to 1; LoaderDrawing has
-          the lines), with the Ekam emblem and name under it. The colour comes
-          into the house at the end, and the drawing glides towards the live house
-          as it fades.
+          the lines), in the emblem's gold. The colour comes into the house at the
+          end, room by room. Once the page is ready a light passes over the drawing,
+          then the emblem rises under it, the name follows letter by letter, the tagline
+          under it, then the Enter buttons show (OpeningGate). On the tap the drawing
+          glides towards the live house as it fades.
         */}
-        <div className={styles.seal} aria-hidden="true" data-load>
+        <div className={styles.seal} data-load>
           <div className={styles.plate}>
-            <div className={styles.drawing}>
+            <div className={styles.drawing} aria-hidden="true">
               <LoaderDrawing />
             </div>
-            <p className={styles.plateMark}>
-              <i />
-              <span>Ekam</span>
-            </p>
+            <div className={styles.lockup}>
+              <div className={styles.lockMain}>
+                <i className={styles.lockEmblem} aria-hidden="true" />
+                <p className={styles.lockName}>
+                  <span className={styles.reader}>Ekam</span>
+                  <span className={styles.lockLetters} aria-hidden="true">
+                    {["E", "K", "A", "M"].map((c, i) => (
+                      <span key={c} style={{ animationDelay: `${1.7 + i * 0.09}s` }}>
+                        {c}
+                      </span>
+                    ))}
+                  </span>
+                </p>
+                <p className={styles.lockFull}>Signature Developments</p>
+                <p className={styles.lockLine}>Building Landmarks. Creating Legacies.</p>
+                <OpeningGate />
+              </div>
+            </div>
+          </div>
+          {/* the corners of a drawing sheet */}
+          <div className={styles.sheetMarks} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
           </div>
           <LoaderGlide />
         </div>

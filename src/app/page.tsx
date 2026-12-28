@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import Intro from "@/components/Intro";
+import SoundToggle from "@/components/SoundToggle";
 import Flyover from "@/components/sections/Flyover";
 import HeroHouse from "@/components/sections/HeroHouse";
 import Highlights from "@/components/sections/Highlights";
@@ -46,6 +47,7 @@ export default function Home() {
         })}
       </main>
       <SiteFoot />
+      <SoundToggle />
     </>
   );
 }
