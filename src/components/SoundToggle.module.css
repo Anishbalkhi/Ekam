@@ -1,173 +1,134 @@
-/* the music switch: a small gold seal in the bottom corner, its words turning round the edge.
-   On the opening it sits inside the sheet's corner mark and comes in with the Enter button. */
+/* the music switch: a slim tab on the right edge, halfway down, the words running top to bottom (components/SoundToggle.tsx) */
 .toggle {
-  --corner: calc(clamp(18px, 3vw, 44px) + 26px);
   position: fixed;
-  right: max(var(--corner), env(safe-area-inset-right));
-  bottom: max(var(--corner), env(safe-area-inset-bottom));
+  top: 50%;
+  right: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-gold, #8fbccc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 9px 18px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 0;
+  border-radius: 0;
+  background: rgba(42, 45, 42, 0.9);
+  color: #ffffff;
   cursor: pointer;
+  transform: translateY(-50%) translateX(100%);
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.9s ease,
-    visibility 0s 0.9s,
-    color 0.3s ease;
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.4s ease,
+    visibility 0s 0.6s,
+    background 0.25s ease,
+    padding 0.3s ease;
 }
 
-/* comes in with the Enter button, and stays once the page is open */
-:global(html[data-stage="ready"]) .toggle {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 0.9s ease 2.75s,
-    visibility 0s 2.75s,
-    color 0.3s ease;
-}
-
+/* slides in from the edge once the page is open */
 :global(html[data-stage="revealed"]) .toggle {
+  transform: translateY(-50%);
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 0.6s ease 1.6s,
-    visibility 0s 1.6s,
-    color 0.3s ease;
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) 1.2s,
+    opacity 0.5s ease 1.2s,
+    visibility 0s 1.2s,
+    background 0.25s ease,
+    padding 0.3s ease;
 }
 
-/* the inner disc behind the bars */
-.toggle::before {
-  content: "";
-  position: absolute;
-  inset: 17px;
-  border: 1px solid rgba(235, 189, 106, 0.5);
-  border-radius: 50%;
-  /* solid enough to read as the logo's ink on the light paper sections as well as the dark ones */
-  background: rgba(42, 45, 42, 0.86);
-  transition:
-    border-color 0.3s ease,
-    background 0.3s ease,
-    transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.toggle:hover::before {
-  border-color: currentColor;
-  background: rgba(31, 33, 31, 0.75);
-  transform: scale(1.06);
-}
-
-.toggle:not([data-on]) {
-  color: rgba(239, 228, 208, 0.5);
+.toggle:hover,
+.toggle:focus-visible {
+  background: #609aae;
+  padding-right: 13px;
 }
 
 .toggle:focus-visible {
-  outline: 2px solid var(--gold-hi, #b9d6e0);
-  outline-offset: 2px;
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
 }
 
-/* the words round the edge: turning slowly while the music plays, still when it is off */
-.ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  animation: ring-turn 18s linear infinite;
-  animation-play-state: paused;
-}
-
-.toggle[data-on] .ring {
-  animation-play-state: running;
-}
-
-.ring text {
-  font: 500 10.5px var(--brand, serif);
-  letter-spacing: 0.18em;
+/* the words, running down the tab */
+.word {
+  writing-mode: vertical-rl;
+  font: 600 10.5px / 1 var(--clean, sans-serif);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  fill: currentColor;
-  /* a thin dark edge keeps the words readable over the photographs */
-  paint-order: stroke;
-  stroke: rgba(31, 33, 31, 0.6);
-  stroke-width: 2.4px;
-  stroke-linejoin: round;
+  white-space: nowrap;
 }
 
-@keyframes ring-turn {
-  to {
-    transform: rotate(360deg);
-  }
+.word em {
+  font-style: normal;
+  color: #8fbccc;
+  transition: color 0.25s ease;
 }
 
-/* four bars: moving while the music plays, a flat line when it is off */
+.toggle:hover .word em,
+.toggle:focus-visible .word em {
+  color: #ffffff;
+}
+
+/* four bars: dancing while the music plays, a flat line when it is off */
 .bars {
-  position: relative;
   display: flex;
-  align-items: center;
-  gap: 2.5px;
-  height: 14px;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
 }
 
 .bars i {
   width: 2px;
-  height: 2px;
+  height: 12px;
   border-radius: 1px;
   background: currentColor;
-  transition: height 0.3s ease;
+  transform: scaleY(0.16);
+  transform-origin: 50% 100%;
+  transition: transform 0.3s ease;
 }
 
-.bars[data-on] i {
+.toggle[data-on] .bars i {
   animation: bar 1.1s ease-in-out infinite alternate;
 }
 
-.bars[data-on] i:nth-child(2) {
+.toggle[data-on] .bars i:nth-child(2) {
   animation-delay: -0.45s;
 }
 
-.bars[data-on] i:nth-child(3) {
+.toggle[data-on] .bars i:nth-child(3) {
   animation-delay: -0.8s;
 }
 
-.bars[data-on] i:nth-child(4) {
+.toggle[data-on] .bars i:nth-child(4) {
   animation-delay: -0.25s;
 }
 
 @keyframes bar {
   from {
-    height: 3px;
+    transform: scaleY(0.25);
   }
   to {
-    height: 14px;
+    transform: scaleY(1);
   }
 }
 
-/* phones: smaller and tucked into the corner, so it covers as little of the words as it can */
+/* phones: a narrower tab */
 @media (max-width: 760px) {
   .toggle {
-    --corner: 10px;
-    width: 58px;
-    height: 58px;
+    gap: 10px;
+    padding: 13px 6px 14px 7px;
   }
 
-  .toggle::before {
-    inset: 13px;
+  .word {
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring {
+  .toggle[data-on] .bars i {
     animation: none;
-  }
-
-  .bars[data-on] i {
-    animation: none;
-    height: 10px;
+    transform: scaleY(0.7);
   }
 }

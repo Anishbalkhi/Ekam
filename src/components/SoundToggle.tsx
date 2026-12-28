@@ -5,9 +5,10 @@ import { hasTrack, savedSoundOn, seenBefore, setSound, soundOn, subscribe } from
 import styles from "./SoundToggle.module.css";
 
 /*
-  The music switch in the bottom corner: a small gold seal with "Sound on" turning slowly round
-  its edge and four bars in the middle that move while the music plays. It appears on the
-  opening with the Enter button and stays on every screen after. It only shows when there is
+  The music switch: a slim tab on the right edge, halfway down the screen, reading "Sound on" or
+  "Sound off" from top to bottom, with four small bars over the words that dance while the music
+  plays and lie flat when it is off (it replaced a round seal in the bottom corner, 28 Dec 2026).
+  It shows once the opening is done and stays on every screen after. It only shows when there is
   a music file.
 
   Music is on by default. Before Enter it shows the visitor's wish (on unless they turned it
@@ -54,8 +55,6 @@ export default function SoundToggle() {
   if (!music) return null;
 
   const shown = touched ? on : wish;
-  const words = shown ? "Sound on · Sound on · " : "Sound off · Sound off · ";
-
   return (
     <button
       type="button"
@@ -63,24 +62,16 @@ export default function SoundToggle() {
       data-on={shown || undefined}
       aria-pressed={shown}
       aria-label={shown ? "Turn the music off" : "Turn the music on"}
-      title={shown ? "Music off" : "Music on"}
       onClick={() => setSound(!shown)}
     >
-      <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <path id="ekam-sound-ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" />
-        </defs>
-        <text>
-          <textPath href="#ekam-sound-ring" textLength="236" lengthAdjust="spacing">
-            {words}
-          </textPath>
-        </text>
-      </svg>
-      <span className={styles.bars} data-on={shown || undefined} aria-hidden="true">
+      <span className={styles.bars} aria-hidden="true">
         <i />
         <i />
         <i />
         <i />
+      </span>
+      <span className={styles.word} aria-hidden="true">
+        Sound <em>{shown ? "on" : "off"}</em>
       </span>
     </button>
   );
