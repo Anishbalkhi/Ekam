@@ -846,9 +846,9 @@
 
 .leadershipHead h2 {
   margin-top: 14px;
-  max-width: 16ch;
+  max-width: 11ch; /* "The people / behind Ekam": the name never left alone on its line */
   font: 400 clamp(40px, 4.6vw, 84px) / 1 var(--serif);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 .leaders {

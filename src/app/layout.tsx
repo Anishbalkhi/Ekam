@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cinzel, Cormorant_Garamond, DM_Serif_Display, Manrope, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 
-/* Everything that is read: menu, buttons, paragraphs. Its wide heavy cut draws the giant EKAM behind the house. */
+/* Its wide heavy cut draws the giant EKAM behind the house. */
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
-/* The big words of each room's headline in the walk-through: a high-contrast display serif. */
-const serif = DM_Serif_Display({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
+/* Every heading, after the grotesks of BCG, Halcyon and Storey (chosen 28 Dec 2026): Inter Tight, one medium cut, set close. The variable keeps its old name. */
+const serif = Inter_Tight({ variable: "--font-serif", subsets: ["latin"], weight: "500" });
 /* The tagline on the loading screen: a fine italic, light beside the logo's lettering. */
 const fine = Cormorant_Garamond({ variable: "--font-fine", subsets: ["latin"], weight: ["500"], style: ["italic"] });
-/* What is said about each room, and the controls over the picture. */
-const clean = Manrope({ variable: "--font-clean", subsets: ["latin"] });
+/* Everything that is read: paragraphs, menu, buttons, labels. Inter, beside Inter Tight. */
+const clean = Inter({ variable: "--font-clean", subsets: ["latin"] });
 /* The one handwritten word, "signature", on the first view. */
 const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin"], weight: "400" });
 

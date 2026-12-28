@@ -20,11 +20,11 @@
   --red: #c9304a;
   --display: "Arial Narrow", Impact, sans-serif;
 
-  --sans: var(--font-wide), "Segoe UI", system-ui, sans-serif;
+  --sans: var(--font-clean), "Segoe UI", system-ui, sans-serif; /* Inter, as --clean */
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
-  --serif: var(--font-serif), "Didot", Georgia, serif;
+  --serif: var(--font-serif), "Helvetica Neue", Arial, sans-serif; /* Inter Tight: the headings */
   --fine: var(--font-fine), Garamond, Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
@@ -112,4 +112,9 @@ button {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--page);
+}
+
+/* the headings are Inter Tight: set a little close, as BCG and Halcyon do (a section's own letter-spacing wins) */
+:where(h1, h2, h3, blockquote) {
+  letter-spacing: -0.025em;
 }
