@@ -82,8 +82,8 @@ export const ABOUT = {
   ],
   text: "We are a real estate development and construction company focused on transforming land opportunities into thoughtfully planned residential and commercial developments.",
   more: { href: "/about", label: "Read our story" },
-  image: "/photos/about-dusk.webp",
-  alt: "A modern home of timber and glass under a large tree, lit at dusk.",
+  image: "/photos/about-roofline.webp",
+  alt: "A metal roof edge and its downpipe against a clear blue sky.",
 };
 
 /** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
@@ -120,10 +120,10 @@ export const REASONS = {
   /** best when it is the view the section before ends on, so the two meet without a cut */
   image: "/photos/home-reasons.webp",
   items: [
-    { title: "Quality", text: "Uncompromising structural integrity.", image: "/photos/estate-villa-night-tall.webp" },
-    { title: "Innovation", text: "Contemporary architectural design.", image: "/photos/estate-evening.webp" },
-    { title: "Trust", text: "Transparent development governance.", image: "/photos/estate-kitchen.webp" },
-    { title: "Commitment", text: "Client-centric project delivery.", image: "/photos/strip-poolstair.webp" },
+    { title: "Quality", text: "Uncompromising structural integrity.", image: "/photos/value-quality.webp" },
+    { title: "Innovation", text: "Contemporary architectural design.", image: "/photos/value-innovation.webp" },
+    { title: "Trust", text: "Transparent development governance.", image: "/photos/value-trust.webp" },
+    { title: "Commitment", text: "Client-centric project delivery.", image: "/photos/value-commitment.webp" },
   ],
 };
 
@@ -180,7 +180,7 @@ export const LEADERSHIP = {
 /** One line the developer stands by: the last line of Ekam's Commitment. Its credit is BRAND.full. Never a made-up customer review. */
 /** The last line of Ekam's Commitment, after Realevate: a small photo above a large centred quote. */
 export const QUOTE = {
-  image: "/photos/quote-dining.webp",
+  image: "/photos/quote-wall.webp",
   text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.",
 };
 
