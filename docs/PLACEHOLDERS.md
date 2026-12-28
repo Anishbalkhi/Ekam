@@ -9,7 +9,7 @@ Who supplies: **Client** = Ekam sends it. **Us** = we write or make it. **Both**
 
 | Done | Item | Where | Replace with | Who | By |
 |---|---|---|---|---|---|
-| [ ] | Music track (missing, sound button hidden) | `public/audio/opening.mp3` | Licensed track, 20–40 s, under 1 MB | Client picks / Us source | Day 2 |
+| [~] | Music track: stand-in "Luxury Majestic" (Pixabay) in place, see MUSIC.md; client to approve | `public/audio/opening.mp3` | Licensed track, 20–40 s, under 1 MB | Client picks / Us source | Day 2 |
 | [ ] | House drawing and coloured photo are our sample show home | `public/photos/loader-house.webp`, `sections/loaderDrawing.json` | Keep, or redraw from a real Ekam project render | Both | Day 6 |
 | [ ] | Label "The Ekam show home" | `sections/LoaderDrawing.tsx` | Keep, or the project's name if redrawn | Both | Day 6 |
 | [ ] | Tagline "Building Landmarks. Creating Legacies." | `sections/HeroHouse.tsx` | The wording Ekam picks (see positioning note) | Client | Day 1 |
