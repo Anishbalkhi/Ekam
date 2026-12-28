@@ -89,7 +89,7 @@ export const ABOUT = {
 /** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
 export const SIGNATURE = {
   words: ["Building Landmarks", "Creating Legacies"],
-  image: "/photos/sign-villa.webp",
+  image: "/photos/sign-poolhouse.webp",
   alt: "A grey and white modern villa behind a blue pool, under a soft morning sky.",
 };
 
