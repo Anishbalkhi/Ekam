@@ -14,7 +14,7 @@ import styles from "./Rooms.module.css";
   down and the right one up, and settle with a small spring. They never stop
   half-way.
 
-  The pictures are free stock photos from Unsplash (public/rooms/photo-*), stand-ins
+  The pictures are free stock photos from Pexels (public/rooms/home-*), stand-ins
   until Ekam's own photos arrive. The words are a draft until Ekam approves them;
   they say nothing about prices, sizes or places.
 */
@@ -32,37 +32,37 @@ type Face = {
 
 const FACES: Face[] = [
   {
-    pic: "/rooms/photo-house.webp",
-    alt: "A timber-clad house on a hillside among trees and rocks",
+    pic: "/rooms/home-house.webp",
+    alt: "A light modern house with a blue glass balcony over a paved drive",
     name: "The house",
-    arch: "/rooms/photo-house-arch.webp",
+    arch: "/rooms/home-house-small.webp",
     archAt: "50% 50%",
     title: "Master-planned",
     text: "Every Ekam project is planned whole before construction begins: the site, the light, the access and every home in it.",
   },
   {
-    pic: "/rooms/photo-living.webp",
-    alt: "A living room with a wall of glass looking out onto trees",
+    pic: "/rooms/home-living.webp",
+    alt: "A white living room with soft sofas, plants and framed art",
     name: "Living",
-    arch: "/rooms/photo-living-arch.webp",
+    arch: "/rooms/home-living-small.webp",
     archAt: "50% 50%",
     title: "Designed for daylight",
     text: "We lay out living spaces around the sun and the view, so each home feels open from morning to night.",
   },
   {
-    pic: "/rooms/photo-kitchen.webp",
-    alt: "A pale wooden kitchen island beside tall glass doors",
+    pic: "/rooms/home-kitchen.webp",
+    alt: "A white kitchen with a grey island and bar stools",
     name: "Kitchen",
-    arch: "/rooms/photo-kitchen-arch.webp",
+    arch: "/rooms/home-kitchen-small.webp",
     archAt: "50% 50%",
     title: "Made for every day",
     text: "Practical plans for real families: storage, kitchens and spaces that work as hard as you do.",
   },
   {
-    pic: "/rooms/photo-bedroom.webp",
-    alt: "A bedroom with a large bed beside a window onto the garden",
+    pic: "/rooms/home-suite.webp",
+    alt: "A bright white bedroom with plants beside a large window",
     name: "Suite",
-    arch: "/rooms/photo-bedroom-arch.webp",
+    arch: "/rooms/home-suite-small.webp",
     archAt: "50% 50%",
     title: "Quiet where it matters",
     text: "In every plan, bedrooms sit apart from the busy rooms, for rest and privacy.",
