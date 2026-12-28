@@ -5,13 +5,13 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  --logo-ink: #130e08; /* the logo file's own background: the page, the loading screen, the footer */
+  --logo-ink: #1c2c4c; /* the site's navy (navy, cream and gold, chosen 28 Dec 2026): the page, the loading screen, the footer. The logo files used on it are see-through */
   --gold: #b8893b; /* the logo's mid gold: fine lines */
   --gold-hi: #e2bd77; /* the logo's light gold: buttons and marks on dark */
   --gold-deep: #8a6524; /* gold dark enough for small text on a light ground */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #f4efe6;
+  --page: #f5f0e8;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -40,7 +40,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #6a5a3c var(--logo-ink);
+  scrollbar-color: #4a5b7e var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -51,7 +51,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #f4ecd8;
+  color: #f5f0e8;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;

@@ -15,16 +15,45 @@
 .quote,
 .leadership,
 .space {
-  /* the logo's colours: a deep warm espresso ground, porcelain words, gold accents */
-  --paper: #1b150f;
-  --paper-ink: #f3ece0;
-  --quiet: rgba(243, 236, 224, 0.62);
-  --frame: #2a2118; /* behind a photo while it loads */
+  /* the site's navy ground with cream words and the logo's gold */
+  --paper: var(--logo-ink);
+  --paper-ink: #f5f0e8;
+  --quiet: rgba(245, 240, 232, 0.64);
+  --frame: #2a3b5e; /* behind a photo while it loads */
   --accent: var(--gold-hi);
+  --line-rgb: 226 189 119; /* hairlines, at their own strength */
   --pad: clamp(18px, 3.2vw, 60px);
   position: relative;
   background: var(--paper);
   color: var(--paper-ink);
+}
+
+/*
+  The light ground, as on the words side of the rooms: cream paper, navy words,
+  bronze for small gold text and lines (the light gold would be too faint on it). The sections
+  alternate, light and dark, so each chapter reads as its own: About light, the tagline dark,
+  Values light, Where we build dark (the gold line shines on it), the quote on a deeper sand,
+  Leadership light, then the dark footer rising over it.
+*/
+.statement,
+.reasons,
+.quote,
+.leadership {
+  --paper: #f5f0e8;
+  --paper-ink: #1c2c4c;
+  --quiet: #5a6478;
+  --frame: #e4ddd0;
+  --accent: #9a7432;
+  --line-rgb: 154 116 50;
+}
+
+.quote {
+  --paper: #ebe4d6;
+}
+
+/* the tagline's big words in the cream of the walk-through's big word */
+.signature {
+  --paper-ink: #efe2b6;
 }
 
 .stick {
@@ -283,7 +312,7 @@
   max-width: 24ch;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(226, 189, 119, 0.3);
+  border-top: 1px solid rgb(var(--line-rgb) / 0.3);
   font: 400 clamp(14px, 1.05vw, 17px) / 1.55 var(--clean);
   color: var(--quiet);
 }
@@ -526,7 +555,7 @@
   align-items: baseline;
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(226, 189, 119, 0.22);
+  border-top: 1px solid rgb(var(--line-rgb) / 0.22);
   font: 400 clamp(17px, 1.3vw, 22px) / 1.2 var(--serif);
 }
 
@@ -623,7 +652,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(226, 189, 119, 0.45);
+  border-bottom: 1px solid rgb(var(--line-rgb) / 0.45);
   font: 600 12px / 1 var(--clean);
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -712,7 +741,7 @@
 }
 
 .routeGuide {
-  stroke: rgba(226, 189, 119, 0.16);
+  stroke: rgb(var(--line-rgb) / 0.16);
   stroke-width: 1;
   stroke-dasharray: 2 7;
   vector-effect: non-scaling-stroke;
@@ -808,7 +837,7 @@
 /* ---------- Leadership: two portraits, names, roles, a line each ---------- */
 .leadership {
   padding: clamp(100px, 16svh, 180px) var(--pad) clamp(90px, 14svh, 160px);
-  border-top: 1px solid rgba(226, 189, 119, 0.12);
+  border-top: 1px solid rgb(var(--line-rgb) / 0.12);
 }
 
 .leadershipHead {
@@ -848,7 +877,7 @@
   border-radius: 16px;
   background:
     radial-gradient(80% 60% at 50% 30%, rgb(214 165 82 / 0.16), transparent 70%),
-    linear-gradient(160deg, #2a2118, #15110d);
+    linear-gradient(160deg, #2a3b5e, #16223d);
 }
 
 .portrait::after {

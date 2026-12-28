@@ -9,7 +9,7 @@ import styles from "./Rooms.module.css";
 
   The section is several screens tall and stays pinned. On the left a box of
   four pictures (each with its name in big letters), on the right a box of four
-  faces of words (an arched picture, a title and a line about the place).
+  faces of words (a framed picture, a title and a line about the place).
   Scrolling picks a place; both boxes then roll all the way to it, the left one
   down and the right one up, and settle with a small spring. They never stop
   half-way.
@@ -146,7 +146,7 @@ export default function Rooms() {
         if (!near.isIntersecting) return;
         early.disconnect();
         for (const img of el.querySelectorAll("img")) {
-          if (!img.parentElement?.offsetWidth) continue; // not shown on this screen (the arches on a phone)
+          if (!img.parentElement?.offsetWidth) continue; // not shown on this screen (the framed pictures on a phone)
           img.loading = "eager";
           img.decode().catch(() => {});
         }
@@ -185,7 +185,7 @@ export default function Rooms() {
           <div ref={words} className={styles.cube}>
             {FACES.map((f, i) => (
               <div key={f.name} className={styles.face} style={{ "--i": i } as React.CSSProperties}>
-                <span className={styles.arch}>
+                <span className={styles.frame}>
                   <Image src={f.arch} alt="" fill quality={90} sizes="(max-width: 900px) 1px, 340px" style={{ objectPosition: f.archAt }} />
                 </span>
                 <h3>{f.title}</h3>

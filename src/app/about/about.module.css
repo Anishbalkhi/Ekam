@@ -1,10 +1,15 @@
-/* The About page: the espresso ground, porcelain words and gold of the home page's business sections. */
+/*
+  The About page, in the two grounds of the rest of the site: the reading part on warm
+  cream paper with navy words and bronze (as the words side of the rooms), framed by the
+  site's navy with cream words and gold at the top (bar and title) and the foot
+  (the last line, the button, the footer).
+*/
 .page {
-  --paper: #1b150f;
-  --ink: #f3ece0;
-  --quiet: rgba(243, 236, 224, 0.66);
-  --gold-text: #ebbd6a;
-  --line: rgba(226, 189, 119, 0.22);
+  --paper: #f5f0e8;
+  --ink: #1c2c4c;
+  --quiet: #5a6478;
+  --gold-text: #9a7432;
+  --line: rgb(154 116 50 / 0.28);
   --pad: clamp(18px, 3.2vw, 60px);
   min-height: 100vh;
   background: var(--paper);
@@ -12,6 +17,19 @@
 }
 
 /* ---------- top bar ---------- */
+.bar,
+.hero,
+.end,
+.foot {
+  --paper: var(--logo-ink);
+  --ink: #f5f0e8;
+  --quiet: rgba(245, 240, 232, 0.66);
+  --gold-text: #e2bd77;
+  --line: rgba(226, 189, 119, 0.22);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
 .bar {
   position: sticky;
   top: 0;
@@ -21,7 +39,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 14px var(--pad);
-  background: rgba(27, 21, 15, 0.82);
+  background: rgba(28, 44, 76, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(226, 189, 119, 0.12);
@@ -93,7 +111,7 @@
 .hero {
   padding: clamp(90px, 18svh, 200px) var(--pad) clamp(60px, 10svh, 110px);
   text-align: center;
-  background: radial-gradient(60% 80% at 50% 0%, rgb(184 137 59 / 0.12), transparent 70%);
+  background-image: radial-gradient(60% 80% at 50% 0%, rgb(184 137 59 / 0.12), transparent 70%);
 }
 
 .kicker,
@@ -199,7 +217,7 @@
   top: 26px;
   bottom: 26px;
   width: 2px;
-  background: #d6a552;
+  background: var(--gold-text);
 }
 
 .values h3 {
@@ -260,7 +278,7 @@
   border-radius: 16px;
   background:
     radial-gradient(80% 60% at 50% 30%, rgb(214 165 82 / 0.16), transparent 70%),
-    linear-gradient(160deg, #2a2118, #15110d);
+    linear-gradient(160deg, #2a3b5e, #16223d);
 }
 
 .portrait::after {

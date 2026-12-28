@@ -4,8 +4,8 @@
   The words are porcelain, the fine lines and marks the logo's gold.
 */
 .foot {
-  --porcelain: #f3efe6;
-  --mist: rgba(243, 239, 230, 0.72);
+  --porcelain: #f5f0e8;
+  --mist: rgba(245, 240, 232, 0.72);
   --pad: clamp(18px, 3.2vw, 60px);
   position: relative;
   z-index: 2;
@@ -58,7 +58,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--logo-ink) 0%, rgba(19, 14, 8, 0.7) 14%, rgba(19, 14, 8, 0) 36%, rgba(19, 14, 8, 0) 58%, rgba(19, 14, 8, 0.8) 84%, var(--logo-ink) 100%);
+  background: linear-gradient(180deg, var(--logo-ink) 0%, rgba(28, 44, 76, 0.7) 14%, rgba(28, 44, 76, 0) 36%, rgba(28, 44, 76, 0) 58%, rgba(28, 44, 76, 0.8) 84%, var(--logo-ink) 100%);
 }
 
 /* ---------- the logo and the invitation ---------- */
@@ -128,9 +128,9 @@
   align-items: center;
   min-height: 46px;
   padding: 0 22px;
-  border: 1px solid rgba(243, 239, 230, 0.45);
+  border: 1px solid rgba(245, 240, 232, 0.45);
   border-radius: 999px;
-  background: rgba(19, 14, 8, 0.28);
+  background: rgba(28, 44, 76, 0.28);
   color: var(--porcelain);
   font: 500 14px / 1 var(--clean);
   text-decoration: none;
@@ -268,7 +268,7 @@
 
 .bar nav + nav {
   padding-left: clamp(20px, 3vw, 48px);
-  border-left: 1px solid rgba(243, 239, 230, 0.16);
+  border-left: 1px solid rgba(245, 240, 232, 0.16);
 }
 
 .copy {

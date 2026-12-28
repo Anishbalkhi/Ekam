@@ -50,7 +50,8 @@
   inset: 17px;
   border: 1px solid rgba(235, 189, 106, 0.5);
   border-radius: 50%;
-  background: rgba(15, 13, 11, 0.55);
+  /* solid enough to read as the logo's ink on the light paper sections as well as the dark ones */
+  background: rgba(28, 44, 76, 0.86);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition:
@@ -61,7 +62,7 @@
 
 .toggle:hover::before {
   border-color: currentColor;
-  background: rgba(15, 13, 11, 0.75);
+  background: rgba(17, 27, 48, 0.75);
   transform: scale(1.06);
 }
 
@@ -96,7 +97,7 @@
   fill: currentColor;
   /* a thin dark edge keeps the words readable over the photographs */
   paint-order: stroke;
-  stroke: rgba(15, 13, 11, 0.6);
+  stroke: rgba(17, 27, 48, 0.6);
   stroke-width: 2.4px;
   stroke-linejoin: round;
 }

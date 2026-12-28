@@ -7,11 +7,11 @@
   --p: 0;
   --in: 1; /* set by the 3D picture as the section comes in; with no picture there is no cloud */
   --cream: #efe2b6;
-  --porcelain: #f6f1e7;
+  --porcelain: #f5f0e8;
   position: relative;
   height: 640vh;
   height: 640svh;
-  background: #1d2129;
+  background: #16223d;
 }
 
 .pin {
