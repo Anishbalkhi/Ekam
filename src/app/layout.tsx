@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
+import Cursor from "@/components/Cursor";
 
 /* Its wide heavy cut draws the giant EKAM behind the house. */
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${fine.variable} ${clean.variable}`}>
       <body>
         {children}
+        <Cursor />
         <script dangerouslySetInnerHTML={{ __html: RESCUE }} />
         <script dangerouslySetInnerHTML={{ __html: FONTS_READY }} />
       </body>

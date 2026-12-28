@@ -19,6 +19,8 @@ let checked: Promise<boolean> | null = null;
 let audio: HTMLAudioElement | null = null;
 let ctx: AudioContext | null = null;
 let gain: GainNode | null = null;
+let meter: AnalyserNode | null = null;
+let meterData: Uint8Array<ArrayBuffer> | null = null;
 let on = false;
 let stopAt = 0;
 const listeners = new Set<() => void>();
@@ -59,6 +61,19 @@ export function markSeen() {
 
 export const soundOn = () => on;
 
+/* how loud the music is right now in five bands, low to high, each 0 to 1, written into out; false when nothing is playing */
+export function levels(out: number[]): boolean {
+  if (!on || !meter || !meterData || !audio || audio.paused) return false;
+  meter.getByteFrequencyData(meterData);
+  const edges = [1, 3, 6, 10, 16, 26];
+  for (let b = 0; b < 5; b++) {
+    let sum = 0;
+    for (let k = edges[b]; k < edges[b + 1]; k++) sum += meterData[k];
+    out[b] = sum / (edges[b + 1] - edges[b]) / 255;
+  }
+  return true;
+}
+
 export function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -79,6 +94,12 @@ function ensure() {
     gain = ctx.createGain();
     gain.gain.value = 0;
     ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+    /* a meter on the music as it is heard, for the cursor's little bars (components/Cursor.tsx) */
+    meter = ctx.createAnalyser();
+    meter.fftSize = 64;
+    meter.smoothingTimeConstant = 0.7;
+    meterData = new Uint8Array(meter.frequencyBinCount);
+    gain.connect(meter);
   } else {
     audio.volume = 0;
   }

@@ -1,0 +1,114 @@
+/* the mouse's companion: a white dot and five thin bars that invert what they pass over (components/Cursor.tsx) */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  transition: opacity 0.3s ease;
+}
+
+.cursor[data-on] {
+  opacity: 1;
+}
+
+/* the dot; it also becomes the word pill */
+.cursor span {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  display: block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff;
+  color: transparent;
+  font: 600 11px / 28px var(--clean, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    left 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    top 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    padding 0.35s ease,
+    transform 0.3s ease,
+    background-color 0.3s ease;
+}
+
+/* the five bars, standing on a line just right of the dot */
+.cursor i {
+  position: absolute;
+  left: 12px;
+  top: -10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+  transform-origin: 0 100%;
+  transition:
+    transform 0.3s ease,
+    opacity 0.25s ease;
+}
+
+.cursor b {
+  display: block;
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: #ffffff;
+  transform: scaleY(0.2);
+  transform-origin: 50% 100%;
+}
+
+/* over a link or a button: a little bigger */
+.cursor[data-live] span {
+  transform: scale(1.6);
+}
+
+.cursor[data-live] i {
+  transform: scale(1.3);
+}
+
+/* over a picture: no inverting, a soft shadow instead */
+.cursor[data-picture] {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 0 1px rgba(20, 22, 20, 0.75)) drop-shadow(0 0 5px rgba(20, 22, 20, 0.35));
+}
+
+/* the word pill, in the theme's steel blue */
+.cursor[data-word] {
+  mix-blend-mode: normal;
+}
+
+.cursor[data-word] i {
+  opacity: 0;
+}
+
+.cursor[data-word] span {
+  left: 14px;
+  top: 14px;
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
+  background: #609aae;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); /* stays clear over steel-blue buttons too */
+  color: #ffffff;
+}
+
+/* near the right edge the word sits to the left of the pointer */
+.cursor[data-word][data-flip] span {
+  left: auto;
+  right: 14px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
