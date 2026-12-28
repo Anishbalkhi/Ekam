@@ -1253,3 +1253,118 @@
     --d: 1;
   }
 }
+
+/* ---------- Where we build: big names between gold rules, the middle one lit (after BCG, Halcyon) ---------- */
+.placeRows {
+  list-style: none;
+  margin-top: clamp(36px, 6svh, 72px);
+  border-top: 1px solid rgb(226 189 119 / 0.28);
+}
+
+.placeRow {
+  /* each row slides in a little after the one above it */
+  --o: clamp(0, calc((var(--p, 0) - 0.08 - var(--i) * 0.06) * 7), 1);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(18px, 3svh, 34px) 0;
+  border-bottom: 1px solid rgb(226 189 119 / 0.28);
+  opacity: var(--o);
+  transform: translateX(calc((1 - var(--o)) * -5vw));
+}
+
+.placeName {
+  font: 400 clamp(44px, 7.2vw, 132px) / 0.95 var(--serif);
+  letter-spacing: -0.035em;
+  color: rgb(245 240 232 / 0.38);
+  transition: color 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.placeState {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 clamp(11px, 0.85vw, 13px) / 1 var(--brand);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  transition: color 0.6s ease;
+}
+
+.placeState::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.placeRow[data-on] .placeName,
+.placeRow:hover .placeName {
+  color: var(--gold-hi);
+  transform: translateX(clamp(8px, 1.2vw, 20px));
+}
+
+.placeRow[data-on] .placeState {
+  color: var(--gold-hi);
+}
+
+/* the kinds of development, running past slowly */
+.kindsTicker {
+  display: flex;
+  overflow: hidden;
+  margin-top: clamp(28px, 5svh, 56px);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.kindsRun {
+  display: flex;
+  flex: none;
+  list-style: none;
+  animation: kinds-run 38s linear infinite;
+  font: 500 clamp(12px, 0.95vw, 15px) / 1 var(--brand);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kindsRun li {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.kindsRun li::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin: 0 clamp(22px, 2.6vw, 44px);
+  background: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+@keyframes kinds-run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (max-aspect-ratio: 9 / 10), (max-width: 860px) {
+  .placeRow {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .placeName {
+    font-size: clamp(38px, 11.5vw, 64px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kindsRun {
+    animation: none;
+  }
+}
