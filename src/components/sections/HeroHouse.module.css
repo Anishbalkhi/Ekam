@@ -486,11 +486,12 @@
   animation: words-in 1s ease 2.45s both;
 }
 
-/* the two ways in: a gold-ringed pill, and a quiet one beside it */
+/* the way in: a gold-ringed pill, and a small round music switch beside it */
 .gate {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 10px 14px;
   margin-top: clamp(20px, 4svh, 38px);
   opacity: 0;
@@ -504,7 +505,7 @@
 .gateMain,
 .gateQuiet {
   min-height: 50px;
-  padding: 0 38px;
+  padding: 0 52px;
   border-radius: 999px;
   font: 600 13px / 1 var(--clean);
   letter-spacing: 0.22em;
@@ -539,7 +540,43 @@
   border-color: rgba(239, 228, 208, 0.25);
 }
 
+.gateSound {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid rgba(235, 189, 106, 0.4);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-gold);
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.gateSound svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gateSound[aria-pressed="false"] {
+  color: rgba(239, 228, 208, 0.55);
+  border-color: rgba(239, 228, 208, 0.22);
+}
+
+.gateSound:hover {
+  border-color: var(--text-gold);
+}
+
 .gateMain:focus-visible,
+.gateSound:focus-visible,
 .gateQuiet:focus-visible {
   outline: 2px solid var(--gold-hi);
   outline-offset: 3px;

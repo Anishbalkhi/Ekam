@@ -2,7 +2,7 @@
   The opening's music: one quiet instrumental track (public/audio/opening.mp3), looped.
 
   Browsers only let a page make sound after the visitor taps or presses a key, so the
-  music starts from the opening's "Enter with sound" button (components/OpeningGate.tsx),
+  music starts from the opening's "Enter" button (on unless its small music switch is turned off) (components/OpeningGate.tsx),
   and on later visits from the visitor's first tap if they left the sound on
   (components/SoundToggle.tsx). The choice is kept in this browser (localStorage).
 
@@ -41,10 +41,10 @@ export function seenBefore(): boolean {
   }
 }
 
-/* did the visitor leave the sound on last time? */
+/* is the music wanted? on by default, until the visitor turns it off */
 export function savedSoundOn(): boolean {
   try {
-    return localStorage.getItem(KEY_SOUND) === "on";
+    return localStorage.getItem(KEY_SOUND) !== "off"; // on unless the visitor turned it off
   } catch {
     return false;
   }
