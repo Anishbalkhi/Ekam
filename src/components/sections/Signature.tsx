@@ -36,7 +36,7 @@ export default function Signature({ id }: { id: string }) {
         </div>
         <p className={styles.hide}>{BRAND.tagline}</p>
         <div className={styles.sigPic}>
-          <Image src={SIGNATURE.image} alt={SIGNATURE.alt} fill sizes="100vw" />
+          <Image src={SIGNATURE.image} alt={SIGNATURE.alt} fill sizes="100vw" loading="eager" />
         </div>
       </div>
     </section>

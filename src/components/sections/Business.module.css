@@ -998,7 +998,7 @@
   width: calc(var(--s) * 2 + (100% - var(--s) * 2) * var(--g));
   height: calc(var(--s) * 2 + (100% - var(--s) * 2) * var(--g));
   overflow: hidden;
-  background: var(--frame);
+  background: #e9ecec; /* light grey until the photo arrives: the old steel frame matched the blue page, so an unloaded photo read as an invisible box cutting the words */
   transform: translate(-50%, -50%);
 }
 

@@ -855,14 +855,15 @@
     visibility 0s;
 }
 
+/* the heading face and weight of every section heading (Inter Tight, regular), not bold Inter (29 Dec 2026) */
 .lead h1 {
-  font: 600 clamp(27px, 2.6vw, 42px) / 1.1 var(--sans);
-  letter-spacing: -0.012em;
+  font: 400 clamp(32px, 3.2vw, 54px) / 1.04 var(--serif);
+  letter-spacing: -0.01em;
 }
 
 .lead p {
-  margin-top: 12px;
-  font: 450 clamp(14.5px, 1.06vw, 17px) / 1.45 var(--sans);
+  margin-top: 14px;
+  font: 400 clamp(14.5px, 1.06vw, 17px) / 1.5 var(--clean);
   color: rgba(255, 255, 255, 0.9);
 }
 
