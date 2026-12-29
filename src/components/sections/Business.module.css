@@ -225,32 +225,31 @@
   color: var(--soft);
 }
 
+/* two columns that fill the page: the left one holds the first and third values, the right one
+   the second and fourth, set lower so the zig-zag stays but no side sits empty
+   (the rows were 44vw wide at opposite edges, leaving a wide empty middle; tightened 29 Dec 2026) */
 .values {
+  --drop: clamp(140px, 18vw, 340px);
   display: grid;
-  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(28px, 3.6vw, 72px);
+  row-gap: clamp(36px, 5svh, 72px);
+  max-width: 1640px;
+  margin: 0 auto;
+  padding-bottom: var(--drop);
   list-style: none;
-}
-
-/* each value rises beside the one before it, on the other side, so the zig-zag interlocks with no empty band between rows */
-.value + .value {
-  margin-top: clamp(-200px, -15svh, -90px);
 }
 
 .value {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(20px, 2.4vw, 44px);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(20px, 2.2vw, 40px);
   align-items: end;
-  width: min(740px, 44vw);
-}
-
-.value:nth-child(odd) {
-  margin-left: 5vw;
 }
 
 .value:nth-child(even) {
-  margin-left: auto;
-  margin-right: 5vw;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  translate: 0 var(--drop);
 }
 
 /* every second one turns round: words first, photo on the right */
@@ -1098,7 +1097,13 @@
 
   /* one under another on a phone: no interlocking, an even gap */
   .values {
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(40px, 6svh, 64px);
+    padding-bottom: 0;
+  }
+
+  .value:nth-child(even) {
+    translate: none;
   }
 
   .value,
