@@ -139,7 +139,7 @@ export const FOOTPRINT = {
 };
 
 /**
- * Ekam's projects, word for word from the deck (Corporate Builder Profile, slides 3–6), in the deck's own order.
+ * Ekam's projects, word for word from the deck (Corporate Builder Profile, slides 3–6), in the deck's own order. Koynavale and Bhoomi Anant were taken off the site on 29 Dec 2026 (user's ask).
  * Nothing here that the deck does not state: no prices, sizes, dates or RERA numbers of our own.
  *   slug: the page's address, /projects/<slug>
  *   kind: the deck's group; place: as the deck gives it ("" when it gives none)
@@ -167,20 +167,6 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "koynavale",
-    name: "Koynavale",
-    place: "",
-    kind: "Residential",
-    line: "Upcoming construction development.",
-    facts: [
-      { label: "Land", value: "10 Guntha" },
-      { label: "Floors", value: "G+7" },
-    ],
-    highlights: ["Contemporary housing"],
-    rera: "",
-    photos: [{ src: "/projects/koynavale-2.webp", alt: "Warm-toned mid-rise apartment buildings behind a landscaped garden." }], // stand-in from Pexels until Ekam sends its own
-  },
-  {
     slug: "vihighar",
     name: "Vihighar",
     place: "Panvel",
@@ -193,20 +179,6 @@ export const PROJECTS: Project[] = [
     highlights: ["G+14 configuration", "Distinctive architectural elevation", "Innovative capsule lifts"],
     rera: "",
     photos: [{ src: "/projects/vihighar-2.webp", alt: "A tall white residential tower against a blue sky with clouds." }], // stand-in from Pexels until Ekam sends its own
-  },
-  {
-    slug: "bhoomi-anant",
-    name: "Bhoomi Anant",
-    place: "Rohinjan, Panvel",
-    kind: "Residential",
-    line: "High-rise residential configuration.",
-    facts: [
-      { label: "Land", value: "28 Guntha" },
-      { label: "Floors", value: "G+14" },
-    ],
-    highlights: ["G+14 high-rise development", "Rohinjan, Panvel node connectivity"],
-    rera: "",
-    photos: [{ src: "/projects/bhoomi-anant-2.webp", alt: "Two tall white residential towers rising above greenery." }], // stand-in from Pexels until Ekam sends its own
   },
   {
     slug: "bougainville",
@@ -265,7 +237,7 @@ export const PROJECTS: Project[] = [
 /** The projects section on the home page and the top of /projects, in the deck's words (slide 3). */
 export const PORTFOLIO = {
   tag: "Active portfolio",
-  title: "Six projects.",
+  title: "Four projects.",
   titleAccent: "Multiple development opportunities.",
   line: "Diversified across Panvel, Navi Mumbai periphery and Ahilyanagar.",
   groups: ["Residential", "Plotted", "Commercial & industrial"] as ProjectKind[],

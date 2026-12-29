@@ -41,7 +41,7 @@
 /* ---------- the row of tall panels ---------- */
 .row {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1vw, 16px);
   max-width: 1500px;
   margin: 0 auto;
