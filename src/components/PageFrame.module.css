@@ -95,6 +95,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 26px var(--pad);
+  padding-right: max(var(--pad), 92px); /* clear of the WhatsApp button in the corner */
   background: #2a2d2a;
   font: 400 13px var(--clean);
   color: var(--quiet);

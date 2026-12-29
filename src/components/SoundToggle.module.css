@@ -113,16 +113,15 @@
   }
 }
 
-/* phones: a narrower tab */
+/* phones: only the bars, in a small tab, so it covers as little of the page as it can (the button keeps its spoken name) */
 @media (max-width: 760px) {
   .toggle {
-    gap: 10px;
-    padding: 13px 6px 14px 7px;
+    gap: 0;
+    padding: 12px 6px 12px 7px;
   }
 
   .word {
-    font-size: 9.5px;
-    letter-spacing: 0.2em;
+    display: none;
   }
 }
 

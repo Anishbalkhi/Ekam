@@ -49,6 +49,8 @@ function Picture({ project, sizes }: { project: Project; sizes: string }) {
 
 export default function Projects({ id }: { id: string }) {
   const row = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const runway = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -70,6 +72,49 @@ export default function Projects({ id }: { id: string }) {
     );
     seen.observe(list);
     return () => seen.disconnect();
+  }, []);
+
+  // too narrow for the whole row (phones, tablets): the page scroll slides the panels sideways, from the first to the last
+  useEffect(() => {
+    const list = row.current;
+    const box = track.current;
+    const way = runway.current;
+    const section = box?.parentElement;
+    if (!list || !box || !way || !section) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let run = 0;
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      if (!run) return;
+      const top = Math.max(12, (innerHeight - box.offsetHeight) / 2);
+      const start = way.getBoundingClientRect().top + scrollY - box.offsetHeight - top;
+      const p = Math.min(1, Math.max(0, (scrollY - start) / run));
+      list.style.setProperty("--x", (p * run).toFixed(1));
+    };
+    const measure = () => {
+      section.removeAttribute("data-slide");
+      list.style.setProperty("--x", "0");
+      const over = list.scrollWidth - list.clientWidth;
+      run = over > 8 ? over : 0;
+      if (run) {
+        section.setAttribute("data-slide", "");
+        section.style.setProperty("--run", `${run}px`);
+        section.style.setProperty("--top", `${Math.max(12, (innerHeight - box.offsetHeight) / 2)}px`);
+      }
+      place();
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(place);
+    };
+    measure();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", measure);
+    };
   }, []);
 
   // the open view grows out of the chosen panel: a clip from the panel's place to the whole screen
@@ -126,6 +171,9 @@ export default function Projects({ id }: { id: string }) {
         <p className={styles.line}>{PORTFOLIO.line}</p>
       </div>
 
+      {/* on screens too narrow for the whole row, the track holds still in the middle of the screen while the page
+          scroll slides the panels sideways; the runway under it is the scroll that takes */}
+      <div ref={track} className={styles.track}>
       <ul ref={row} className={styles.row}>
         {PROJECTS.map((pr, i) => (
           <li key={pr.slug} style={{ "--i": i, "--bg": tone(i).bg, "--ink": tone(i).ink } as CSSProperties}>
@@ -150,11 +198,8 @@ export default function Projects({ id }: { id: string }) {
           </li>
         ))}
       </ul>
-
-      <Link href="/projects" className={styles.all}>
-        All projects
-        <Arrow />
-      </Link>
+      </div>
+      <div ref={runway} className={styles.runway} aria-hidden="true" />
 
       {p && t && (
         <div

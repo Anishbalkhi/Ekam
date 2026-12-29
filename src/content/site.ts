@@ -188,12 +188,12 @@ export const PROJECTS: Project[] = [
     place: "Pen, Maharashtra", // the deck says Jite; the user corrected it to Pen on 29 Dec 2026
     kind: "Plotted",
     flagship: true,
-    line: "Planned plots of 1,200 to 2,000 sq. ft.",
+    line: "Planned plots of 1,200 to 2,000 sq. ft.",
     quote: "An expansive vision of planned community living.",
     facts: [
       { label: "Land", value: "14.5 Acres" },
       { label: "Residential plots", value: "360+" },
-      { label: "Plot sizes", value: "1,200–2,000 sq. ft." },
+      { label: "Plot sizes", value: "1,200–2,000 sq. ft." },
     ],
     highlights: [
       "High-growth corridor with seamless regional transit access",

@@ -151,8 +151,8 @@ export default function AboutPage() {
           <h2 id="where-title" className={styles.label}>
             {FOOTPRINT.title}
           </h2>
-          <p className={styles.places}>{FOOTPRINT.places.join(" · ")}</p>
-          <p className={styles.kinds}>{FOOTPRINT.kinds.join(" · ")}</p>
+          <p className={styles.places}>{FOOTPRINT.places.join("\u00a0· ")}</p>
+          <p className={styles.kinds}>{FOOTPRINT.kinds.join("\u00a0· ")}</p>
         </section>
 
         <section className={styles.end}>

@@ -383,7 +383,25 @@
   transition-delay: 0.55s;
 }
 
-/* ---------- smaller screens: the row scrolls sideways ---------- */
+/* ---------- smaller screens: the row slides sideways as the page scrolls (Projects.tsx sets data-slide, --run, --top, --x) ---------- */
+.projects[data-slide] .track {
+  position: sticky;
+  top: var(--top, 12px);
+}
+
+.projects[data-slide] .runway {
+  height: var(--run);
+}
+
+.projects[data-slide] .row {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+.projects[data-slide] .row li {
+  translate: calc(var(--x, 0) * -1px) 0;
+}
+
 @media (max-width: 1100px) {
   .row {
     display: flex;
