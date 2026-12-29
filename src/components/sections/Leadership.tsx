@@ -45,7 +45,7 @@ export default function Leadership({ id }: { id: string }) {
         ))}
       </ul>
       <a className={styles.moreLink} href={LEADERSHIP.more.href}>
-        {LEADERSHIP.more.label}
+        <span>{LEADERSHIP.more.label}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>

@@ -635,33 +635,41 @@
   opacity: clamp(0, calc((var(--t) - 0.8) * 6), 1);
 }
 
-/* a quiet gold link with an arrow, used under About and Leadership */
+/* a quiet text link with a small arrow, used under About and Leadership: no rules or capitals;
+   a fine line draws under the words on hover and the arrow steps on (made minimal 29 Dec 2026) */
 .moreLink {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgb(var(--line-rgb) / 0.45);
-  font: 600 12px / 1 var(--clean);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-  transition:
-    gap 0.3s ease,
-    border-color 0.3s ease;
+  gap: 10px;
+  padding: 6px 0;
+  font: 500 15px / 1.2 var(--clean);
+  letter-spacing: 0.01em;
+  color: var(--paper-ink);
+  text-decoration: none;
+}
+
+.moreLink span {
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .moreLink svg {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-.moreLink:hover {
-  gap: 18px;
-  border-color: var(--accent);
+.moreLink:hover span,
+.moreLink:focus-visible span {
+  background-size: 100% 1px;
+}
+
+.moreLink:hover svg {
+  transform: translateX(4px);
 }
 
 .moreLink:focus-visible {
