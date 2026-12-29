@@ -683,10 +683,10 @@
   padding: 0 clamp(6px, 0.6vw, 10px);
   border: 0;
   background: none;
-  color: var(--mist);
+  color: rgba(246, 246, 246, 0.92); /* brighter than --mist: it sits over the pale sky */
   font: 500 clamp(13.5px, 0.98vw, 15px) / 1 var(--clean);
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 14px rgba(0, 0, 0, 0.55);
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.25s;
@@ -1209,7 +1209,7 @@
   .hero {
     --pad: 16px;
     --low: max(18px, calc(env(safe-area-inset-bottom) + 12px));
-    --bar: 122px;
+    --bar: 84px;
   }
 
   .bar {
@@ -1231,20 +1231,9 @@
     grid-row: 1;
   }
 
-  /* five links do not fit a narrow phone: the row slides sideways, its edges fading, instead of running off the screen */
-  .pills {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-    justify-content: safe center;
-    gap: 0;
-    max-width: 100%;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-
-  .pills::-webkit-scrollbar {
+  /* the links and the Enquire button move into the Menu (components/PhoneMenu.tsx) */
+  .pills,
+  .visit {
     display: none;
   }
 
@@ -1332,9 +1321,6 @@
 
 /* a narrow phone: the company line under EKAM breaks in two so the top row fits */
 @media (max-width: 480px) {
-  .pills {
-    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-  }
 
   .name i span {
     display: block;

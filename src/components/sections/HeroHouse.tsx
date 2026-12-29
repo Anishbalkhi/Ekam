@@ -6,6 +6,7 @@ import styles from "./HeroHouse.module.css";
 import LoaderDrawing from "./LoaderDrawing";
 import LoaderGlide from "./LoaderGlide";
 import OpeningGate from "@/components/OpeningGate";
+import PhoneMenu from "@/components/PhoneMenu";
 
 /*
   Section 1: the house walk-through.
@@ -148,6 +149,9 @@ export default function HeroHouse() {
             Enquire now
             <Arrow />
           </a>
+
+          {/* phones and upright tablets: one Menu button in place of the links and the Enquire button */}
+          <PhoneMenu items={MENU} />
         </header>
 
         {/* the big word EKAM is in the 3D picture; the heading names the company for readers who cannot see it */}

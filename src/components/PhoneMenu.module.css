@@ -1,0 +1,176 @@
+/* the phone menu (components/PhoneMenu.tsx): a Menu button in the top bar, a full-screen sheet when open */
+.button {
+  --wait: 0.7s; /* when it fades in with the rest of the top bar (HeroHouse .bar > *) */
+  display: none;
+}
+
+@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 16px 0 18px;
+    border: 1px solid rgba(246, 246, 246, 0.5);
+    border-radius: 999px;
+    background: rgba(31, 33, 31, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f6f6f6;
+    font: 600 14px / 1 var(--clean);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+}
+
+/* two lines, the lower one shorter */
+.button i {
+  position: relative;
+  width: 18px;
+  height: 8px;
+}
+
+.button i::before,
+.button i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.button i::before {
+  top: 0;
+  width: 18px;
+}
+
+.button i::after {
+  bottom: 0;
+  width: 12px;
+}
+
+.button:focus-visible {
+  outline: 2px solid #f6f6f6;
+  outline-offset: 3px;
+}
+
+/* ---------- the sheet ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: #2a2d2a;
+  color: #f6f6f6;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
+    visibility 0s 0.45s;
+}
+
+.sheet[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.brand {
+  font: 500 20px / 1 var(--brand);
+  letter-spacing: 0.2em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(246, 246, 246, 0.3);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(24px, 6svh, 56px);
+}
+
+.links a {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(96, 154, 174, 0.28);
+  color: #f6f6f6;
+  font: 500 clamp(28px, 8.4vw, 36px) / 1.1 var(--serif);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1),
+    color 0.2s;
+}
+
+.sheet[data-open] .links a {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.08s + var(--i) * 0.05s);
+}
+
+.links a:active {
+  color: #8fbccc;
+}
+
+.enquire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  margin-top: auto;
+  border-radius: 999px;
+  background: #f6f6f6;
+  color: #2a2d2a;
+  font: 600 15px / 1 var(--clean);
+  text-decoration: none;
+}
+
+.enquire svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet[data-open],
+  .links a {
+    transition: none;
+  }
+}
