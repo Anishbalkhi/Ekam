@@ -988,18 +988,23 @@
 }
 
 /* the photo: a small square in the middle, opening to the whole screen */
+/* the frame itself grows from the small square to the whole screen, so the small square shows
+   the whole house shrunk down, not a zoomed-in piece of the middle of a full-screen photo
+   (which showed only a blurred wall and balcony corner; changed 29 Dec 2026) */
 .sigPic {
   position: absolute;
-  inset: 0;
-  clip-path: inset(
-    calc((1 - var(--g)) * (50% - var(--s))) calc((1 - var(--g)) * (50% - var(--s)))
-  );
-  will-change: clip-path;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--s) * 2 + (100% - var(--s) * 2) * var(--g));
+  height: calc(var(--s) * 2 + (100% - var(--s) * 2) * var(--g));
+  overflow: hidden;
+  background: var(--frame);
+  transform: translate(-50%, -50%);
 }
 
 .sigPic img {
   object-fit: cover;
-  transform: scale(calc(1.3 - var(--g) * 0.3));
+  transform: scale(calc(1.06 - var(--g) * 0.06));
 }
 
 /* ---------- Quote: a small photo above the words (after Realevate) ---------- */
