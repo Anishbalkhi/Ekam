@@ -183,7 +183,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "bougainville",
     name: "Bougainville",
-    place: "Jite, Maharashtra",
+    place: "Pen, Maharashtra", // the deck says Jite; the user corrected it to Pen on 29 Dec 2026
     kind: "Plotted",
     flagship: true,
     line: "1,200 to 2,000 sq. ft. planned living.",

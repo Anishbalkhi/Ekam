@@ -48,7 +48,7 @@ Only projects #2, #4 and #6 from the deck, as Ekam asked:
 | Project | Place | Facts from the deck |
 |---|---|---|
 | Vihighar | Panvel | 1.5 acres · G+14 · capsule lifts · signature elevation |
-| Bougainville | Jite, Maharashtra | 14.5 acres · 360+ plots · 1,200–2,000 sq ft · planned internal roads and utilities · township design |
+| Bougainville | Pen, Maharashtra (deck: Jite; corrected 29 Dec) | 14.5 acres · 360+ plots · 1,200–2,000 sq ft · planned internal roads and utilities · township design |
 | SH Interiors | Tilak Nagar Road, Ahilyanagar | 2 acres · factory + showroom · interior production floors · architectural display suites |
 
 ## 7. Tone of voice
