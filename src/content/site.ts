@@ -46,8 +46,8 @@ export type Chapter = {
  */
 export const FLOW: Chapter[] = [
   { kind: "walkthrough", id: "top", menu: "Show home" },
+  { kind: "rooms", id: "rooms" }, // the room tour follows the walk-through straight on, so the show home is seen in one go before the company story starts (29 Dec 2026)
   { kind: "about", id: "about", menu: "About" },
-  { kind: "rooms", id: "rooms" },
   { kind: "signature", id: "legacy" },
   { kind: "reasons", id: "values", menu: "Values" },
   { kind: "footprint", id: "footprint", menu: "Where we build" },
