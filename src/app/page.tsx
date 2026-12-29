@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import { preload } from "react-dom";
 import Intro from "@/components/Intro";
 import SoundToggle from "@/components/SoundToggle";
+import WhatsApp from "@/components/WhatsApp";
+import Contact from "@/components/sections/Contact";
 import Flyover from "@/components/sections/Flyover";
 import Footprint from "@/components/sections/Footprint";
 import HeroHouse from "@/components/sections/HeroHouse";
@@ -44,6 +46,7 @@ const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
   quote: Quote,
   leadership: Leadership,
   closing: Space,
+  contact: Contact,
 };
 
 export default function Home() {
@@ -68,6 +71,7 @@ export default function Home() {
       </main>
       <SiteFoot />
       <SoundToggle />
+      <WhatsApp />
     </>
   );
 }

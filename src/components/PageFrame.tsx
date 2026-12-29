@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/content/site";
+import WhatsApp from "@/components/WhatsApp";
 import styles from "./PageFrame.module.css";
 
 /*
@@ -38,6 +39,7 @@ export default function PageFrame({ current, children }: { current?: "about" | "
         <span>© 2026 {BRAND.legal}</span>
         <Link href="/">Back to the home page</Link>
       </footer>
+      <WhatsApp always />
     </div>
   );
 }

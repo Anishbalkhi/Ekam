@@ -42,16 +42,17 @@ Who supplies: **Client** = Ekam sends it. **Us** = we write or make it. **Both**
 | [ ] | RERA numbers (where registered) | /projects/... | Hidden until given | Ekam | Day 4 |
 | [ ] | Missing: Footprint (Panvel, Navi Mumbai periphery, Ahilyanagar) | new | From the deck | Us | Day 3 |
 | [ ] | Missing: Leadership in short | new | Two founders + photos | Client (photos) | Day 3 |
-| [ ] | Missing: Enquiry form, call and WhatsApp buttons | new | Form + their numbers | Both | Day 5 |
+| [x] | Enquiry form, call and WhatsApp buttons (built 29 Dec: section #contact, /api/enquiry, WhatsApp button) | `sections/Contact.tsx`, `WhatsApp.tsx` | Their numbers | Both | Day 5 |
+| [ ] | Email service for the form (form answers "not connected" until set) | Vercel settings RESEND_API_KEY, ENQUIRY_TO, ENQUIRY_FROM | Choose a service, verify a sending domain | Both | Day 5 |
 
 ## 4. Footer and contact
 
 | Done | Item | Where | Replace with | Who | By |
 |---|---|---|---|---|---|
-| [ ] | Phone (empty) | `sections/SiteFoot.tsx` → `CONTACT.phone` | Ekam's number | Client | Day 5 |
+| [ ] | Phone (empty) | `content/site.ts` → `CONTACT.phone` | Ekam's number | Client | Day 5 |
 | [ ] | Email (empty) | `CONTACT.email` | Ekam's email | Client | Day 5 |
 | [ ] | Office address (empty) | `CONTACT.address` | Ekam's address | Client | Day 5 |
-| [ ] | WhatsApp number (missing) | new | Ekam's WhatsApp | Client | Day 5 |
+| [ ] | WhatsApp number (missing; the button leads to the form until then) | `CONTACT.whatsapp` | Ekam's WhatsApp | Client | Day 5 |
 | [ ] | Social links (missing) | new | Instagram / LinkedIn if any | Client | Day 5 |
 | [ ] | Footer night photo is our render | `/photos/home-night*.webp`, `/house/foot-night*.webp` | Keep, or a real project photo | Both | Day 6 |
 | [ ] | Menu names follow the old flow (Show home, About, Our homes, Architecture, Why Ekam, Amenities) | `content/site.ts` → `FLOW` | New page list | Us | Day 3 |

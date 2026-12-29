@@ -99,7 +99,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <section className={styles.enquire} aria-labelledby="enquire-title">
         <h2 id="enquire-title">Interested in {p.name}?</h2>
-        <Link href="/#contact" className={styles.cta}>
+        <Link href={`/?project=${p.slug}#contact`} className={styles.cta}>
           Enquire now
           <Arrow />
         </Link>

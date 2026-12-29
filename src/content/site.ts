@@ -27,7 +27,8 @@ export type SectionKind =
   | "projects"
   | "quote"
   | "leadership"
-  | "closing";
+  | "closing"
+  | "contact";
 
 export type Chapter = {
   /** which section to show */
@@ -53,6 +54,7 @@ export const FLOW: Chapter[] = [
   { kind: "projects", id: "projects", menu: "Projects" },
   { kind: "quote", id: "commitment" },
   { kind: "leadership", id: "leadership", menu: "Leadership" },
+  { kind: "contact", id: "contact" }, // no menu name: the top bar's "Enquire now" button already leads here
 ];
 
 export const BRAND = {
@@ -331,4 +333,30 @@ export const CLOSING = {
   script: "live in",
   image: "/photos/estate-space.webp",
   alt: "A warm, open living room with a grey sofa, leather stools and tall windows onto greenery.",
+};
+
+/*
+  How to reach Ekam (Day 5, 29 Dec 2026): used by the enquiry section, the footer and the
+  WhatsApp button. None of these are known yet: fill them in and each one shows as soon as it
+  is there. Until then the enquiry section says the details are on their way, and the WhatsApp
+  button takes the visitor to the enquiry form instead of WhatsApp.
+*/
+export const CONTACT = {
+  phone: "", // e.g. "+91 00000 00000"
+  whatsapp: "", // the WhatsApp number with country code, e.g. "+91 00000 00000"
+  email: "", // e.g. "hello@example.com"
+  address: "", // the office address, one line
+};
+
+/* the enquiry section's words; the line under the heading is a draft */
+export const ENQUIRE = {
+  tag: "Enquire",
+  word: "Enquire",
+  title: "Let's talk.",
+  line: "Tell us what you are looking for and the Ekam team will get back to you.",
+  tabs: [
+    { key: "enquiry", label: "Project enquiry" },
+    { key: "visit", label: "Site visit" },
+  ],
+  whatsappText: "Hello Ekam, I would like to know more about your projects.",
 };

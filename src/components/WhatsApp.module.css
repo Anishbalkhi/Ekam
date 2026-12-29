@@ -1,0 +1,92 @@
+/* the WhatsApp button and, on phones, the call button above it (components/WhatsApp.tsx) */
+.dock {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.9);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1),
+    visibility 0s 0.5s;
+}
+
+:global(html[data-stage="revealed"]) .dock,
+.always {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.5s ease 1.4s,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 1.4s,
+    visibility 0s 1.4s;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.round svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.round:hover,
+.round:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.round:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.wa {
+  background: #25d366; /* WhatsApp's own green, so it is known at a glance */
+}
+
+.call {
+  display: none;
+  background: #2a2d2a;
+}
+
+.call svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* the call button is for phones */
+@media (hover: none) and (pointer: coarse) {
+  .call {
+    display: grid;
+  }
+}
+
+@media (max-width: 700px) {
+  .round {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  :global(html[data-stage="revealed"]) .dock,
+  .always {
+    transition: none;
+  }
+}

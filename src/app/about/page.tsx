@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND, FOOTPRINT, LEADERS, REASONS, STORY } from "@/content/site";
+import WhatsApp from "@/components/WhatsApp";
 import styles from "./about.module.css";
 
 /*
@@ -167,6 +168,7 @@ export default function AboutPage() {
         <p>© 2026 {BRAND.legal}</p>
         <Link href="/">Back to home</Link>
       </footer>
+      <WhatsApp always />
     </div>
   );
 }

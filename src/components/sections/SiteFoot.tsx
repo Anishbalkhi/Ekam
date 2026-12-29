@@ -1,4 +1,4 @@
-import { FLOW } from "@/content/site";
+import { CONTACT, FLOW } from "@/content/site";
 import styles from "./SiteFoot.module.css";
 
 /*
@@ -8,16 +8,11 @@ import styles from "./SiteFoot.module.css";
   visit" in the top bar lands here (#contact).
 
   Ekam's phone number, email and office address are not known yet: fill them
-  in below and each shows under the button as soon as it is there. Until then
+  in CONTACT in content/site.ts and each shows under the button as soon as it is there. Until then
   nothing is shown for them. The line under the headline is a draft. The year
   is written in (the page is built ahead of time, and Next.js will not read
   the clock then).
 */
-const CONTACT = {
-  phone: "", // e.g. "+91 00000 00000"
-  email: "", // e.g. "hello@example.com"
-  address: "", // the office address, one line
-};
 
 /* the menu follows the page's flow (FLOW in content/site.ts): each chapter given a menu name */
 const LINKS = FLOW.flatMap((c) => (c.menu && c.id !== "top" ? [{ label: c.menu, href: `#${c.id}` }] : []));
@@ -36,7 +31,7 @@ export default function SiteFoot() {
   ].filter((r): r is { label: string; text: string; href?: string } => !!r);
 
   return (
-    <footer className={styles.foot} id="contact">
+    <footer className={styles.foot} id="foot">
       <div className={styles.say}>
         <div>
           <h2 className={styles.head}>Book a site visit</h2>
