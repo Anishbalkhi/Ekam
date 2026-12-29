@@ -93,8 +93,8 @@ export const ABOUT = {
 /** The tagline from the deck's cover, after Realevate's Rare Gems: its words run past behind a photo, which then opens to fill the screen. */
 export const SIGNATURE = {
   words: ["Building Landmarks", "Creating Legacies"],
-  image: "/photos/sign-villa.webp", // a whole modern villa, centred, in daylight (Pexels 7031595, 29 Dec 2026)
-  alt: "A modern two-storey villa in white, grey and warm wood, with a stone path across a green lawn under a blue sky.",
+  image: "/photos/sign-white-villa.webp", // a white modern villa on a lawn: calmer than the orange-wood one (Pexels 7501130, 29 Dec 2026)
+  alt: "A white modern two-storey villa with large glass windows and a stepping-stone path up a green lawn.",
 };
 
 /** Ekam's own text, word for word, for the About page. */
