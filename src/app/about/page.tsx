@@ -166,7 +166,7 @@ export default function AboutPage() {
 
       <footer className={styles.foot}>
         <p>© 2026 {BRAND.legal}</p>
-        <Link href="/">Back to home</Link>
+        <Link href="/">Back to the home page</Link>
       </footer>
       <WhatsApp always />
     </div>

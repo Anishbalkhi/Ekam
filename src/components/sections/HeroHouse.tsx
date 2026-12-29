@@ -52,21 +52,21 @@ const ROOMS: {
     title: "The lounge",
     count: "Room 1 of 3",
     text: "Living spaces that bring the family together: open to the light by day, warm and close by night.",
-    head: ["Glass", "Fire"],
+    head: ["Open", "Warm"],
   },
   {
     id: "kitchen",
     title: "The kitchen",
     count: "Room 2 of 3",
     text: "Kitchens that face the garden and the people in it, so cooking is never done alone.",
-    head: ["Long", "Lamp"],
+    head: ["Cook", "Gather"],
   },
   {
     id: "suite",
     title: "The suite",
     count: "Room 3 of 3",
     text: "Private suites in natural materials and soft light, made for slow mornings.",
-    head: ["Wake", "Hills"],
+    head: ["Rest", "Easy"],
   },
 ];
 
@@ -154,11 +154,11 @@ export default function HeroHouse() {
         <div className={styles.lead}>
           <h1>
             <span className={styles.reader}>Ekam Signature Developments: </span>
-            Signature homes, thoughtfully built
+            Thoughtfully planned developments
           </h1>
           <p className={styles.how}>
             <i aria-hidden="true" />
-            Tour our show home: scroll to step inside, drag to look around.
+            Tour a sample home in 3D: scroll to step inside, drag to look around.
           </p>
           <p className={styles.cannot}>The 3D walk-through cannot run in this browser.</p>
         </div>

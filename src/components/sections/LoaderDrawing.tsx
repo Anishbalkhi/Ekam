@@ -95,7 +95,7 @@ export default function LoaderDrawing() {
           Front elevation
         </text>
         <text x="1370" y="684" textAnchor="end">
-          The Ekam show home
+          A sample home
         </text>
       </g>
       <g className={styles.drawShine} mask="url(#ekam-sheen)">

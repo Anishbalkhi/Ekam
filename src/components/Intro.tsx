@@ -59,7 +59,7 @@ export default function Intro() {
       photosAsked();
     };
 
-    const words = (share: number) => (share < 0.45 ? "Loading the show home" : share < 0.85 ? "Preparing the rooms" : "Almost ready");
+    const words = (share: number) => (share < 0.45 ? "Loading the sample home" : share < 0.85 ? "Preparing the rooms" : "Almost ready");
 
     const reveal = () => {
       if (root.dataset.stage === "revealed") return;

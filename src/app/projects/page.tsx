@@ -11,7 +11,7 @@ import styles from "./projects.module.css";
 export const metadata: Metadata = {
   title: `Projects | ${BRAND.legal}`,
   description:
-    "Ekam Signature Developments' projects across Panvel, Navi Mumbai periphery and Ahilyanagar: residential, plotted, commercial and industrial.",
+    "Ekam Signature Developments' projects across Panvel, Navi Mumbai periphery, Pen and Ahilyanagar: residential, plotted, commercial and industrial.",
 };
 
 export default function ProjectsPage() {

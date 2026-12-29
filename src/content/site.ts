@@ -45,7 +45,7 @@ export type Chapter = {
  * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
-  { kind: "walkthrough", id: "top", menu: "Show home" },
+  { kind: "walkthrough", id: "top", menu: "Sample home" },
   { kind: "rooms", id: "rooms" }, // the room tour follows the walk-through straight on, so the show home is seen in one go before the company story starts (29 Dec 2026)
   { kind: "about", id: "about", menu: "About" },
   { kind: "signature", id: "legacy" },
@@ -135,7 +135,7 @@ export const REASONS = {
 export const FOOTPRINT = {
   tag: "Strategic footprint",
   title: "Where we build",
-  places: ["Panvel", "Navi Mumbai periphery", "Ahilyanagar"],
+  places: ["Panvel", "Navi Mumbai periphery", "Pen", "Ahilyanagar"], // Pen added 29 Dec 2026 for Bougainville (the deck said Jite)
   kinds: ["Residential", "Commercial", "Industrial", "Plotted"],
   line: "Luxury residential, commercial, industrial and master-planned plotted developments.",
 };
@@ -188,7 +188,7 @@ export const PROJECTS: Project[] = [
     place: "Pen, Maharashtra", // the deck says Jite; the user corrected it to Pen on 29 Dec 2026
     kind: "Plotted",
     flagship: true,
-    line: "1,200 to 2,000 sq. ft. planned living.",
+    line: "Planned plots of 1,200 to 2,000 sq. ft.",
     quote: "An expansive vision of planned community living.",
     facts: [
       { label: "Land", value: "14.5 Acres" },
@@ -208,9 +208,9 @@ export const PROJECTS: Project[] = [
     name: "Gulmohar Society",
     place: "Savedi, Ahilyanagar",
     kind: "Residential",
-    line: "Standard residential society.",
+    line: "A G+7 residential society in Savedi.",
     facts: [{ label: "Floors", value: "G+7" }],
-    highlights: ["G+7 standard residential", "Established city centre in Ahilyanagar"],
+    highlights: ["G+7 residential society", "In the established centre of Ahilyanagar"],
     rera: "",
     photos: [{ src: "/projects/gulmohar-society-2.webp", alt: "A residential society of mid-rise buildings round a garden with a gazebo." }], // stand-in from Pexels until Ekam sends its own
   },
@@ -240,8 +240,8 @@ export const PROJECTS: Project[] = [
 export const PORTFOLIO = {
   tag: "Active portfolio",
   title: "Four projects.",
-  titleAccent: "Multiple development opportunities.",
-  line: "Diversified across Panvel, Navi Mumbai periphery and Ahilyanagar.",
+  titleAccent: "Residential, plotted, commercial and industrial.",
+  line: "Diversified across Panvel, Navi Mumbai periphery, Pen and Ahilyanagar.",
   groups: ["Residential", "Plotted", "Commercial & industrial"] as ProjectKind[],
 };
 

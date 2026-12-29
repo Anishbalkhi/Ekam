@@ -11,7 +11,7 @@ import styles from "./Business.module.css";
   full-width row in large type between thin gold rules. The rows slide in one after
   another as the section comes up, and the row nearest the middle of the screen turns
   gold. The four kinds of development run past underneath as a slow ticker.
-  Only the places and kinds Ekam gave us: no sites, sizes or dates. All three places
+  Only the places and kinds Ekam gave us: no sites, sizes or dates. All four places
   are in Maharashtra. The words come from content/site.ts.
 */
 export default function Footprint({ id }: { id: string }) {

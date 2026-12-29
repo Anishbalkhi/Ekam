@@ -37,8 +37,8 @@ const FACES: Face[] = [
     name: "The house",
     arch: "/rooms/home-house-small.webp",
     archAt: "50% 50%",
-    title: "Master-planned",
-    text: "Every Ekam project is planned whole before construction begins: the site, the light, the access and every home in it.",
+    title: "A sample home",
+    text: "A look at the kind of home we plan: the house, then its living room, kitchen and bedroom.",
   },
   {
     pic: "/rooms/home-living.webp",
@@ -47,7 +47,7 @@ const FACES: Face[] = [
     arch: "/rooms/home-living-small.webp",
     archAt: "50% 50%",
     title: "Designed for daylight",
-    text: "We lay out living spaces around the sun and the view, so each home feels open from morning to night.",
+    text: "Living spaces laid out around the light and the view, so the home feels open from morning to night.",
   },
   {
     pic: "/rooms/home-kitchen.webp",
@@ -56,7 +56,7 @@ const FACES: Face[] = [
     arch: "/rooms/home-kitchen-small.webp",
     archAt: "50% 50%",
     title: "Made for every day",
-    text: "Practical plans for real families: storage, kitchens and spaces that work as hard as you do.",
+    text: "A kitchen planned for daily use, with room to cook, store and gather.",
   },
   {
     pic: "/rooms/home-suite.webp",
@@ -65,7 +65,7 @@ const FACES: Face[] = [
     arch: "/rooms/home-suite-small.webp",
     archAt: "50% 50%",
     title: "Quiet where it matters",
-    text: "In every plan, bedrooms sit apart from the busy rooms, for rest and privacy.",
+    text: "A bedroom set apart from the busy rooms, for rest and privacy.",
   },
 ];
 
