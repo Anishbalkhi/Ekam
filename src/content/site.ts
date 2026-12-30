@@ -16,6 +16,8 @@
 
 /** The kinds of section the template has. The first three show the 3D house; the rest are plain pages any project can fill. */
 export type SectionKind =
+  | "landing"
+  | "kinds"
   | "walkthrough"
   | "about"
   | "rooms"
@@ -41,20 +43,19 @@ export type Chapter = {
 
 /**
  * The flow: the order the visitor meets the sections in. The footer ("Book a site visit", id "contact") always ends the page.
- *   show home → who Ekam is → inside the show home → the tagline → values → where Ekam builds → projects → commitment → leadership → enquiry
- * Not in the flow, kept for later use: "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
+ *   first view → what Ekam builds → who Ekam is → the developments → where Ekam builds → values → leadership → enquiry (30 Dec 2026)
+ * Not in the flow, kept for later use: "walkthrough" and "rooms" (the 3D house), "signature" (the moving tagline), "quote",
+ * "flyover", "highlights" (amenities of a sample villa) and "closing" ("The space to live in").
  */
 export const FLOW: Chapter[] = [
-  { kind: "walkthrough", id: "top", menu: "Sample home" },
-  { kind: "rooms", id: "rooms" }, // the room tour follows the walk-through straight on, so the show home is seen in one go before the company story starts (29 Dec 2026)
+  { kind: "landing", id: "top" }, // the photo, the tagline and the top bar (30 Dec 2026: replaces the 3D walk-through and room tour)
+  { kind: "kinds", id: "build" }, // what Ekam builds, at a glance
   { kind: "about", id: "about", menu: "About" },
-  { kind: "signature", id: "legacy" },
-  { kind: "reasons", id: "values", menu: "Values" },
+  { kind: "projects", id: "projects", menu: "Our developments" },
   { kind: "footprint", id: "footprint", menu: "Where we build" },
-  { kind: "projects", id: "projects", menu: "Projects" },
-  { kind: "quote", id: "commitment" },
+  { kind: "reasons", id: "values", menu: "Values" },
   { kind: "leadership", id: "leadership", menu: "Leadership" },
-  { kind: "contact", id: "contact" }, // no menu name: the top bar's "Enquire now" button already leads here
+  { kind: "contact", id: "contact" }, // no menu name: the top bar's "Enquire" button already leads here
 ];
 
 export const BRAND = {

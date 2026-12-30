@@ -1,12 +1,13 @@
 import type { ComponentType } from "react";
-import { preload } from "react-dom";
-import Intro from "@/components/Intro";
+import OpenNow from "@/components/OpenNow";
 import SoundToggle from "@/components/SoundToggle";
 import WhatsApp from "@/components/WhatsApp";
 import Contact from "@/components/sections/Contact";
 import Flyover from "@/components/sections/Flyover";
 import Footprint from "@/components/sections/Footprint";
 import HeroHouse from "@/components/sections/HeroHouse";
+import Kinds from "@/components/sections/Kinds";
+import Landing from "@/components/sections/Landing";
 import Highlights from "@/components/sections/Highlights";
 import Leadership from "@/components/sections/Leadership";
 import Projects from "@/components/sections/Projects";
@@ -21,19 +22,20 @@ import { FLOW, type SectionKind } from "@/content/site";
 
 /*
   The page is drawn from FLOW in content/site.ts: the order the visitor
-  meets the sections in (arrive, who Ekam is, inside, the tagline, values,
-  where they build, their projects, their commitment, the people), and the
-  footer, "Book a visit", always ends it. To reorder the page, or reuse it
-  for another project, change content/site.ts; TEMPLATE.md explains how.
+  meets the sections in (the first view, what Ekam builds, who Ekam is, the
+  developments, where they build, values, the people, the enquiry), and the
+  footer always ends it. To reorder the page, or reuse it for another
+  project, change content/site.ts; TEMPLATE.md explains how.
 
-  The 3D sections (walk-through, rooms) are built round this house's
-  model and keep their own ids (top, rooms). The flyover round the outside
-  (id outside) is still mapped here but out of FLOW since 28 Dec 2026. The rest take
-  the id given in FLOW. Two earlier versions of the walk-through are kept,
-  unused: the arch gate (sections/Hero.tsx) and the ring of words
-  (sections/HeroRing.tsx).
+  Since 30 Dec 2026 the page opens on a photograph (sections/Landing.tsx)
+  instead of the 3D house; the house walk-through, the room tour, the moving
+  tagline and the quote are still mapped here but out of FLOW, kept for later.
+  The new opening (logo, music and voice) is stage 5 of the redesign; until
+  then the page opens straight away (components/OpenNow.tsx).
 */
 const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
+  landing: Landing,
+  kinds: Kinds,
   walkthrough: HeroHouse,
   about: Statement,
   rooms: Rooms,
@@ -50,19 +52,9 @@ const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
 };
 
 export default function Home() {
-  /* the 3D house and the decoder for its packed shapes: asked for as the page starts, not once its scripts have run */
-  preload("/house/house.glb", { as: "fetch", crossOrigin: "anonymous" });
-  preload("/draco/draco_wasm_wrapper.js", {
-    as: "fetch",
-    crossOrigin: "anonymous",
-  });
-  preload("/draco/draco_decoder.wasm", {
-    as: "fetch",
-    crossOrigin: "anonymous",
-  });
   return (
     <>
-      <Intro />
+      <OpenNow />
       <main>
         {FLOW.map(({ kind, id }) => {
           const Section = SECTIONS[kind];
