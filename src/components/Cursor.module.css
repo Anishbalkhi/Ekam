@@ -107,6 +107,11 @@
   right: 14px;
 }
 
+/* not over the opening: it has nothing to point at there */
+:global(html[data-stage="opening"]) .cursor {
+  opacity: 0;
+}
+
 @media (hover: none), (pointer: coarse) {
   .cursor {
     display: none;
