@@ -1,49 +1,97 @@
 import Image from "next/image";
-import { BRAND } from "@/content/site";
+import Link from "next/link";
+import { BRAND, PROJECTS } from "@/content/site";
+import TowerCanvas from "@/components/three/TowerCanvas";
 import styles from "./Landing.module.css";
 
 /*
-  The first view (stage 3 of the redesign, 30 Dec 2026): one large photograph, the top bar over it (components/TopBar.tsx),
-  the tagline and two ways on, to the developments and to the enquiry. It replaces the 3D house
-  walk-through (sections/HeroHouse.tsx, kept for later). The photo (a pool villa, Pexels 10647324, 31 Dec 2026) is a stand-in until Ekam sends its own.
+  The first view. Since 31 Dec 2026 a 3D G+14 tower (three/towerStage.ts, modelled by model/tower.py) stands
+  behind the tagline, as the client asked in the 30 Dec meeting: a building seen from every angle with its
+  details beside it, in place of the old bungalow walk-through. The section is several screens tall; its
+  inner stage stays put while the camera goes round the tower and the panels below change, one per stop.
+  The facts are Vihighar's, from the deck (content/site.ts); the building itself is an illustration, and says so.
+  The photograph (a pool villa, Pexels 10647324) shows until the tower is drawn, and stays if 3D is unavailable.
 */
+const V = PROJECTS.find((p) => p.slug === "vihighar")!;
+const fact = (label: string) => V.facts.find((f) => f.label === label)?.value ?? "";
+
 export default function Landing({ id }: { id: string }) {
   return (
-    <section id={id} className={styles.landing} aria-label="Welcome">
-      <div className={styles.photo}>
-        <Image
-          src="/photos/landing-pool-villa.webp"
-          alt="A white modern two-storey villa with wide glass walls, palm trees, a timber deck and a long pool."
-          fill
-          priority
-          sizes="100vw"
-        />
-      </div>
-
-      <div className={styles.barSpace} aria-hidden="true" />
-
-      <div className={styles.words}>
-        <p className={`${styles.kicker} eyebrow`}>
-          {BRAND.full} · {BRAND.venture}
-        </p>
-        <h1>
-          <span className={styles.reader}>{BRAND.full}: </span>
-          Building Landmarks.
-          <br />
-          Creating Legacies.
-        </h1>
-        <p className={styles.line}>
-          Residential, plotted, commercial and industrial developments across Panvel, the Navi Mumbai periphery, Pen
-          and Ahilyanagar.
-        </p>
-        <div className={styles.actions}>
-          <a className={styles.primary} href="#projects">
-            Explore our developments
-          </a>
-          <a className={styles.secondary} href="#contact">
-            Book a site visit
-          </a>
+    <section id={id} className={styles.landing} aria-label="Welcome" data-step="0">
+      <div className={styles.stage}>
+        <div className={styles.photo}>
+          <Image
+            src="/photos/landing-pool-villa.webp"
+            alt="A white modern two-storey villa with wide glass walls, palm trees, a timber deck and a long pool."
+            fill
+            priority
+            sizes="100vw"
+          />
         </div>
+        <TowerCanvas className={styles.tower} />
+        <div className={styles.shade} aria-hidden="true" />
+
+        <div className={styles.barSpace} aria-hidden="true" />
+
+        <div className={styles.words}>
+          <p className={`${styles.kicker} eyebrow`}>
+            {BRAND.full} · {BRAND.venture}
+          </p>
+          <h1>
+            <span className={styles.reader}>{BRAND.full}: </span>
+            Building Landmarks.
+            <br />
+            Creating Legacies.
+          </h1>
+          <p className={styles.line}>
+            Residential, plotted, commercial and industrial developments across Panvel, the Navi Mumbai periphery, Pen
+            and Ahilyanagar.
+          </p>
+          <div className={styles.actions}>
+            <a className={styles.primary} href="#projects">
+              Explore our developments
+            </a>
+            <a className={styles.secondary} href="#contact">
+              Book a site visit
+            </a>
+          </div>
+        </div>
+
+        <ul className={styles.facts} aria-label={`${V.name} at a glance`}>
+          <li data-i="1">
+            <p className="eyebrow">Featured development</p>
+            <h2>{V.name}</h2>
+            <p>
+              {V.kind} · {V.place}. {V.line}
+            </p>
+          </li>
+          <li data-i="2">
+            <p className="eyebrow">Floors</p>
+            <h2>{fact("Floors")}</h2>
+            <p>{V.highlights[0]}</p>
+          </li>
+          <li data-i="3">
+            <p className="eyebrow">Elevation</p>
+            <h2>{V.highlights[1]}</h2>
+          </li>
+          <li data-i="4">
+            <p className="eyebrow">Lifts</p>
+            <h2>{V.highlights[2]}</h2>
+          </li>
+          <li data-i="5">
+            <p className="eyebrow">Land</p>
+            <h2>{fact("Land")}</h2>
+            <Link className={styles.more} href={`/projects/${V.slug}`}>
+              Explore {V.name} <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        </ul>
+
+        <span className={styles.track} aria-hidden="true" />
+        <p className={styles.cue} aria-hidden="true">
+          Scroll to go round
+        </p>
+        <p className={styles.note}>Illustration. Not the final design.</p>
       </div>
     </section>
   );
