@@ -2,12 +2,19 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { OPENING } from "@/content/site";
+import { OPENING, PROJECTS } from "@/content/site";
 import { mark } from "@/lib/boot";
 import { duck, hasTrack, markSeen, seenBefore, setSound } from "@/lib/sound";
 import styles from "./Opening.module.css";
 
 type Phase = "gate" | "film" | "out" | "gone";
+
+/* the preloader's photographs: one for each kind of work Ekam does (the first project of each kind), then the first view's own */
+const KINDS = PROJECTS.reduce<{ label: string; src: string }[]>((list, p) => {
+  if (p.photos[0] && !list.some((k) => k.label === p.kind)) list.push({ label: p.kind, src: p.photos[0].src });
+  return list;
+}, []);
+const SHOTS = [...KINDS.map((k) => k.src), "/photos/sign-white-villa.webp"];
 
 /*
   The opening (stage 5 of the redesign, 30 Dec 2026). The Ekam emblem and name come in on the
@@ -16,7 +23,10 @@ type Phase = "gate" | "film" | "out" | "gone";
   photograph fades in, slowly moving, and Ekam's own lines (OPENING in content/site.ts) show one
   by one, with the music, and the voiceover once its file is there (the music drops under the
   voice). Skip is always there. Then the screen fades away onto the same photograph.
-  A visitor who has been in before gets only a short look at the emblem.
+  Before all that, the preloader: a small frame in the middle shows a photograph of each kind of
+  Ekam's work in turn, named under it, while a counter runs from 0 to 100 with how far the page has
+  loaded; at 100 the frame shows the first view's photograph and grows to fill the screen (31 Dec 2026).
+  A visitor who has been in before then goes straight in.
   If the page's code never runs, the rescue line in app/layout.tsx opens the page after 12 seconds
   and this screen is hidden by its CSS.
 */
@@ -30,7 +40,7 @@ export default function Opening() {
   const timers = useRef<number[]>([]);
   const first = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [exit, setExit] = useState<"fade" | "lift">("fade");
+  const count = useRef<HTMLSpanElement>(null);
 
   const clear = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -40,9 +50,8 @@ export default function Opening() {
     timers.current.push(window.setTimeout(fn, ms));
   };
 
-  const finish = useCallback((how: "fade" | "lift" = "fade") => {
+  const finish = useCallback(() => {
     clear();
-    setExit(how);
     const root = document.documentElement;
     setPhase("out");
     root.classList.remove("lock");
@@ -55,7 +64,7 @@ export default function Opening() {
       voice.current = null;
     }
     duck(1);
-    later(how === "lift" ? 1300 : 1000, () => setPhase("gone"));
+    later(1000, () => setPhase("gone"));
   }, []);
 
   useEffect(() => {
@@ -77,9 +86,9 @@ export default function Opening() {
     );
     /*
       The preloader: how far the page has loaded (the fonts, the first photograph, the whole page),
-      shown as the emblem filling with gold from the bottom and the champagne line drawing across
-      (--load, 0 to 1, written straight onto the screen's style). It never runs faster than 1.8 s, so
-      it reads as a moment rather than a flicker, and never waits longer than 7 s.
+      shown as the counter, the line along the foot of the screen (--load, 0 to 1) and which photograph
+      the frame shows (data-step), all written straight onto the screen, not through React. It never
+      runs faster than 2.6 s, so each photograph is seen, and never waits longer than 7 s.
     */
     const again = seenBefore();
     const done = { fonts: false, photo: false, page: false };
@@ -89,6 +98,9 @@ export default function Opening() {
       return !img || (img.complete && img.naturalWidth > 0);
     };
     const page = () => document.readyState === "complete";
+    /* the frame's own photographs count too, so none shows before it has arrived */
+    const arrived = () =>
+      Array.from(box.current?.querySelectorAll<HTMLImageElement>("img[data-i]") ?? []).map((i) => i.complete && i.naturalWidth > 0);
     const start = performance.now();
     let shown = 0;
     let frame = 0;
@@ -96,18 +108,32 @@ export default function Opening() {
       done.photo ||= photo();
       done.page ||= page();
       const t = (now - start) / 1000;
-      const loaded = t > 7 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page)) / 3;
-      const target = Math.min(loaded, t / 1.8);
+      const here = arrived();
+      const shots = here.filter(Boolean).length;
+      const loaded = t > 7 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + shots) / (3 + SHOTS.length);
+      const target = Math.min(loaded, t / 2.6);
       shown += (target - shown) * 0.08;
       if (target >= 1 && shown > 0.995) shown = 1;
-      box.current?.style.setProperty("--load", shown.toFixed(4));
+      const el = box.current;
+      if (el) {
+        el.style.setProperty("--load", shown.toFixed(4));
+        /* a photograph shows only once it has fully arrived: until then the frame keeps the one before */
+        const want = shown >= 1 ? KINDS.length : Math.min(KINDS.length - 1, Math.floor(shown * KINDS.length));
+        let step = -1;
+        for (let i = 0; i <= want; i++) if (here[i] || t > 7) step = i;
+        if (step >= 0) el.dataset.step = String(step);
+      }
+      if (count.current) count.current.textContent = String(Math.round(shown * 100));
       if (shown < 1) {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: a returning visitor goes straight in, a first one gets the Enter buttons */
-      if (again) later(450, () => finish("lift"));
-      else later(250, () => setReady(true));
+      /* loaded: the frame grows to the whole screen; then a returning visitor goes straight in, a first one gets Enter */
+      later(250, () => {
+        if (el) el.dataset.loaded = "";
+        if (again) later(1600, finish);
+        else later(1300, () => setReady(true));
+      });
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -143,21 +169,39 @@ export default function Opening() {
       className={styles.opening}
       ref={box}
       data-phase={phase}
-      data-exit={exit}
       data-ready={ready ? "" : undefined}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Ekam Signature Developments"
     >
+      {/* the frame: small while loading, then the whole screen */}
       <div className={styles.film} aria-hidden="true">
-        <Image src="/photos/sign-white-villa.webp" alt="" fill sizes="100vw" />
+        {SHOTS.map((src, i) => (
+          <Image key={src} src={src} alt="" fill sizes={i < KINDS.length ? "(max-width: 760px) 62vw, 300px" : "100vw"} priority className={styles.shot} data-i={i} />
+        ))}
       </div>
 
-      <div className={styles.mark}>
-        <span className={styles.emblem}>
-          <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} priority className={styles.ghost} />
-          <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} priority className={styles.gold} />
+      <p className={styles.kind} aria-hidden="true">
+        {KINDS.map((k, i) => (
+          <span key={k.label} data-i={i}>
+            {k.label}
+          </span>
+        ))}
+      </p>
+
+      <div className={styles.loading} aria-hidden="true">
+        <span className={styles.brand}>
+          <Image src="/brand/ekam-emblem-md.webp" alt="" width={30} height={30} priority />
+          EKAM
         </span>
+        <span className={styles.count}>
+          <span ref={count}>0</span>
+        </span>
+      </div>
+      <span className={styles.bar} aria-hidden="true" />
+
+      <div className={styles.mark}>
+        <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} className={styles.emblem} />
         <span className={styles.rule} />
         <b aria-label="EKAM">
           {"EKAM".split("").map((c, i) => (
