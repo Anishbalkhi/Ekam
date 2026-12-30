@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
@@ -19,17 +20,18 @@ const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin
 /*
   The share picture (opengraph-image.jpg) and the tab icons (icon.png,
   apple-icon.png) sit beside this file and are picked up by name.
-  metadataBase is not set: the site's real address is not known yet. Set it
-  here once it is, so the share picture gets a full link.
+  metadataBase gives the share picture a full link: lib/siteUrl.ts (set SITE_URL
+  on Vercel once the domain is connected).
 */
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Ekam Signature Developments LLP",
-  description: "Ekam Signature Developments is a real-estate developer building thoughtfully planned residential, plotted, commercial and industrial projects. Tour a sample home in 3D and book a site visit.",
+  description: "Ekam Signature Developments is a real-estate developer building thoughtfully planned residential, plotted, commercial and industrial projects. See our developments across Panvel, Pen and Ahilyanagar, and book a site visit.",
   openGraph: {
     type: "website",
     siteName: "Ekam Signature Developments LLP",
     title: "Ekam Signature Developments LLP",
-    description: "Residential, plotted, commercial and industrial projects by Ekam Signature Developments. Tour a sample home in 3D.",
+    description: "Residential, plotted, commercial and industrial developments by Ekam Signature Developments. Building Landmarks. Creating Legacies.",
   },
 };
 
