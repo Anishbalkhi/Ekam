@@ -8,11 +8,11 @@
 .rooms {
   --ink: #2d2926; /* the site's navy */
   --porcelain: #faf6f1;
-  --gold: #a65a3f;
+  --gold: #2f3e55;
   --paper: #f1e8df; /* the words side: warm sand */
   --paper-ink: #2d2926;
   --paper-quiet: #6e655f;
-  --bronze: #984f36;
+  --bronze: #2a384d;
   position: relative;
   height: 380vh;
   height: 380svh;
@@ -30,7 +30,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   /* a soft steel-blue glow rising from the foot of the screen */
-  background: radial-gradient(circle at 50% 108%, rgb(166 90 63 / 0.34) 0, rgb(166 90 63 / 0.1) 34%, #efe6dc 72%);
+  background: radial-gradient(circle at 50% 108%, rgb(47 62 85 / 0.34) 0, rgb(47 62 85 / 0.1) 34%, #efe6dc 72%);
 }
 
 .rolls {
@@ -107,7 +107,7 @@
   justify-content: center;
   padding: 24px clamp(24px, 4vw, 72px);
   text-align: center;
-  background: radial-gradient(circle at 50% 38%, #c08066 0, var(--paper) 62%, #924c34 100%);
+  background: radial-gradient(circle at 50% 38%, #5d6d86 0, var(--paper) 62%, #2b3950 100%);
   color: var(--paper-ink);
 }
 

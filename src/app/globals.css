@@ -5,11 +5,11 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  /* Ivory and terracotta (option B on /style with a terracotta accent, chosen 30 Dec 2026). The names say gold from an earlier palette. */
+  /* Ivory and deep navy (option B on /style with a navy accent, chosen 30 Dec 2026). The names say gold from an earlier palette. */
   --logo-ink: #2d2926; /* warm charcoal: the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #984f36; /* the terracotta, a step deeper: fine lines */
-  --gold-hi: #a65a3f; /* the terracotta: buttons and marks */
-  --gold-deep: #8a4630; /* terracotta dark enough for small text on ivory */
+  --gold: #2a384d; /* the navy, a step deeper: fine lines */
+  --gold-hi: #2f3e55; /* the navy: buttons and marks */
+  --gold-deep: #283549; /* navy dark enough for small text on ivory */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
   --page: #faf6f1;
@@ -25,7 +25,7 @@
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
-  --serif: var(--font-serif), Georgia, serif; /* Marcellus: the headings */
+  --serif: var(--font-serif), "Helvetica Neue", Arial, sans-serif; /* Inter Tight: the headings */
   --fine: var(--font-fine), Garamond, Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 

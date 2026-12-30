@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cinzel, Cormorant_Garamond, Inter, Marcellus, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
 
@@ -7,8 +7,8 @@ import Cursor from "@/components/Cursor";
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
-/* Every heading: Marcellus, a calm carved serif (ivory and terracotta, chosen 30 Dec 2026). */
-const serif = Marcellus({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
+/* Every heading: Inter Tight, one medium cut, set close (Marcellus tried 30 Dec 2026, back to this the same day). The variable keeps its old name. */
+const serif = Inter_Tight({ variable: "--font-serif", subsets: ["latin"], weight: "500" });
 /* The tagline on the loading screen: a fine italic, light beside the logo's lettering. */
 const fine = Cormorant_Garamond({ variable: "--font-fine", subsets: ["latin"], weight: ["500"], style: ["italic"] });
 /* Everything that is read: paragraphs, menu, buttons, labels. Inter, beside Inter Tight. */

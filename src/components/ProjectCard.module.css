@@ -2,8 +2,8 @@
 .card {
   --ink: #2d2926;
   --quiet: #756c66;
-  --steel: #a65a3f;
-  --steel-deep: #8a4630;
+  --steel: #2f3e55;
+  --steel-deep: #283549;
   --line: rgb(45 41 38 / 0.14);
   display: flex;
   flex-direction: column;
@@ -32,7 +32,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: linear-gradient(150deg, #c08066 0%, #924c34 100%);
+  background: linear-gradient(150deg, #5d6d86 0%, #2b3950 100%);
 }
 
 .plate::after {
