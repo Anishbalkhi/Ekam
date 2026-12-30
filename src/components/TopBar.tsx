@@ -100,7 +100,7 @@ export default function TopBar({ home = false, current }: { home?: boolean; curr
       data-away={away && !open ? "" : undefined}
     >
       <Link href={home ? "#top" : "/"} className={styles.logo} aria-label={`${BRAND.legal}, ${home ? "back to the top" : "home"}`}>
-        <Image src="/brand/ekam-emblem-md.webp" alt="" width={44} height={44} />
+        <Image src="/brand/ekam-emblem-md.webp" alt="" width={78} height={40} />
         <span>
           <b>EKAM</b>
           <i>Signature Developments LLP</i>

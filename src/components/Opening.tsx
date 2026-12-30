@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { OPENING, PROJECTS } from "@/content/site";
 import { mark } from "@/lib/boot";
@@ -14,7 +14,10 @@ const KINDS = PROJECTS.reduce<{ label: string; src: string }[]>((list, p) => {
   if (p.photos[0] && !list.some((k) => k.label === p.kind)) list.push({ label: p.kind, src: p.photos[0].src });
   return list;
 }, []);
-const SHOTS = [...KINDS.map((k) => k.src), "/photos/sign-white-villa.webp"];
+/* the photograph the frame grows into, behind the emblem and Ekam's lines: a white villa at dusk, lit warm from
+   inside (it sits with the gold of the emblem); a tall cut of the same villa on upright screens */
+const DUSK = { wide: "/photos/estate-evening.webp", tall: "/photos/foot-villa-tall.webp" };
+const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
 
 /*
   The opening (stage 5 of the redesign, 30 Dec 2026). The Ekam emblem and name come in on the
@@ -176,9 +179,10 @@ export default function Opening() {
     >
       {/* the frame: small while loading, then the whole screen */}
       <div className={styles.film} aria-hidden="true">
-        {SHOTS.map((src, i) => (
-          <Image key={src} src={src} alt="" fill sizes={i < KINDS.length ? "(max-width: 760px) 62vw, 300px" : "100vw"} priority className={styles.shot} data-i={i} />
+        {KINDS.map((k, i) => (
+          <Image key={k.src} src={k.src} alt="" fill sizes="(max-width: 760px) 62vw, 300px" priority className={styles.shot} data-i={i} />
         ))}
+        <Dusk index={KINDS.length} />
       </div>
 
       <p className={styles.kind} aria-hidden="true">
@@ -191,7 +195,7 @@ export default function Opening() {
 
       <div className={styles.loading} aria-hidden="true">
         <span className={styles.brand}>
-          <Image src="/brand/ekam-emblem-md.webp" alt="" width={30} height={30} priority />
+          <Image src="/brand/ekam-emblem-md.webp" alt="" width={58} height={30} priority />
           EKAM
         </span>
         <span className={styles.count}>
@@ -201,7 +205,7 @@ export default function Opening() {
       <span className={styles.bar} aria-hidden="true" />
 
       <div className={styles.mark}>
-        <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} className={styles.emblem} />
+        <Image src="/brand/ekam-emblem-md.webp" alt="" width={186} height={96} className={styles.emblem} />
         <span className={styles.rule} />
         <b aria-label="EKAM">
           {"EKAM".split("").map((c, i) => (
@@ -239,5 +243,19 @@ export default function Opening() {
         </svg>
       </button>
     </div>
+  );
+}
+
+/* the dusk villa, wide or tall to suit the screen: one <picture>, so a phone downloads only the tall one */
+function Dusk({ index }: { index: number }) {
+  const common = { alt: "", fill: true, sizes: "100vw", priority: true } as const;
+  const tall = getImageProps({ ...common, src: DUSK.tall }).props.srcSet;
+  const { srcSet: wide, ...rest } = getImageProps({ ...common, src: DUSK.wide }).props;
+  return (
+    <picture>
+      <source media="(max-aspect-ratio: 9/10)" srcSet={tall} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+      <img {...rest} srcSet={wide} className={styles.shot} data-i={index} />
+    </picture>
   );
 }

@@ -105,7 +105,7 @@ function Sample({ o }: { o: Option }) {
       <div className={styles.site}>
         <header className={styles.bar}>
           <span className={styles.logo}>
-            <Image src={BRAND.mark} alt="" width={34} height={34} />
+            <Image src={BRAND.mark} alt="" width={66} height={34} />
             <span>
               <b>EKAM</b>
               <small>Signature Developments</small>
