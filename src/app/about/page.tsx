@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND, FOOTPRINT, LEADERS, REASONS, STORY } from "@/content/site";
+import TopBar from "@/components/TopBar";
 import WhatsApp from "@/components/WhatsApp";
 import styles from "./about.module.css";
 
@@ -25,34 +26,7 @@ const Arrow = () => (
 export default function AboutPage() {
   return (
     <div className={styles.page}>
-      <header className={styles.bar}>
-        <Link
-          href="/"
-          className={styles.logo}
-          aria-label={`${BRAND.legal}, home`}
-        >
-          <Image
-            src="/brand/ekam-emblem-md.webp"
-            alt=""
-            width={52}
-            height={52}
-          />
-          <span>
-            <b>EKAM</b>
-            <i>Signature Developments LLP</i>
-          </span>
-        </Link>
-        <nav className={styles.nav} aria-label="Pages">
-          <Link href="/">Home</Link>
-          <Link href="/about" aria-current="page">
-            About
-          </Link>
-          <Link href="/projects">Projects</Link>
-          <Link href="/#contact" className={styles.navCta}>
-            Enquire now
-          </Link>
-        </nav>
-      </header>
+      <TopBar current="about" />
 
       <main>
         <section className={styles.hero} aria-labelledby="about-title">

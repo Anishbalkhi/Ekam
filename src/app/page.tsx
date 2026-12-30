@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import OpenNow from "@/components/OpenNow";
+import TopBar from "@/components/TopBar";
 import SoundToggle from "@/components/SoundToggle";
 import WhatsApp from "@/components/WhatsApp";
 import Contact from "@/components/sections/Contact";
@@ -55,6 +56,7 @@ export default function Home() {
   return (
     <>
       <OpenNow />
+      <TopBar home />
       <main>
         {FLOW.map(({ kind, id }) => {
           const Section = SECTIONS[kind];

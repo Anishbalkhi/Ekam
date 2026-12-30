@@ -1,13 +1,9 @@
 import Image from "next/image";
-import PhoneMenu from "@/components/PhoneMenu";
-import { BRAND, FLOW } from "@/content/site";
+import { BRAND } from "@/content/site";
 import styles from "./Landing.module.css";
 
-/* the menu, from the page's flow: every chapter that has a menu name */
-const MENU = FLOW.filter((c) => c.menu && c.kind !== "landing");
-
 /*
-  The first view (stage 3 of the redesign, 30 Dec 2026): one large photograph, the top bar over it,
+  The first view (stage 3 of the redesign, 30 Dec 2026): one large photograph, the top bar over it (components/TopBar.tsx),
   the tagline and two ways on, to the developments and to the enquiry. It replaces the 3D house
   walk-through (sections/HeroHouse.tsx, kept for later). The photo is a stand-in until Ekam sends its own.
 */
@@ -24,26 +20,7 @@ export default function Landing({ id }: { id: string }) {
         />
       </div>
 
-      <header className={styles.bar}>
-        <a href={`#${id}`} className={styles.logo} aria-label={`${BRAND.legal}, back to the top`}>
-          <Image src="/brand/ekam-emblem-md.webp" alt="" width={46} height={46} />
-          <span>
-            <b>EKAM</b>
-            <i>Signature Developments LLP</i>
-          </span>
-        </a>
-        <nav className={styles.nav} aria-label="Sections">
-          {MENU.map((c) => (
-            <a key={c.id} href={`#${c.id}`}>
-              {c.menu}
-            </a>
-          ))}
-        </nav>
-        <a className={styles.enquire} href="#contact">
-          Enquire
-        </a>
-        <PhoneMenu items={MENU} />
-      </header>
+      <div className={styles.barSpace} aria-hidden="true" />
 
       <div className={styles.words}>
         <p className={styles.kicker}>

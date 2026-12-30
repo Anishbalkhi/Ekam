@@ -1,0 +1,313 @@
+/* The top bar of every page (components/TopBar.tsx, 30 Dec 2026) */
+.bar {
+  --bar-ink: #1f1d1b;
+  --bar-bg: rgb(251 249 246 / 0.97);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 36px);
+  padding: 14px clamp(18px, 3.6vw, 64px);
+  background: var(--bar-bg);
+  border-bottom: 1px solid rgb(31 29 27 / 0.08);
+  color: var(--bar-ink);
+  transition:
+    background 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    padding 0.4s ease,
+    transform 0.5s var(--ease);
+}
+
+/* on the home page: fixed over the first photograph, see-through and white until scrolled */
+.bar[data-home] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  padding-top: clamp(16px, 2vw, 26px);
+  padding-bottom: clamp(16px, 2vw, 26px);
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+}
+
+.bar[data-home][data-solid] {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: var(--bar-bg);
+  border-color: rgb(31 29 27 / 0.08);
+  color: var(--bar-ink);
+  box-shadow: 0 10px 30px -24px rgb(31 29 27 / 0.5);
+}
+
+.bar[data-away] {
+  transform: translateY(-100%);
+}
+
+/* ---------- logo ---------- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo b {
+  display: block;
+  font: 500 21px / 1 var(--brand);
+  letter-spacing: 0.2em;
+}
+
+.logo i {
+  display: block;
+  margin-top: 5px;
+  font: 500 9.5px / 1 var(--clean);
+  font-style: normal;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ---------- links ---------- */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 34px);
+  margin-left: auto;
+}
+
+.nav > a,
+.dropButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14.5px / 1 var(--clean);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* a fine champagne line drawn under a link on hover, and under the page the visitor is on */
+.nav > a::after,
+.dropButton::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+
+.nav > a:hover::after,
+.nav > a:focus-visible::after,
+.nav > a[aria-current]::after,
+.dropButton:hover::after,
+.dropButton:focus-visible::after,
+.dropButton[aria-expanded="true"]::after,
+.dropButton[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.dropButton svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  transition: transform 0.3s ease;
+}
+
+.dropButton[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.enquire {
+  padding: 12px 22px;
+  border: 1px solid currentColor;
+  color: inherit;
+  font: 500 14px / 1 var(--clean);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.enquire:hover,
+.enquire:focus-visible {
+  background: var(--bar-ink);
+  border-color: var(--bar-ink);
+  color: #fbf9f6;
+}
+
+.bar[data-home]:not([data-solid]) .enquire:hover,
+.bar[data-home]:not([data-solid]) .enquire:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: var(--bar-ink);
+}
+
+/* ---------- the developments panel ---------- */
+.drop {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: min(760px, 80vw);
+  padding: 28px 30px 22px;
+  background: #fbf9f6;
+  color: var(--bar-ink);
+  border: 1px solid rgb(31 29 27 / 0.08);
+  box-shadow: 0 30px 60px -30px rgb(31 29 27 / 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease),
+    visibility 0s 0.4s;
+}
+
+/* a bridge over the gap, so the panel stays open as the pointer moves down to it */
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  height: 16px;
+}
+
+.panel[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.groupName {
+  display: block;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gold);
+  color: inherit;
+  font: 500 17px / 1.2 var(--serif);
+  text-decoration: none;
+}
+
+.groupName span {
+  display: block;
+  margin-top: 6px;
+  font: 600 10.5px / 1 var(--clean);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.group ul {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.group li a {
+  display: block;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.group li b {
+  display: block;
+  font: 500 15px / 1.3 var(--clean);
+  transition: color 0.2s ease;
+}
+
+.group li small {
+  display: block;
+  margin-top: 3px;
+  font: 400 13px / 1.3 var(--clean);
+  color: #6b625c;
+}
+
+.group li a:hover b,
+.group li a:focus-visible b,
+.groupName:hover {
+  color: var(--gold-deep);
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  color: inherit;
+  font: 600 14px / 1 var(--clean);
+  text-decoration: none;
+}
+
+.all svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform 0.3s ease;
+}
+
+.all:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---------- phones and upright tablets: the Menu button in place of the links ---------- */
+@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+  .nav,
+  .enquire {
+    display: none;
+  }
+
+  .bar > :last-child {
+    margin-left: auto;
+  }
+
+  .logo img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .logo b {
+    font-size: 18px;
+  }
+
+  .logo i {
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .panel,
+  .panel[data-open] {
+    transition: none;
+  }
+}

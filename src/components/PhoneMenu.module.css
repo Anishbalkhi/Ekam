@@ -49,6 +49,15 @@
   width: 12px;
 }
 
+/* on a solid (light) top bar the button turns dark */
+:global([data-solid]) .button {
+  border-color: rgb(31 29 27 / 0.35);
+  background: transparent;
+  color: #1f1d1b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .button:focus-visible {
   outline: 2px solid #fbf9f6;
   outline-offset: 3px;
@@ -117,11 +126,11 @@
 .links {
   display: flex;
   flex-direction: column;
-  margin-top: clamp(24px, 6svh, 56px);
+  margin-top: clamp(16px, 4svh, 40px);
 }
 
 .links a {
-  padding: 16px 0;
+  padding: 13px 0;
   border-bottom: 1px solid rgb(134 107 94 / 0.28);
   color: #fbf9f6;
   font: 500 clamp(28px, 8.4vw, 36px) / 1.1 var(--serif);
@@ -143,6 +152,33 @@
 
 .links a:active {
   color: #e6d6b8;
+}
+
+/* the projects by kind, small, under the links */
+.devs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  padding-bottom: 20px;
+}
+
+.devKind {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 10.5px / 1.3 var(--clean);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c2a878;
+  text-decoration: none;
+}
+
+.devLink {
+  display: block;
+  padding: 5px 0;
+  font: 400 14px / 1.3 var(--clean);
+  color: rgb(251 249 246 / 0.86);
+  text-decoration: none;
 }
 
 .enquire {
