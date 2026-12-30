@@ -4,7 +4,7 @@ import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { OPENING, PROJECTS } from "@/content/site";
 import { mark } from "@/lib/boot";
-import { duck, hasTrack, markSeen, seenBefore, setSound } from "@/lib/sound";
+import { duck, markSeen, seenBefore } from "@/lib/sound";
 import styles from "./Opening.module.css";
 
 type Phase = "gate" | "film" | "out" | "gone";
@@ -20,12 +20,12 @@ const DUSK = { wide: "/photos/estate-evening.webp", tall: "/photos/foot-villa-ta
 const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
 
 /*
-  The opening (stage 5 of the redesign, 30 Dec 2026). The Ekam emblem and name come in on the
-  espresso ground; once the page behind is ready, "Enter with sound" and "Enter without sound"
-  show (a browser only allows sound after the visitor's own click). After Enter the first
-  photograph fades in, slowly moving, and Ekam's own lines (OPENING in content/site.ts) show one
-  by one, with the music, and the voiceover once its file is there (the music drops under the
-  voice). Skip is always there. Then the screen fades away onto the same photograph.
+  The opening (stage 5 of the redesign, 30 Dec 2026). Over the photograph the Ekam emblem and name
+  come in; a few seconds later Ekam's own lines (OPENING in content/site.ts) follow one by one, and
+  the voiceover once its file is there (the music drops under the voice). There is no Enter button
+  (removed 31 Dec 2026): it runs by itself, and since a browser plays sound only after the
+  visitor's own tap or click, the music starts on the first one (components/OpeningGate.tsx).
+  Skip is always there. Then the screen fades away.
   Before all that, the preloader: a small frame in the middle shows a photograph of each kind of
   Ekam's work in turn, named under it, while a counter runs from 0 to 100 with how far the page has
   loaded; at 100 the frame shows the first view's photograph and grows to fill the screen (31 Dec 2026).
@@ -37,12 +37,9 @@ export default function Opening() {
   const [phase, setPhase] = useState<Phase>("gate");
   const [ready, setReady] = useState(false);
   const [line, setLine] = useState(-1);
-  const [music, setMusic] = useState(false);
-  const [withSound, setWithSound] = useState(true); /* the switch under Enter: music on unless turned off */
   const voiceThere = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
   const timers = useRef<number[]>([]);
-  const first = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
 
@@ -71,6 +68,27 @@ export default function Opening() {
     later(1000, () => setPhase("gone"));
   }, []);
 
+  /* after the emblem: Ekam's lines, and the voice if the browser lets it play (only after a tap or click) */
+  const beginLines = useCallback(() => {
+    setPhase("film");
+    OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
+    const byTime = () => later(OPENING.length * 1000, finish);
+    if (!voiceThere.current) return byTime();
+    const a = new Audio(OPENING.voice);
+    voice.current = a;
+    a.addEventListener("ended", () => later(900, finish));
+    a.play().then(
+      () => {
+        duck(0.35);
+        later(60000, finish); // never hold the page longer than a minute
+      },
+      () => {
+        voice.current = null;
+        byTime();
+      },
+    );
+  }, [finish]);
+
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.stage === "revealed") {
@@ -83,7 +101,6 @@ export default function Opening() {
     root.dataset.stage = "opening";
     root.classList.add("lock");
     window.scrollTo(0, 0);
-    void hasTrack().then(setMusic);
     void fetch(OPENING.voice, { method: "HEAD" }).then(
       (r) => (voiceThere.current = r.ok && (r.headers.get("content-type") || "").startsWith("audio")),
       () => {},
@@ -132,11 +149,15 @@ export default function Opening() {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: the frame grows to the whole screen; then a returning visitor goes straight in, a first one gets Enter */
+      /* loaded: the frame grows to the whole screen; then a returning visitor goes straight in, a first one sees the emblem, then the lines */
       later(250, () => {
         if (el) el.dataset.loaded = "";
         if (again) later(1600, finish);
-        else later(1300, () => setReady(true));
+        else
+          later(1300, () => {
+            setReady(true);
+            later(3400, beginLines);
+          });
       });
     };
     frame = requestAnimationFrame(tick);
@@ -144,27 +165,8 @@ export default function Opening() {
       cancelAnimationFrame(frame);
       clear();
     };
-  }, [finish]);
+  }, [finish, beginLines]);
 
-  useEffect(() => {
-    if (ready) first.current?.focus({ preventScroll: true });
-  }, [ready]);
-
-  const enter = (withSound: boolean) => {
-    if (music) setSound(withSound);
-    setPhase("film");
-    OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
-    if (withSound && voiceThere.current) {
-      const a = new Audio(OPENING.voice);
-      voice.current = a;
-      duck(0.35);
-      a.addEventListener("ended", () => later(900, () => finish()));
-      void a.play().catch(() => later(OPENING.length * 1000, () => finish()));
-      later(60000, () => finish()); // never hold the page longer than a minute
-    } else {
-      later(OPENING.length * 1000, () => finish());
-    }
-  };
 
   if (phase === "gone") return null;
 
@@ -216,34 +218,6 @@ export default function Opening() {
           ))}
         </b>
         <i>Signature Developments</i>
-      </div>
-
-      {/* one Enter, and under it a switch for the music (a browser plays sound only after the visitor's own click) */}
-      <div className={styles.enter}>
-        <button ref={first} type="button" className={styles.primary} onClick={() => enter(music && withSound)} tabIndex={ready ? 0 : -1}>
-          <span>Enter</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 12h15M14 6l6 6-6 6" />
-          </svg>
-        </button>
-        {music && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={withSound}
-            className={styles.sound}
-            onClick={() => setWithSound((v) => !v)}
-            tabIndex={ready ? 0 : -1}
-          >
-            <span className={styles.bars} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-            {withSound ? "Sound on" : "Sound off"}
-          </button>
-        )}
       </div>
 
       <p className={styles.lines} aria-live="polite">
