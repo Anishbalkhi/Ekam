@@ -164,7 +164,7 @@ export default function Projects({ id }: { id: string }) {
   return (
     <section id={id} className={styles.projects} aria-labelledby={`${id}-title`}>
       <div className={styles.head} data-reveal>
-        <p className={styles.tag}>{PORTFOLIO.tag}</p>
+        <p className={`${styles.tag} eyebrow`}>{PORTFOLIO.tag}</p>
         <h2 id={`${id}-title`} className={styles.title}>
           {PORTFOLIO.title} <em>{PORTFOLIO.titleAccent}</em>
         </h2>

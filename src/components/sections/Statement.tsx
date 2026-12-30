@@ -41,7 +41,7 @@ export default function Statement({ id }: { id: string }) {
           <Image src={ABOUT.image} alt={ABOUT.alt} fill sizes="(max-width: 860px) 92vw, 50vw" />
         </div>
         <div className={styles.aboutWords}>
-          <p className={styles.tag}>({ABOUT.tag})</p>
+          <p className={`${styles.tag} eyebrow`}>{ABOUT.tag}</p>
           <p
             className={styles.statementText}
             style={{ "--n": WORDS.length } as React.CSSProperties}

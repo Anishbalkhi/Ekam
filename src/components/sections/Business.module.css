@@ -207,6 +207,15 @@
   color: var(--accent);
 }
 
+/* a centred label gets the champagne line on both sides */
+.reasonsTag::after {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+
 .reasonsTag img {
   width: 38px;
   height: 38px;

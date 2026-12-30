@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <PageFrame>
       <section className={styles.hero} aria-labelledby="missing-title">
-        <p className={styles.tag}>Page not found</p>
+        <p className={`${styles.tag} eyebrow`}>Page not found</p>
         <h1 id="missing-title">
           This page is not here. <em>The rest of Ekam is.</em>
         </h1>

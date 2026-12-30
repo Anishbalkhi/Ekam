@@ -142,3 +142,24 @@ html[data-reveal-on] [data-reveal-group] > * {
     transform: none;
   }
 }
+
+/* ---------- the small label over a heading, the same everywhere (31 Dec 2026) ----------
+   a short champagne line, then small spaced capitals. Add class "eyebrow" next to the element's own
+   class (that one keeps its place and spacing). On a dark ground or a photograph set --eyebrow-ink. */
+html .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 11.5px / 1.3 var(--clean);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--eyebrow-ink, var(--gold-deep));
+}
+
+html .eyebrow::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}

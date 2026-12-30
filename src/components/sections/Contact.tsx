@@ -96,7 +96,7 @@ export default function Contact({ id }: { id: string }) {
       </div>
 
       <div className={styles.talk} data-reveal>
-        <p className={styles.tag}>({ENQUIRE.tag})</p>
+        <p className={`${styles.tag} eyebrow`}>{ENQUIRE.tag}</p>
         <h2 id={`${id}-title`}>{ENQUIRE.title}</h2>
         <p className={styles.line}>{ENQUIRE.line}</p>
         {reach.length > 0 ? (

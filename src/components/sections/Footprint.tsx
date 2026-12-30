@@ -43,7 +43,7 @@ export default function Footprint({ id }: { id: string }) {
   return (
     <section ref={box} id={id} className={styles.footprint} aria-labelledby={`${id}-title`}>
       <div className={styles.footprintHead} data-reveal>
-        <p className={styles.tag}>({FOOTPRINT.tag})</p>
+        <p className={`${styles.tag} eyebrow`}>{FOOTPRINT.tag}</p>
         <h2 id={`${id}-title`}>{FOOTPRINT.title}</h2>
         <p className={styles.footprintLine}>{FOOTPRINT.line}</p>
       </div>

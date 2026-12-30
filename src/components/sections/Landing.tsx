@@ -5,15 +5,15 @@ import styles from "./Landing.module.css";
 /*
   The first view (stage 3 of the redesign, 30 Dec 2026): one large photograph, the top bar over it (components/TopBar.tsx),
   the tagline and two ways on, to the developments and to the enquiry. It replaces the 3D house
-  walk-through (sections/HeroHouse.tsx, kept for later). The photo is a stand-in until Ekam sends its own.
+  walk-through (sections/HeroHouse.tsx, kept for later). The photo (a pool villa, Pexels 10647324, 31 Dec 2026) is a stand-in until Ekam sends its own.
 */
 export default function Landing({ id }: { id: string }) {
   return (
     <section id={id} className={styles.landing} aria-label="Welcome">
       <div className={styles.photo}>
         <Image
-          src="/photos/sign-white-villa.webp"
-          alt="A white modern two-storey villa with large glass windows and a stepping-stone path up a green lawn."
+          src="/photos/landing-pool-villa.webp"
+          alt="A white modern two-storey villa with wide glass walls, palm trees, a timber deck and a long pool."
           fill
           priority
           sizes="100vw"
@@ -23,7 +23,7 @@ export default function Landing({ id }: { id: string }) {
       <div className={styles.barSpace} aria-hidden="true" />
 
       <div className={styles.words}>
-        <p className={styles.kicker}>
+        <p className={`${styles.kicker} eyebrow`}>
           {BRAND.full} · {BRAND.venture}
         </p>
         <h1>

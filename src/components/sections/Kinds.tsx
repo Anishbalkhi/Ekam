@@ -14,7 +14,7 @@ export default function Kinds({ id }: { id: string }) {
   return (
     <section id={id} className={styles.kinds} aria-labelledby={`${id}-title`}>
       <div className={styles.head} data-reveal>
-        <p className={styles.kicker}>What we build</p>
+        <p className={`${styles.kicker} eyebrow`}>What we build</p>
         <h2 id={`${id}-title`}>
           Residential, plotted, commercial
           <br />

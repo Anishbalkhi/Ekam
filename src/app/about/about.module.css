@@ -44,6 +44,20 @@
   color: var(--gold-text);
 }
 
+/* on the dark opening of the page the label is champagne, and centred over the centred title */
+.hero .kicker {
+  justify-content: center;
+  --eyebrow-ink: var(--gold);
+}
+
+.hero .kicker::after {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+
 .hero h1 {
   margin: 22px auto 0;
   max-width: 14ch;

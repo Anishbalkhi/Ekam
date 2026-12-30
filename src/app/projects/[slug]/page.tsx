@@ -75,7 +75,7 @@ export default async function ProjectPage({ params }: Props) {
           {p.quote ?? p.line}
         </p>
         <div>
-          <h2 id="highlights-title" className={styles.label}>
+          <h2 id="highlights-title" className={`${styles.label} eyebrow`}>
             Highlights
           </h2>
           <ul className={styles.highlights}>

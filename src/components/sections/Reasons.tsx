@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { BRAND, REASONS } from "@/content/site";
+import { REASONS } from "@/content/site";
 import styles from "./Business.module.css";
 
 /*
@@ -34,10 +34,7 @@ export default function Reasons({ id }: { id: string }) {
   return (
     <section id={id} className={styles.reasons} aria-labelledby={`${id}-title`}>
       <div className={styles.valuesHead} data-reveal>
-        <p className={styles.reasonsTag}>
-          <Image src={BRAND.mark} alt="" width={38} height={38} />
-          {REASONS.tag}
-        </p>
+        <p className={`${styles.reasonsTag} eyebrow`}>{REASONS.tag}</p>
         <h2 id={`${id}-title`}>
           {REASONS.title} <em>{REASONS.titleAccent}</em>
         </h2>

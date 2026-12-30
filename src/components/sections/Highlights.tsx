@@ -16,7 +16,7 @@ export default function Highlights({ id }: { id: string }) {
       aria-labelledby={`${id}-title`}
     >
       <h2 id={`${id}-title`} className={styles.highlightsHead}>
-        <span className={styles.tag}>({HIGHLIGHTS.tag})</span>
+        <span className={`${styles.tag} eyebrow`}>{HIGHLIGHTS.tag}</span>
         {HIGHLIGHTS.title}
       </h2>
       <ol className={styles.zig}>

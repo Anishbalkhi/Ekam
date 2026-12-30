@@ -30,13 +30,13 @@ export default function AboutPage() {
 
       <main>
         <section className={styles.hero} aria-labelledby="about-title">
-          <p className={styles.kicker}>{BRAND.venture}</p>
+          <p className={`${styles.kicker} eyebrow`}>{BRAND.venture}</p>
           <h1 id="about-title">{STORY.lead}</h1>
           <p className={styles.services}>{STORY.services}</p>
         </section>
 
         <section className={styles.story} aria-labelledby="story-title">
-          <h2 id="story-title" className={styles.label}>
+          <h2 id="story-title" className={`${styles.label} eyebrow`}>
             About us
           </h2>
           <div className={styles.storyText}>
@@ -50,11 +50,11 @@ export default function AboutPage() {
 
         <section className={styles.pair} aria-label="Vision and commitment">
           <div className={styles.card}>
-            <h2 className={styles.label}>Our vision</h2>
+            <h2 className={`${styles.label} eyebrow`}>Our vision</h2>
             <p className={styles.vision}>{STORY.vision}</p>
           </div>
           <div className={styles.card}>
-            <h2 className={styles.label}>Our commitment</h2>
+            <h2 className={`${styles.label} eyebrow`}>Our commitment</h2>
             {STORY.commitment.map((p, i) => (
               <p
                 key={i}
@@ -71,7 +71,7 @@ export default function AboutPage() {
         </section>
 
         <section className={styles.values} aria-labelledby="values-title">
-          <h2 id="values-title" className={styles.label}>
+          <h2 id="values-title" className={`${styles.label} eyebrow`}>
             {REASONS.tag}
           </h2>
           <ul>
@@ -89,7 +89,7 @@ export default function AboutPage() {
           className={styles.leaders}
           aria-labelledby="leadership-title"
         >
-          <h2 id="leadership-title" className={styles.label}>
+          <h2 id="leadership-title" className={`${styles.label} eyebrow`}>
             Our leadership
           </h2>
           {LEADERS.map((p) => (
@@ -122,7 +122,7 @@ export default function AboutPage() {
         </section>
 
         <section className={styles.where} aria-labelledby="where-title">
-          <h2 id="where-title" className={styles.label}>
+          <h2 id="where-title" className={`${styles.label} eyebrow`}>
             {FOOTPRINT.title}
           </h2>
           <p className={styles.places}>{FOOTPRINT.places.join("\u00a0· ")}</p>

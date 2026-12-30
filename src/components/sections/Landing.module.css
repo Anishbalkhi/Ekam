@@ -70,6 +70,7 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(255 255 255 / 0.82);
+  --eyebrow-ink: rgb(255 255 255 / 0.86);
 }
 
 .words h1 {

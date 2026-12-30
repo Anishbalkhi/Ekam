@@ -18,7 +18,7 @@ export default function ProjectsPage() {
   return (
     <PageFrame current="projects">
       <section className={styles.hero} aria-labelledby="projects-title">
-        <p className={styles.tag}>{PORTFOLIO.tag}</p>
+        <p className={`${styles.tag} eyebrow`}>{PORTFOLIO.tag}</p>
         <h1 id="projects-title">
           {PORTFOLIO.title} <em>{PORTFOLIO.titleAccent}</em>
         </h1>
