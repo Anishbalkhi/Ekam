@@ -7,7 +7,7 @@ import Cursor from "@/components/Cursor";
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
-/* Every heading: Marcellus, a calm carved serif (ivory and olive green, chosen 30 Dec 2026). */
+/* Every heading: Marcellus, a calm carved serif (ivory and terracotta, chosen 30 Dec 2026). */
 const serif = Marcellus({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
 /* The tagline on the loading screen: a fine italic, light beside the logo's lettering. */
 const fine = Cormorant_Garamond({ variable: "--font-fine", subsets: ["latin"], weight: ["500"], style: ["italic"] });

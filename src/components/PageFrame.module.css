@@ -10,7 +10,7 @@
 .foot {
   --ink: #faf6f1;
   --quiet: rgb(250 246 241 / 0.66);
-  --steel: #6f7553;
+  --steel: #a65a3f;
   color: var(--ink);
 }
 
@@ -24,7 +24,7 @@
   gap: 20px;
   padding: 14px var(--pad);
   background: rgb(45 41 38 / 0.96);
-  border-bottom: 1px solid rgb(111 117 83 / 0.14);
+  border-bottom: 1px solid rgb(166 90 63 / 0.14);
 }
 
 .logo {

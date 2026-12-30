@@ -20,8 +20,8 @@ import styles from "./Projects.module.css";
 const TONES: { bg: string; ink: string }[] = [
   { bg: "#ffffff", ink: "#2d2926" },
   { bg: "#2d2926", ink: "#faf6f1" },
-  { bg: "#646a4a", ink: "#ffffff" },
-  { bg: "#4f5539", ink: "#ffffff" },
+  { bg: "#984f36", ink: "#ffffff" },
+  { bg: "#7c3f2b", ink: "#ffffff" },
   { bg: "#544c47", ink: "#ffffff" },
   { bg: "#2d2926", ink: "#faf6f1" },
 ];

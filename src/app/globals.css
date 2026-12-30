@@ -5,11 +5,11 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  /* Ivory and olive green (option B on /style with an olive accent, chosen 30 Dec 2026). The names say gold from an earlier palette. */
+  /* Ivory and terracotta (option B on /style with a terracotta accent, chosen 30 Dec 2026). The names say gold from an earlier palette. */
   --logo-ink: #2d2926; /* warm charcoal: the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #646a4a; /* the olive, a step deeper: fine lines */
-  --gold-hi: #6f7553; /* the olive green: buttons and marks */
-  --gold-deep: #565c40; /* olive dark enough for small text on ivory */
+  --gold: #984f36; /* the terracotta, a step deeper: fine lines */
+  --gold-hi: #a65a3f; /* the terracotta: buttons and marks */
+  --gold-deep: #8a4630; /* terracotta dark enough for small text on ivory */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
   --page: #faf6f1;

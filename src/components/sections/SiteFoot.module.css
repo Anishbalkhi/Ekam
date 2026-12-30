@@ -4,7 +4,7 @@
   --mist: rgb(250 246 241 / 0.62);
   --line: rgb(250 246 241 / 0.14);
   --porcelain: #faf6f1;
-  --gold-hi: #6f7553;
+  --gold-hi: #a65a3f;
   position: relative;
   z-index: 2;
   padding: 32px var(--pad) max(28px, env(safe-area-inset-bottom));

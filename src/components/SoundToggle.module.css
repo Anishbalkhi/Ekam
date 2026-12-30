@@ -41,7 +41,7 @@
 
 .toggle:hover,
 .toggle:focus-visible {
-  background: #6f7553;
+  background: #a65a3f;
   padding-right: 13px;
 }
 
@@ -61,7 +61,7 @@
 
 .word em {
   font-style: normal;
-  color: #c9cdab;
+  color: #e3b8a5;
   transition: color 0.25s ease;
 }
 

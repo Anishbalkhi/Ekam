@@ -9,7 +9,7 @@
   font: 600 12px / 1.3 var(--clean);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #565c40;
+  color: #8a4630;
 }
 
 .hero h1 {
@@ -75,7 +75,7 @@
 }
 
 .crumbs a {
-  color: #565c40;
+  color: #8a4630;
   text-decoration: none;
 }
 
@@ -93,7 +93,7 @@
   margin: 22px auto 0;
   padding: clamp(28px, 4vw, 64px);
   overflow: hidden;
-  background: linear-gradient(150deg, #8e9470 0%, #5f6547 100%);
+  background: linear-gradient(150deg, #c08066 0%, #924c34 100%);
   color: #ffffff;
 }
 
@@ -205,7 +205,7 @@
 
 .quote em {
   font-style: normal;
-  color: #565c40;
+  color: #8a4630;
 }
 
 .label {
@@ -213,7 +213,7 @@
   font: 600 12px / 1.3 var(--clean);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #565c40;
+  color: #8a4630;
 }
 
 .highlights {
@@ -235,7 +235,7 @@
   width: 8px;
   height: 8px;
   margin-top: 0.6em;
-  background: #6f7553;
+  background: #a65a3f;
 }
 
 .rera {
@@ -308,7 +308,7 @@
 }
 
 .cta:hover {
-  background: #6f7553;
+  background: #a65a3f;
   color: #ffffff;
 }
 
@@ -323,7 +323,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #565c40;
+  color: #8a4630;
 }
 
 .allLink:hover {
