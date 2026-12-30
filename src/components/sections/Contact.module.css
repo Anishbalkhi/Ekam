@@ -2,8 +2,8 @@
 .contact {
   --ink: #2d2926;
   --quiet: #756c66;
-  --blue: #c28d74;
-  --blue-deep: #9b6a55;
+  --blue: #6f7553;
+  --blue-deep: #565c40;
   --line: rgb(45 41 38 / 0.22);
   --pad: clamp(18px, 3.2vw, 60px);
   --p: 0.5;

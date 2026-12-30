@@ -122,7 +122,7 @@
 
 .links a {
   padding: 16px 0;
-  border-bottom: 1px solid rgb(194 141 116 / 0.28);
+  border-bottom: 1px solid rgb(111 117 83 / 0.28);
   color: #faf6f1;
   font: 500 clamp(28px, 8.4vw, 36px) / 1.1 var(--serif);
   letter-spacing: -0.02em;
@@ -142,7 +142,7 @@
 }
 
 .links a:active {
-  color: #e0b8a3;
+  color: #c9cdab;
 }
 
 .enquire {

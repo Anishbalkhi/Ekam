@@ -17,7 +17,7 @@
   font: 600 12px / 1.3 var(--clean);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #9b6a55;
+  color: #565c40;
 }
 
 .title {
@@ -87,7 +87,7 @@
 }
 
 .panel:focus-visible {
-  outline: 2px solid #c28d74;
+  outline: 2px solid #6f7553;
   outline-offset: 4px;
 }
 
@@ -202,8 +202,8 @@
 }
 
 .all:hover {
-  background: #c28d74;
-  border-color: #c28d74;
+  background: #6f7553;
+  border-color: #6f7553;
   color: #ffffff;
 }
 
@@ -261,7 +261,7 @@
 
 .close:focus-visible,
 .view:focus-visible {
-  outline: 2px solid #c28d74;
+  outline: 2px solid #6f7553;
   outline-offset: 3px;
 }
 

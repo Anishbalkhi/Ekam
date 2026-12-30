@@ -180,7 +180,7 @@
 
 .seal {
   --load: 0;
-  --ground: #c28d74; /* the main theme steel blue (28 Dec 2026) */
+  --ground: #6f7553; /* the main theme steel blue (28 Dec 2026) */
   --gold: #ffffff; /* the pen: white lines on the blue sheet */
   --gold-hi: #ffffff; /* where the passing light catches the lines */
   --text-gold: #ffffff; /* the words */
