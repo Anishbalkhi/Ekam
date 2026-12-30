@@ -1,10 +1,10 @@
 /* ---------- the footer, minimal: one quiet row ---------- */
 .foot {
   --pad: clamp(20px, 4vw, 72px);
-  --mist: rgb(250 246 241 / 0.62);
-  --line: rgb(250 246 241 / 0.14);
-  --porcelain: #faf6f1;
-  --gold-hi: #2f3e55;
+  --mist: rgb(245 240 232 / 0.62);
+  --line: rgb(245 240 232 / 0.14);
+  --porcelain: #f5f0e8;
+  --gold-hi: #1c2c4c;
   position: relative;
   z-index: 2;
   padding: 32px var(--pad) max(28px, env(safe-area-inset-bottom));
@@ -51,7 +51,7 @@
 
 .bar a {
   position: relative;
-  color: rgb(250 246 241 / 0.84);
+  color: rgb(245 240 232 / 0.84);
   font: 400 14px / 1.4 var(--clean);
   text-decoration: none;
   transition: color 0.25s;

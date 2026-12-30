@@ -5,14 +5,14 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  /* Ivory and deep navy (option B on /style with a navy accent, chosen 30 Dec 2026). The names say gold from an earlier palette. */
-  --logo-ink: #2d2926; /* warm charcoal: the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #2a384d; /* the navy, a step deeper: fine lines */
-  --gold-hi: #2f3e55; /* the navy: buttons and marks */
-  --gold-deep: #283549; /* navy dark enough for small text on ivory */
+  /* Navy and gold on cream (chosen 30 Dec 2026). The names say gold from an earlier palette. */
+  --logo-ink: #1a2440; /* deep navy: the loading screen, the footer. The logo files used on it are see-through */
+  --gold: #b8964e; /* soft gold, used sparingly: fine lines and marks */
+  --gold-hi: #1c2c4c; /* navy: buttons and marks */
+  --gold-deep: #1c2c4c; /* navy for small text on cream */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #faf6f1;
+  --page: #f5f0e8;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -41,7 +41,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #6a625c var(--logo-ink);
+  scrollbar-color: #4a5568 var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -52,7 +52,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #faf6f1;
+  color: #f5f0e8;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;

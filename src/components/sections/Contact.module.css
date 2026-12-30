@@ -1,10 +1,10 @@
 /* the enquiry section (components/sections/Contact.tsx), after Realevate's contact page: white, charcoal words, steel blue marks */
 .contact {
-  --ink: #2d2926;
-  --quiet: #756c66;
-  --blue: #2f3e55;
-  --blue-deep: #283549;
-  --line: rgb(45 41 38 / 0.22);
+  --ink: #232b38;
+  --quiet: #5f6773;
+  --blue: #1c2c4c;
+  --blue-deep: #1c2c4c;
+  --line: rgb(35 43 56 / 0.22);
   --pad: clamp(18px, 3.2vw, 60px);
   --p: 0.5;
   color-scheme: light; /* form controls drawn light, though the site says dark for the browser bar */
@@ -18,7 +18,7 @@
   overflow: hidden;
   background: #ffffff;
   color: var(--ink);
-  border-top: 1px solid rgb(45 41 38 / 0.08);
+  border-top: 1px solid rgb(35 43 56 / 0.08);
 }
 
 /* the giant word up the left edge, read from the bottom up, sliding as the page scrolls */

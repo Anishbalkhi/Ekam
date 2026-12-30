@@ -9,7 +9,7 @@
   font: 600 12px / 1.3 var(--clean);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #283549;
+  color: #1c2c4c;
 }
 
 .hero h1 {
@@ -29,7 +29,7 @@
   max-width: 46ch;
   margin-top: 24px;
   font: 400 clamp(15px, 1.15vw, 18px) / 1.6 var(--clean);
-  color: #756c66;
+  color: #5f6773;
 }
 
 .group {
@@ -45,7 +45,7 @@
   gap: 16px;
   margin-bottom: 26px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgb(45 41 38 / 0.18);
+  border-bottom: 1px solid rgb(35 43 56 / 0.18);
   font: 500 clamp(22px, 2vw, 32px) / 1.1 var(--serif);
 }
 
@@ -53,7 +53,7 @@
   font: 500 12px var(--clean);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #756c66;
+  color: #5f6773;
 }
 
 .grid {
@@ -71,11 +71,11 @@
   margin: 0 auto;
   padding: 26px var(--pad) 0;
   font: 500 13px var(--clean);
-  color: #756c66;
+  color: #5f6773;
 }
 
 .crumbs a {
-  color: #283549;
+  color: #1c2c4c;
   text-decoration: none;
 }
 
@@ -93,7 +93,7 @@
   margin: 22px auto 0;
   padding: clamp(28px, 4vw, 64px);
   overflow: hidden;
-  background: linear-gradient(150deg, #5d6d86 0%, #2b3950 100%);
+  background: linear-gradient(150deg, #6b7b8d 0%, #24365a 100%);
   color: #ffffff;
 }
 
@@ -129,7 +129,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(to top, rgb(45 41 38 / 0.7), transparent 60%);
+  background: linear-gradient(to top, rgb(35 43 56 / 0.7), transparent 60%);
 }
 
 .bannerWords {
@@ -167,19 +167,19 @@
 
 .facts div {
   padding: clamp(26px, 4svh, 44px) clamp(16px, 2vw, 32px) clamp(26px, 4svh, 44px) 0;
-  border-bottom: 1px solid rgb(45 41 38 / 0.18);
+  border-bottom: 1px solid rgb(35 43 56 / 0.18);
 }
 
 .facts div + div {
   padding-left: clamp(16px, 2vw, 32px);
-  border-left: 1px solid rgb(45 41 38 / 0.18);
+  border-left: 1px solid rgb(35 43 56 / 0.18);
 }
 
 .facts dt {
   font: 500 12px / 1.3 var(--clean);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #756c66;
+  color: #5f6773;
 }
 
 .facts dd {
@@ -205,7 +205,7 @@
 
 .quote em {
   font-style: normal;
-  color: #283549;
+  color: #1c2c4c;
 }
 
 .label {
@@ -213,19 +213,19 @@
   font: 600 12px / 1.3 var(--clean);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #283549;
+  color: #1c2c4c;
 }
 
 .highlights {
   list-style: none;
-  border-top: 1px solid rgb(45 41 38 / 0.18);
+  border-top: 1px solid rgb(35 43 56 / 0.18);
 }
 
 .highlights li {
   display: flex;
   gap: 16px;
   padding: 18px 0;
-  border-bottom: 1px solid rgb(45 41 38 / 0.18);
+  border-bottom: 1px solid rgb(35 43 56 / 0.18);
   font: 400 clamp(16px, 1.2vw, 19px) / 1.5 var(--clean);
 }
 
@@ -235,14 +235,14 @@
   width: 8px;
   height: 8px;
   margin-top: 0.6em;
-  background: #2f3e55;
+  background: #1c2c4c;
 }
 
 .rera {
   margin-top: 28px;
   font: 500 13px / 1.5 var(--clean);
   letter-spacing: 0.06em;
-  color: #756c66;
+  color: #5f6773;
 }
 
 .gallery {
@@ -269,8 +269,8 @@
   justify-items: center;
   gap: 28px;
   padding: clamp(80px, 13svh, 150px) var(--pad);
-  background: #2d2926;
-  color: #faf6f1;
+  background: #232b38;
+  color: #f5f0e8;
   text-align: center;
 }
 
@@ -288,12 +288,12 @@
   min-height: 52px;
   padding: 0 34px;
   border-radius: 999px;
-  background: #faf6f1;
+  background: #f5f0e8;
   font: 600 13px / 1 var(--clean);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #2d2926;
+  color: #232b38;
   transition:
     background 0.25s ease,
     color 0.25s ease;
@@ -308,7 +308,7 @@
 }
 
 .cta:hover {
-  background: #2f3e55;
+  background: #1c2c4c;
   color: #ffffff;
 }
 
@@ -323,7 +323,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #283549;
+  color: #1c2c4c;
 }
 
 .allLink:hover {
@@ -355,6 +355,6 @@
 
   .facts div:nth-child(even) {
     padding-left: 16px;
-    border-left: 1px solid rgb(45 41 38 / 0.18);
+    border-left: 1px solid rgb(35 43 56 / 0.18);
   }
 }

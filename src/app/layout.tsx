@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2d2926", // the warm charcoal of the loading sheet, the first thing a phone shows
+  themeColor: "#1a2440", // the deep navy of the loading sheet, the first thing a phone shows
   colorScheme: "dark",
   viewportFit: "cover", // lets the page keep clear of a phone's home bar
 };
