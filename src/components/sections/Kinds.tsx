@@ -13,7 +13,7 @@ const KINDS: ProjectKind[] = ["Residential", "Plotted", "Commercial & industrial
 export default function Kinds({ id }: { id: string }) {
   return (
     <section id={id} className={styles.kinds} aria-labelledby={`${id}-title`}>
-      <div className={styles.head}>
+      <div className={styles.head} data-reveal>
         <p className={styles.kicker}>What we build</p>
         <h2 id={`${id}-title`}>
           Residential, plotted, commercial
@@ -21,7 +21,7 @@ export default function Kinds({ id }: { id: string }) {
           and industrial developments.
         </h2>
       </div>
-      <ul className={styles.tiles}>
+      <ul className={styles.tiles} data-reveal-group>
         {KINDS.map((k) => {
           const list = PROJECTS.filter((p) => p.kind === k);
           if (!list.length) return null;

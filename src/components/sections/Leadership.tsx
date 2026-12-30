@@ -18,7 +18,7 @@ export default function Leadership({ id }: { id: string }) {
   useScrub(box, undefined, "pass");
   return (
     <section ref={box} id={id} className={styles.leadership} aria-labelledby={`${id}-title`}>
-      <div className={styles.leadershipHead}>
+      <div className={styles.leadershipHead} data-reveal>
         <p className={styles.tag}>({LEADERSHIP.tag})</p>
         <h2 id={`${id}-title`}>{LEADERSHIP.title}</h2>
       </div>

@@ -119,3 +119,26 @@ button {
 :where(h1, h2, h3, blockquote) {
   letter-spacing: -0.025em;
 }
+
+/* ---------- the gentle reveal (components/Reveal.tsx, stage 6 of the redesign) ---------- */
+html[data-reveal-on] [data-reveal]:not([data-revealed]),
+html[data-reveal-on] [data-reveal-group] > :not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+html[data-reveal-on] [data-reveal],
+html[data-reveal-on] [data-reveal-group] > * {
+  transition:
+    opacity 0.9s var(--ease),
+    transform 1.1s var(--ease);
+  transition-delay: calc(var(--reveal-i, 0) * 0.12s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-reveal-on] [data-reveal]:not([data-revealed]),
+  html[data-reveal-on] [data-reveal-group] > :not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+}

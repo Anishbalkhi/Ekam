@@ -319,6 +319,22 @@
   transform: none;
 }
 
+/* on a mouse, the photo moves in a little and a champagne line draws over the words (stage 6) */
+@media (hover: hover) {
+  .value[data-in]:hover .valuePic img {
+    transform: scale(1.05);
+  }
+
+  .valueWords p {
+    background: linear-gradient(var(--gold), var(--gold)) left top / 0 1px no-repeat;
+    transition: background-size 0.8s var(--ease);
+  }
+
+  .value:hover .valueWords p {
+    background-size: 100% 1px;
+  }
+}
+
 /* ---------- Highlights: numbered entries stepping from side to side ---------- */
 .highlights {
   padding: clamp(100px, 16svh, 180px) var(--pad) clamp(80px, 12svh, 140px);

@@ -33,7 +33,7 @@ export default function Reasons({ id }: { id: string }) {
   }, []);
   return (
     <section id={id} className={styles.reasons} aria-labelledby={`${id}-title`}>
-      <div className={styles.valuesHead}>
+      <div className={styles.valuesHead} data-reveal>
         <p className={styles.reasonsTag}>
           <Image src={BRAND.mark} alt="" width={38} height={38} />
           {REASONS.tag}

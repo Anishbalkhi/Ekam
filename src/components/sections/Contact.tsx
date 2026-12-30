@@ -95,7 +95,7 @@ export default function Contact({ id }: { id: string }) {
         </span>
       </div>
 
-      <div className={styles.talk}>
+      <div className={styles.talk} data-reveal>
         <p className={styles.tag}>({ENQUIRE.tag})</p>
         <h2 id={`${id}-title`}>{ENQUIRE.title}</h2>
         <p className={styles.line}>{ENQUIRE.line}</p>

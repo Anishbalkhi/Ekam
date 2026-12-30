@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import Opening from "@/components/Opening";
 import OpeningGate from "@/components/OpeningGate";
+import Reveal from "@/components/Reveal";
 import TopBar from "@/components/TopBar";
 import SoundToggle from "@/components/SoundToggle";
 import WhatsApp from "@/components/WhatsApp";
@@ -59,6 +60,7 @@ export default function Home() {
     <>
       <Opening />
       <OpeningGate />
+      <Reveal />
       <TopBar home />
       <main>
         {FLOW.map(({ kind, id }) => {
