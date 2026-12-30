@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { OPENING } from "@/content/site";
 import { mark } from "@/lib/boot";
 import { duck, hasTrack, markSeen, seenBefore, setSound } from "@/lib/sound";
@@ -29,6 +29,8 @@ export default function Opening() {
   const voice = useRef<HTMLAudioElement | null>(null);
   const timers = useRef<number[]>([]);
   const first = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [exit, setExit] = useState<"fade" | "lift">("fade");
 
   const clear = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -38,8 +40,9 @@ export default function Opening() {
     timers.current.push(window.setTimeout(fn, ms));
   };
 
-  const finish = useCallback(() => {
+  const finish = useCallback((how: "fade" | "lift" = "fade") => {
     clear();
+    setExit(how);
     const root = document.documentElement;
     setPhase("out");
     root.classList.remove("lock");
@@ -52,7 +55,7 @@ export default function Opening() {
       voice.current = null;
     }
     duck(1);
-    later(1000, () => setPhase("gone"));
+    later(how === "lift" ? 1300 : 1000, () => setPhase("gone"));
   }, []);
 
   useEffect(() => {
@@ -72,12 +75,45 @@ export default function Opening() {
       (r) => (voiceThere.current = r.ok && (r.headers.get("content-type") || "").startsWith("audio")),
       () => {},
     );
-    if (seenBefore()) {
-      later(1200, finish);
-      return clear;
-    }
-    later(1500, () => setReady(true));
-    return clear;
+    /*
+      The preloader: how far the page has loaded (the fonts, the first photograph, the whole page),
+      shown as the emblem filling with gold from the bottom and the champagne line drawing across
+      (--load, 0 to 1, written straight onto the screen's style). It never runs faster than 1.8 s, so
+      it reads as a moment rather than a flicker, and never waits longer than 7 s.
+    */
+    const again = seenBefore();
+    const done = { fonts: false, photo: false, page: false };
+    void document.fonts?.ready.then(() => (done.fonts = true));
+    const photo = () => {
+      const img = document.querySelector<HTMLImageElement>("#top img");
+      return !img || (img.complete && img.naturalWidth > 0);
+    };
+    const page = () => document.readyState === "complete";
+    const start = performance.now();
+    let shown = 0;
+    let frame = 0;
+    const tick = (now: number) => {
+      done.photo ||= photo();
+      done.page ||= page();
+      const t = (now - start) / 1000;
+      const loaded = t > 7 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page)) / 3;
+      const target = Math.min(loaded, t / 1.8);
+      shown += (target - shown) * 0.08;
+      if (target >= 1 && shown > 0.995) shown = 1;
+      box.current?.style.setProperty("--load", shown.toFixed(4));
+      if (shown < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      /* loaded: a returning visitor goes straight in, a first one gets the Enter buttons */
+      if (again) later(450, () => finish("lift"));
+      else later(250, () => setReady(true));
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      clear();
+    };
   }, [finish]);
 
   useEffect(() => {
@@ -92,11 +128,11 @@ export default function Opening() {
       const a = new Audio(OPENING.voice);
       voice.current = a;
       duck(0.35);
-      a.addEventListener("ended", () => later(900, finish));
-      void a.play().catch(() => later(OPENING.length * 1000, finish));
-      later(60000, finish); // never hold the page longer than a minute
+      a.addEventListener("ended", () => later(900, () => finish()));
+      void a.play().catch(() => later(OPENING.length * 1000, () => finish()));
+      later(60000, () => finish()); // never hold the page longer than a minute
     } else {
-      later(OPENING.length * 1000, finish);
+      later(OPENING.length * 1000, () => finish());
     }
   };
 
@@ -105,7 +141,9 @@ export default function Opening() {
   return (
     <div
       className={styles.opening}
+      ref={box}
       data-phase={phase}
+      data-exit={exit}
       data-ready={ready ? "" : undefined}
       role="dialog"
       aria-modal="true"
@@ -116,9 +154,18 @@ export default function Opening() {
       </div>
 
       <div className={styles.mark}>
-        <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} priority />
+        <span className={styles.emblem}>
+          <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} priority className={styles.ghost} />
+          <Image src="/brand/ekam-emblem-md.webp" alt="" width={92} height={92} priority className={styles.gold} />
+        </span>
         <span className={styles.rule} />
-        <b>EKAM</b>
+        <b aria-label="EKAM">
+          {"EKAM".split("").map((c, i) => (
+            <span key={i} style={{ "--l": i } as CSSProperties} aria-hidden="true">
+              {c}
+            </span>
+          ))}
+        </b>
         <i>Signature Developments</i>
       </div>
 
@@ -141,7 +188,7 @@ export default function Opening() {
         ))}
       </p>
 
-      <button type="button" className={styles.skip} onClick={finish} tabIndex={phase === "film" ? 0 : -1}>
+      <button type="button" className={styles.skip} onClick={() => finish()} tabIndex={phase === "film" ? 0 : -1}>
         Skip
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6" />
