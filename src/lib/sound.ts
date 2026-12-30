@@ -22,6 +22,7 @@ let gain: GainNode | null = null;
 let meter: AnalyserNode | null = null;
 let meterData: Uint8Array<ArrayBuffer> | null = null;
 let on = false;
+let level = 1; // the share of the full volume: lowered under the opening's voice (duck)
 let stopAt = 0;
 const listeners = new Set<() => void>();
 
@@ -122,6 +123,12 @@ function fade(to: number, seconds: number) {
   }
 }
 
+/* lower the music under the opening's voice (to 0.35, say), and bring it back (1) */
+export function duck(to: number) {
+  level = to;
+  if (on) fade(VOLUME * level, 1);
+}
+
 /* turn the music on (it fades in) or off (it fades out), and remember the choice */
 export function setSound(want: boolean) {
   on = want;
@@ -134,7 +141,7 @@ export function setSound(want: boolean) {
     ensure();
     void ctx?.resume();
     audio!.play().then(
-      () => fade(VOLUME, 1.5),
+      () => fade(VOLUME * level, 1.5),
       () => {
         on = false; // the browser said no (no tap yet): show it as off
         tell();

@@ -4,9 +4,9 @@ import { useEffect } from "react";
 import { hasTrack, markSeen, savedSoundOn, setSound, soundOn } from "@/lib/sound";
 
 /*
-  The opening has no Enter button any more (removed 28 Dec 2026): components/Intro.tsx opens the
-  page by itself a moment after the house is drawn. Music is still on by default, but a browser
-  only allows sound after the visitor's own tap, click or key, so it starts on the first one
+  For a visitor who has been in before, the opening (components/Opening.tsx) shows only the emblem
+  and opens by itself. Music is still on by default, but a browser only allows sound after the
+  visitor's own tap, click or key, so it starts on the first one
   (unless the visitor turned it off with the music tab on the right edge, components/SoundToggle.tsx).
 */
 export default function OpeningGate() {

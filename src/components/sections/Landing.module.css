@@ -152,6 +152,12 @@
   }
 }
 
+/* the photograph's settle and the words wait until the opening has gone */
+:global(html:not([data-stage="revealed"])) .photo img,
+:global(html:not([data-stage="revealed"])) .words {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo img,
   .words {

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
-import OpenNow from "@/components/OpenNow";
+import Opening from "@/components/Opening";
+import OpeningGate from "@/components/OpeningGate";
 import TopBar from "@/components/TopBar";
 import SoundToggle from "@/components/SoundToggle";
 import WhatsApp from "@/components/WhatsApp";
@@ -31,8 +32,9 @@ import { FLOW, type SectionKind } from "@/content/site";
   Since 30 Dec 2026 the page opens on a photograph (sections/Landing.tsx)
   instead of the 3D house; the house walk-through, the room tour, the moving
   tagline and the quote are still mapped here but out of FLOW, kept for later.
-  The new opening (logo, music and voice) is stage 5 of the redesign; until
-  then the page opens straight away (components/OpenNow.tsx).
+  The opening (components/Opening.tsx) shows the emblem, Enter with or
+  without sound, then Ekam's lines with the music; on later visits the
+  music starts on the first tap (components/OpeningGate.tsx).
 */
 const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
   landing: Landing,
@@ -55,7 +57,8 @@ const SECTIONS: Record<SectionKind, ComponentType<{ id: string }>> = {
 export default function Home() {
   return (
     <>
-      <OpenNow />
+      <Opening />
+      <OpeningGate />
       <TopBar home />
       <main>
         {FLOW.map(({ kind, id }) => {

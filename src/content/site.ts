@@ -58,6 +58,24 @@ export const FLOW: Chapter[] = [
   { kind: "contact", id: "contact" }, // no menu name: the top bar's "Enquire" button already leads here
 ];
 
+/**
+ * The opening (components/Opening.tsx, stage 5 of the redesign, 30 Dec 2026): the logo, an Enter button, then
+ * these lines one by one over a slow photograph, with the music, and the voice once there is one. Every line is
+ * Ekam's own words from elsewhere on the site; change them here. at: when the line shows, in seconds after Enter.
+ */
+export const OPENING = {
+  /** the voiceover: not there yet. Until Ekam approves a script and a voice, the opening runs with the music and the lines alone; put the file here and it plays */
+  voice: "/audio/voiceover.mp3",
+  lines: [
+    { text: "Vision. Development. Execution.", at: 0.8 },
+    { text: "Residential, plotted, commercial and industrial developments.", at: 4.2 },
+    { text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.", at: 7.8 },
+    { text: "Building Landmarks. Creating Legacies.", at: 12.4 },
+  ],
+  /** seconds from Enter to the page, when there is no voice (with a voice the page opens when it ends) */
+  length: 16,
+};
+
 export const BRAND = {
   /** the short name */
   short: "Ekam Signature",
