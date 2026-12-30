@@ -5,14 +5,14 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  /* Navy and gold on cream (chosen 30 Dec 2026). The names say gold from an earlier palette. */
-  --logo-ink: #1a2440; /* deep navy: the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #b8964e; /* soft gold, used sparingly: fine lines and marks */
-  --gold-hi: #1c2c4c; /* navy: buttons and marks */
-  --gold-deep: #1c2c4c; /* navy for small text on cream */
+  /* Warm white, near-black, clay taupe and champagne (30 Dec 2026): inspired by the client's reference sites, in Ekam's own shades. The names say gold from an earlier palette. */
+  --logo-ink: #2a2522; /* espresso: the loading screen, the footer. The logo files used on it are see-through */
+  --gold: #c2a878; /* champagne, used sparingly: fine lines and marks */
+  --gold-hi: #866b5e; /* clay taupe: buttons and marks */
+  --gold-deep: #866b5e; /* clay taupe for small text on warm white */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #f5f0e8;
+  --page: #fbf9f6;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -41,7 +41,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #4a5568 var(--logo-ink);
+  scrollbar-color: #6a625c var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -52,7 +52,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #f5f0e8;
+  color: #fbf9f6;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;

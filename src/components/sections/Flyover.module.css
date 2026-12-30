@@ -7,7 +7,7 @@
   --p: 0;
   --in: 1; /* set by the 3D picture as the section comes in; with no picture there is no cloud */
   --cream: #efe2b6;
-  --porcelain: #f5f0e8;
+  --porcelain: #fbf9f6;
   position: relative;
   height: 640vh;
   height: 640svh;

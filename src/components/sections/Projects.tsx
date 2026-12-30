@@ -18,12 +18,12 @@ import styles from "./Projects.module.css";
 
 /* each panel's ground and words, in the deck's order; the site's charcoal, steel blues and white */
 const TONES: { bg: string; ink: string }[] = [
-  { bg: "#ffffff", ink: "#232b38" },
-  { bg: "#232b38", ink: "#f5f0e8" },
-  { bg: "#b8964e", ink: "#ffffff" },
-  { bg: "#142038", ink: "#ffffff" },
-  { bg: "#3a4352", ink: "#ffffff" },
-  { bg: "#232b38", ink: "#f5f0e8" },
+  { bg: "#ffffff", ink: "#1f1d1b" },
+  { bg: "#1f1d1b", ink: "#fbf9f6" },
+  { bg: "#c2a878", ink: "#1f1d1b" },
+  { bg: "#5e4a40", ink: "#ffffff" },
+  { bg: "#4a4440", ink: "#ffffff" },
+  { bg: "#1f1d1b", ink: "#fbf9f6" },
 ];
 
 const tone = (i: number) => TONES[i % TONES.length];

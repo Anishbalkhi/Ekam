@@ -2,15 +2,15 @@
 .page {
   --pad: clamp(18px, 4vw, 72px);
   min-height: 100vh;
-  background: #f5f0e8;
-  color: #232b38;
+  background: #fbf9f6;
+  color: #1f1d1b;
 }
 
 .bar,
 .foot {
-  --ink: #f5f0e8;
-  --quiet: rgb(245 240 232 / 0.66);
-  --steel: #1c2c4c;
+  --ink: #fbf9f6;
+  --quiet: rgb(251 249 246 / 0.66);
+  --steel: #866b5e;
   color: var(--ink);
 }
 
@@ -23,8 +23,8 @@
   justify-content: space-between;
   gap: 20px;
   padding: 14px var(--pad);
-  background: rgb(35 43 56 / 0.96);
-  border-bottom: 1px solid rgb(28 44 76 / 0.14);
+  background: rgb(31 29 27 / 0.96);
+  border-bottom: 1px solid rgb(134 107 94 / 0.14);
 }
 
 .logo {
@@ -87,7 +87,7 @@
 
 .nav .navCta:hover {
   background: var(--steel);
-  color: #232b38;
+  color: #1f1d1b;
 }
 
 .foot {
@@ -96,7 +96,7 @@
   gap: 16px;
   padding: 26px var(--pad);
   padding-right: max(var(--pad), 92px); /* clear of the WhatsApp button in the corner */
-  background: #232b38;
+  background: #1f1d1b;
   font: 400 13px var(--clean);
   color: var(--quiet);
 }
