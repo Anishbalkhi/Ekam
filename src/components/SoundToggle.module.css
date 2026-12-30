@@ -12,7 +12,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-right: 0;
   border-radius: 0;
-  background: rgba(42, 45, 42, 0.9);
+  background: rgb(45 41 38 / 0.9);
   color: #ffffff;
   cursor: pointer;
   transform: translateY(-50%) translateX(100%);
@@ -41,7 +41,7 @@
 
 .toggle:hover,
 .toggle:focus-visible {
-  background: #609aae;
+  background: #c28d74;
   padding-right: 13px;
 }
 
@@ -61,7 +61,7 @@
 
 .word em {
   font-style: normal;
-  color: #8fbccc;
+  color: #e0b8a3;
   transition: color 0.25s ease;
 }
 

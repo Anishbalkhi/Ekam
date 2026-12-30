@@ -1,10 +1,10 @@
 /* a project card (components/ProjectCard.tsx): square corners, steel blue, light grey and charcoal */
 .card {
-  --ink: #2a2d2a;
-  --quiet: #6b6e6b;
-  --steel: #609aae;
-  --steel-deep: #4a7d8f;
-  --line: rgba(42, 45, 42, 0.14);
+  --ink: #2d2926;
+  --quiet: #756c66;
+  --steel: #c28d74;
+  --steel-deep: #9b6a55;
+  --line: rgb(45 41 38 / 0.14);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -32,7 +32,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: linear-gradient(150deg, #6fa6b9 0%, #4f8597 100%);
+  background: linear-gradient(150deg, #d4a48d 0%, #a8735c 100%);
 }
 
 .plate::after {
@@ -94,7 +94,7 @@
 
 .plate[data-photo] .kind {
   padding: 6px 10px;
-  background: rgba(42, 45, 42, 0.72);
+  background: rgb(45 41 38 / 0.72);
 }
 
 /* the words under the picture */

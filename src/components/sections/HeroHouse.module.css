@@ -14,8 +14,8 @@
 */
 .hero {
   --p: 0;
-  --cream: #f6f6f6; /* the big word, the script word, words on the dark panels */
-  --panel: rgba(42, 45, 42, 0.9); /* the site's navy, for cards */
+  --cream: #faf6f1; /* the big word, the script word, words on the dark panels */
+  --panel: rgb(45 41 38 / 0.9); /* the site's navy, for cards */
   --chip: rgba(
     19,
     14,
@@ -28,8 +28,8 @@
     rgba(31, 33, 31, 0.84) 100%
   ); /* warm frosted glass, where the browser can blur */
   --glass-line: rgba(239, 226, 182, 0.16);
-  --porcelain: #f6f6f6; /* the rooms' words and the controls over the picture */
-  --mist: rgba(246, 246, 246, 0.78); /* quieter words */
+  --porcelain: #faf6f1; /* the rooms' words and the controls over the picture */
+  --mist: rgb(250 246 241 / 0.78); /* quieter words */
   --sage: #b7c4a1; /* the one accent: rules, the active step, the walk-on line */
   --pad: clamp(18px, 3.2vw, 60px);
   --low: clamp(
@@ -180,7 +180,7 @@
 
 .seal {
   --load: 0;
-  --ground: #609aae; /* the main theme steel blue (28 Dec 2026) */
+  --ground: #c28d74; /* the main theme steel blue (28 Dec 2026) */
   --gold: #ffffff; /* the pen: white lines on the blue sheet */
   --gold-hi: #ffffff; /* where the passing light catches the lines */
   --text-gold: #ffffff; /* the words */
@@ -377,7 +377,7 @@
 
 /* the same light on the lit house itself, softly */
 .drawShine .shineGlow {
-  fill: #f2f8fa;
+  fill: #fbf7f2;
   stroke: none;
   opacity: 0.3;
 }
@@ -683,7 +683,7 @@
   padding: 0 clamp(6px, 0.6vw, 10px);
   border: 0;
   background: none;
-  color: rgba(246, 246, 246, 0.92); /* brighter than --mist: it sits over the pale sky */
+  color: rgb(250 246 241 / 0.92); /* brighter than --mist: it sits over the pale sky */
   font: 500 clamp(13.5px, 0.98vw, 15px) / 1 var(--clean);
   letter-spacing: 0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 14px rgba(0, 0, 0, 0.55);
@@ -792,7 +792,7 @@
   border-radius: 999px;
   background: var(--porcelain);
   box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
-  color: #2a2d2a;
+  color: #2d2926;
   font: 600 clamp(13.5px, 0.98vw, 15px) / 1 var(--clean);
   text-decoration: none;
   white-space: nowrap;

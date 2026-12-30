@@ -6,17 +6,17 @@
   ones near it are darkened by --dim.
 */
 .rooms {
-  --ink: #2a2d2a; /* the site's navy */
-  --porcelain: #f6f6f6;
-  --gold: #609aae;
-  --paper: #609aae; /* the words side: the main theme steel blue */
-  --paper-ink: #ffffff;
-  --paper-quiet: rgba(255, 255, 255, 0.82);
-  --bronze: #598ea1;
+  --ink: #2d2926; /* the site's navy */
+  --porcelain: #faf6f1;
+  --gold: #c28d74;
+  --paper: #f1e8df; /* the words side: warm sand */
+  --paper-ink: #2d2926;
+  --paper-quiet: #6e655f;
+  --bronze: #b8836b;
   position: relative;
   height: 380vh;
   height: 380svh;
-  background: #dfe6ea; /* a light steel grey behind the rolling boxes (it was charcoal, which flashed dark at the edges as they turned) */
+  background: #efe6dc; /* a light warm sand behind the rolling boxes (it was charcoal, which flashed dark at the edges as they turned) */
   color: var(--porcelain);
 }
 
@@ -30,7 +30,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   /* a soft steel-blue glow rising from the foot of the screen */
-  background: radial-gradient(circle at 50% 108%, rgba(96, 154, 174, 0.34) 0, rgba(96, 154, 174, 0.1) 34%, #dfe6ea 72%);
+  background: radial-gradient(circle at 50% 108%, rgb(194 141 116 / 0.34) 0, rgb(194 141 116 / 0.1) 34%, #efe6dc 72%);
 }
 
 .rolls {
@@ -53,7 +53,7 @@
   margin: 0;
   overflow: hidden;
   backface-visibility: hidden;
-  background: #dfe6ea;
+  background: #efe6dc;
   /* the left box rolls down, so its faces go round the other way to the right box's */
   transform: rotateX(calc(var(--i) * -90deg)) translateZ(var(--d));
 }
@@ -82,7 +82,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(ellipse 58% 22% at 50% 50%, rgba(42, 45, 42, 0.32), transparent 72%);
+  background: radial-gradient(ellipse 58% 22% at 50% 50%, rgb(45 41 38 / 0.32), transparent 72%);
 }
 
 .photo figcaption {
@@ -107,12 +107,12 @@
   justify-content: center;
   padding: 24px clamp(24px, 4vw, 72px);
   text-align: center;
-  background: radial-gradient(circle at 50% 38%, #6fa6b9 0, var(--paper) 62%, #4f8597 100%);
+  background: radial-gradient(circle at 50% 38%, #d4a48d 0, var(--paper) 62%, #a8735c 100%);
   color: var(--paper-ink);
 }
 
 .words .face::after {
-  background: #3f6f80; /* a face rolling away darkens a little */
+  background: #d9c9ba; /* a face rolling away darkens a little */
 }
 
 /* the picture in a square-cornered frame with a white line round it (no rounded corners, never an arch) */

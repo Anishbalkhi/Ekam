@@ -11,12 +11,12 @@
     gap: 10px;
     height: 42px;
     padding: 0 16px 0 18px;
-    border: 1px solid rgba(246, 246, 246, 0.5);
+    border: 1px solid rgb(250 246 241 / 0.5);
     border-radius: 999px;
     background: rgba(31, 33, 31, 0.28);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    color: #f6f6f6;
+    color: #faf6f1;
     font: 600 14px / 1 var(--clean);
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -50,7 +50,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid #f6f6f6;
+  outline: 2px solid #faf6f1;
   outline-offset: 3px;
 }
 
@@ -62,8 +62,8 @@
   display: flex;
   flex-direction: column;
   padding: max(14px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-  background: #2a2d2a;
-  color: #f6f6f6;
+  background: #2d2926;
+  color: #faf6f1;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-12px);
@@ -99,7 +99,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(246, 246, 246, 0.3);
+  border: 1px solid rgb(250 246 241 / 0.3);
   border-radius: 50%;
   background: none;
   color: inherit;
@@ -122,8 +122,8 @@
 
 .links a {
   padding: 16px 0;
-  border-bottom: 1px solid rgba(96, 154, 174, 0.28);
-  color: #f6f6f6;
+  border-bottom: 1px solid rgb(194 141 116 / 0.28);
+  color: #faf6f1;
   font: 500 clamp(28px, 8.4vw, 36px) / 1.1 var(--serif);
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -142,7 +142,7 @@
 }
 
 .links a:active {
-  color: #8fbccc;
+  color: #e0b8a3;
 }
 
 .enquire {
@@ -153,8 +153,8 @@
   height: 54px;
   margin-top: auto;
   border-radius: 999px;
-  background: #f6f6f6;
-  color: #2a2d2a;
+  background: #faf6f1;
+  color: #2d2926;
   font: 600 15px / 1 var(--clean);
   text-decoration: none;
 }

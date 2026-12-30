@@ -5,13 +5,14 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  --logo-ink: #2a2d2a; /* the charcoal of Bright Avenue (light grey, charcoal and steel blue, chosen 28 Dec 2026): the page, the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #598ea1; /* the steel blue, a step deeper: fine lines (the names say gold from the earlier palette) */
-  --gold-hi: #609aae; /* Bright Avenue's steel blue: buttons and marks */
-  --gold-deep: #4a7d8f; /* gold dark enough for small text on a light ground */
+  /* Ivory and warm rose (option B on /style, chosen 30 Dec 2026). The names say gold from an earlier palette. */
+  --logo-ink: #2d2926; /* warm charcoal: the loading screen, the footer. The logo files used on it are see-through */
+  --gold: #b8836b; /* the rose, a step deeper: fine lines */
+  --gold-hi: #c28d74; /* the warm rose: buttons and marks */
+  --gold-deep: #9b6a55; /* rose dark enough for small text on ivory */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #f6f6f6;
+  --page: #faf6f1;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -24,7 +25,7 @@
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
-  --serif: var(--font-serif), "Helvetica Neue", Arial, sans-serif; /* Inter Tight: the headings */
+  --serif: var(--font-serif), Georgia, serif; /* Marcellus: the headings */
   --fine: var(--font-fine), Garamond, Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
@@ -40,7 +41,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #5a5e5a var(--logo-ink);
+  scrollbar-color: #6a625c var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -51,7 +52,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #f6f6f6;
+  color: #faf6f1;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;
