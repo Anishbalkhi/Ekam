@@ -38,6 +38,7 @@ export default function Opening() {
   const [ready, setReady] = useState(false);
   const [line, setLine] = useState(-1);
   const [music, setMusic] = useState(false);
+  const [withSound, setWithSound] = useState(true); /* the switch under Enter: music on unless turned off */
   const voiceThere = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
   const timers = useRef<number[]>([]);
@@ -217,13 +218,30 @@ export default function Opening() {
         <i>Signature Developments</i>
       </div>
 
+      {/* one Enter, and under it a switch for the music (a browser plays sound only after the visitor's own click) */}
       <div className={styles.enter}>
-        <button ref={first} type="button" className={styles.primary} onClick={() => enter(true)} tabIndex={ready ? 0 : -1}>
-          {music ? "Enter with sound" : "Enter"}
+        <button ref={first} type="button" className={styles.primary} onClick={() => enter(music && withSound)} tabIndex={ready ? 0 : -1}>
+          <span>Enter</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15M14 6l6 6-6 6" />
+          </svg>
         </button>
         {music && (
-          <button type="button" className={styles.quiet} onClick={() => enter(false)} tabIndex={ready ? 0 : -1}>
-            Enter without sound
+          <button
+            type="button"
+            role="switch"
+            aria-checked={withSound}
+            className={styles.sound}
+            onClick={() => setWithSound((v) => !v)}
+            tabIndex={ready ? 0 : -1}
+          >
+            <span className={styles.bars} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            {withSound ? "Sound on" : "Sound off"}
           </button>
         )}
       </div>
