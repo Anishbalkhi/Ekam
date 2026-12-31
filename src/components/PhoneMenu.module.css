@@ -11,12 +11,12 @@
     gap: 10px;
     height: 42px;
     padding: 0 16px 0 18px;
-    border: 1px solid rgb(251 249 246 / 0.5);
+    border: 1px solid rgb(255 255 255 / 0.5);
     border-radius: 999px;
     background: rgba(31, 33, 31, 0.28);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    color: #fbf9f6;
+    color: #ffffff;
     font: 600 14px / 1 var(--clean);
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -51,15 +51,15 @@
 
 /* on a solid (light) top bar the button turns dark */
 :global([data-solid]) .button {
-  border-color: rgb(31 29 27 / 0.35);
+  border-color: rgb(17 17 17 / 0.35);
   background: transparent;
-  color: #1f1d1b;
+  color: #111111;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 .button:focus-visible {
-  outline: 2px solid #fbf9f6;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
@@ -71,8 +71,8 @@
   display: flex;
   flex-direction: column;
   padding: max(14px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-  background: #1f1d1b;
-  color: #fbf9f6;
+  background: #111111;
+  color: #ffffff;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-12px);
@@ -108,7 +108,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgb(251 249 246 / 0.3);
+  border: 1px solid rgb(255 255 255 / 0.3);
   border-radius: 50%;
   background: none;
   color: inherit;
@@ -131,8 +131,8 @@
 
 .links a {
   padding: 13px 0;
-  border-bottom: 1px solid rgb(134 107 94 / 0.28);
-  color: #fbf9f6;
+  border-bottom: 1px solid rgb(154 92 82 / 0.28);
+  color: #ffffff;
   font: 500 clamp(28px, 8.4vw, 36px) / 1.1 var(--serif);
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -151,7 +151,7 @@
 }
 
 .links a:active {
-  color: #e6d6b8;
+  color: #ecd2c9;
 }
 
 /* the projects by kind, small, under the links */
@@ -169,7 +169,7 @@
   font: 600 10.5px / 1.3 var(--clean);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c2a878;
+  color: #c99586;
   text-decoration: none;
 }
 
@@ -177,7 +177,7 @@
   display: block;
   padding: 5px 0;
   font: 400 14px / 1.3 var(--clean);
-  color: rgb(251 249 246 / 0.86);
+  color: rgb(255 255 255 / 0.86);
   text-decoration: none;
 }
 
@@ -189,8 +189,8 @@
   height: 54px;
   margin-top: auto;
   border-radius: 999px;
-  background: #fbf9f6;
-  color: #1f1d1b;
+  background: #ffffff;
+  color: #111111;
   font: 600 15px / 1 var(--clean);
   text-decoration: none;
 }

@@ -14,8 +14,8 @@
 */
 .hero {
   --p: 0;
-  --cream: #fbf9f6; /* the big word, the script word, words on the dark panels */
-  --panel: rgb(31 29 27 / 0.9); /* the site's navy, for cards */
+  --cream: #ffffff; /* the big word, the script word, words on the dark panels */
+  --panel: rgb(17 17 17 / 0.9); /* the site's navy, for cards */
   --chip: rgba(
     19,
     14,
@@ -27,9 +27,9 @@
     rgba(52, 56, 52, 0.74) 0%,
     rgba(31, 33, 31, 0.84) 100%
   ); /* warm frosted glass, where the browser can blur */
-  --glass-line: rgba(239, 226, 182, 0.16);
-  --porcelain: #fbf9f6; /* the rooms' words and the controls over the picture */
-  --mist: rgb(251 249 246 / 0.78); /* quieter words */
+  --glass-line: rgba(240, 217, 209, 0.16);
+  --porcelain: #ffffff; /* the rooms' words and the controls over the picture */
+  --mist: rgb(255 255 255 / 0.78); /* quieter words */
   --sage: #b7c4a1; /* the one accent: rules, the active step, the walk-on line */
   --pad: clamp(18px, 3.2vw, 60px);
   --low: clamp(
@@ -180,7 +180,7 @@
 
 .seal {
   --load: 0;
-  --ground: #866b5e; /* the main theme steel blue (28 Dec 2026) */
+  --ground: #9a5c52; /* the main theme steel blue (28 Dec 2026) */
   --gold: #ffffff; /* the pen: white lines on the blue sheet */
   --gold-hi: #ffffff; /* where the passing light catches the lines */
   --text-gold: #ffffff; /* the words */
@@ -377,7 +377,7 @@
 
 /* the same light on the lit house itself, softly */
 .drawShine .shineGlow {
-  fill: #fbf7f2;
+  fill: #fdfafa;
   stroke: none;
   opacity: 0.3;
 }
@@ -428,7 +428,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, 0.95) 50%, transparent 65%) 120% 0 / 250% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 35%, rgba(250, 226, 218, 0.95) 50%, transparent 65%) 120% 0 / 250% 100% no-repeat;
   -webkit-mask: url(/brand/ekam-emblem-md.webp) center / contain no-repeat;
   mask: url(/brand/ekam-emblem-md.webp) center / contain no-repeat;
 }
@@ -683,7 +683,7 @@
   padding: 0 clamp(6px, 0.6vw, 10px);
   border: 0;
   background: none;
-  color: rgb(251 249 246 / 0.92); /* brighter than --mist: it sits over the pale sky */
+  color: rgb(255 255 255 / 0.92); /* brighter than --mist: it sits over the pale sky */
   font: 500 clamp(13.5px, 0.98vw, 15px) / 1 var(--clean);
   letter-spacing: 0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 14px rgba(0, 0, 0, 0.55);
@@ -792,7 +792,7 @@
   border-radius: 999px;
   background: var(--porcelain);
   box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
-  color: #1f1d1b;
+  color: #111111;
   font: 600 clamp(13.5px, 0.98vw, 15px) / 1 var(--clean);
   text-decoration: none;
   white-space: nowrap;

@@ -4,7 +4,7 @@
   position: relative;
   height: 430vh;
   height: 430svh;
-  background: #141418;
+  background: #0b0b0b;
   color: #fff;
 }
 
@@ -108,8 +108,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 14%),
-    linear-gradient(78deg, rgb(16 14 14 / 0.6) 0%, rgb(16 14 14 / 0.26) 30%, rgb(16 14 14 / 0) 50%);
+    linear-gradient(180deg, rgb(10 10 10 / 0.28) 0%, rgb(10 10 10 / 0) 14%),
+    linear-gradient(78deg, rgb(10 10 10 / 0.6) 0%, rgb(10 10 10 / 0.26) 30%, rgb(10 10 10 / 0) 50%);
 }
 
 .photo {
@@ -153,8 +153,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 14%),
-    linear-gradient(78deg, rgb(16 14 14 / 0.6) 0%, rgb(16 14 14 / 0.26) 30%, rgb(16 14 14 / 0) 50%);
+    linear-gradient(180deg, rgb(10 10 10 / 0.28) 0%, rgb(10 10 10 / 0) 14%),
+    linear-gradient(78deg, rgb(10 10 10 / 0.6) 0%, rgb(10 10 10 / 0.26) 30%, rgb(10 10 10 / 0) 50%);
 }
 
 /* room for the top bar, which floats over the photograph (components/TopBar.tsx) */
@@ -256,7 +256,7 @@
 .more:focus-visible {
   background: var(--gold);
   border-color: var(--gold);
-  color: #1f1d1b;
+  color: #111111;
 }
 
 /* ---------- the tour's controls: a dot per stop down the right, pause and skip at the foot ---------- */
@@ -333,7 +333,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid rgb(255 255 255 / 0.4);
-  background: rgb(20 18 16 / 0.35);
+  background: rgb(14 14 14 / 0.35);
   backdrop-filter: blur(6px);
   color: #fff;
   font: 500 13px / 1 var(--clean);
@@ -352,7 +352,7 @@
 
 .pause:hover,
 .skip:hover {
-  background: rgb(20 18 16 / 0.6);
+  background: rgb(14 14 14 / 0.6);
 }
 
 .hint {
@@ -402,7 +402,7 @@
   right: clamp(18px, 3.6vw, 64px);
   top: 104px;
   padding: 6px 10px;
-  background: rgb(20 18 16 / 0.4);
+  background: rgb(14 14 14 / 0.4);
   font: 500 12px / 1 var(--clean);
   letter-spacing: 0.04em;
   color: rgb(255 255 255 / 0.9);
@@ -478,7 +478,7 @@
 
 .primary {
   background: #fff;
-  color: #1f1d1b;
+  color: #111111;
   border: 1px solid #fff;
 }
 
@@ -502,8 +502,8 @@
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
   .shade {
     background:
-      linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 16%),
-      linear-gradient(0deg, rgb(16 14 14 / 0.8) 0%, rgb(16 14 14 / 0.4) 34%, rgb(16 14 14 / 0) 56%);
+      linear-gradient(180deg, rgb(10 10 10 / 0.28) 0%, rgb(10 10 10 / 0) 16%),
+      linear-gradient(0deg, rgb(10 10 10 / 0.8) 0%, rgb(10 10 10 / 0.4) 34%, rgb(10 10 10 / 0) 56%);
   }
 
   /* on a phone each panel is a solid strip along the foot, never over the tower's face */
@@ -515,7 +515,7 @@
 
   .facts li {
     padding: 22px 18px 84px;
-    background: linear-gradient(0deg, rgb(18 16 15 / 0.94) 0%, rgb(18 16 15 / 0.9) 70%, rgb(18 16 15 / 0) 100%);
+    background: linear-gradient(0deg, rgb(12 12 12 / 0.94) 0%, rgb(12 12 12 / 0.9) 70%, rgb(12 12 12 / 0) 100%);
   }
 
   .facts h2 {
@@ -604,8 +604,8 @@
 
   .photo::after {
     background:
-      linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 16%),
-      linear-gradient(0deg, rgb(16 14 14 / 0.8) 0%, rgb(16 14 14 / 0.4) 34%, rgb(16 14 14 / 0) 56%);
+      linear-gradient(180deg, rgb(10 10 10 / 0.28) 0%, rgb(10 10 10 / 0) 16%),
+      linear-gradient(0deg, rgb(10 10 10 / 0.8) 0%, rgb(10 10 10 / 0.4) 34%, rgb(10 10 10 / 0) 56%);
   }
 
   .actions {
@@ -649,7 +649,7 @@
 
 .landing[data-no3d] .facts {
   padding-top: 56px;
-  background: #141418;
+  background: #0b0b0b;
 }
 
 .landing[data-no3d] .facts li {

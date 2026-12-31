@@ -462,7 +462,7 @@
   inset: 5.7% 8.33% 0 8.33%;
   overflow: hidden;
   border-radius: 50% 50% 0 0 / 30.26% 30.26% 0 0;
-  background: linear-gradient(#0c2443, #2d668c 64%, #e7b780 78%, #1b2a45 78%);
+  background: linear-gradient(#0c2443, #2d668c 64%, #d8aea2 78%, #1b2a45 78%);
 }
 
 /* a plain tower with a gold tip, standing on the horizon */
@@ -474,7 +474,7 @@
   width: 17%;
   height: 46%;
   transform: translateX(-50%);
-  border-top: 5px solid #d9b76c;
+  border-top: 5px solid #c99586;
   background: #1d2748;
 }
 

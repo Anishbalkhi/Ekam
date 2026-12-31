@@ -65,15 +65,17 @@ export const FLOW: Chapter[] = [
  */
 export const OPENING = {
   /** the voiceover: not there yet. Until Ekam approves a script and a voice, the opening runs with the music and the lines alone; put the file here and it plays */
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur", 31 Dec 2026), a stand-in until Ekam records its own; it reads the
+     lines below plus "Ekam Signature Developments" before the last one, and the "at" times follow its pauses */
   voice: "/audio/voiceover.mp3",
   lines: [
-    { text: "Vision. Development. Execution.", at: 0.8 },
-    { text: "Residential, plotted, commercial and industrial developments.", at: 4.2 },
-    { text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.", at: 7.8 },
-    { text: "Building Landmarks. Creating Legacies.", at: 12.4 },
+    { text: "Vision. Development. Execution.", at: 0.1 },
+    { text: "Residential, plotted, commercial and industrial developments.", at: 3.5 },
+    { text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.", at: 7.9 },
+    { text: "Building Landmarks. Creating Legacies.", at: 16.2 },
   ],
   /** seconds from Enter to the page, when there is no voice (with a voice the page opens when it ends) */
-  length: 16,
+  length: 21,
 };
 
 export const BRAND = {

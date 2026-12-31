@@ -1,7 +1,7 @@
 /* The top bar of every page (components/TopBar.tsx, 30 Dec 2026) */
 .bar {
-  --bar-ink: #1f1d1b;
-  --bar-bg: rgb(251 249 246 / 0.97);
+  --bar-ink: #111111;
+  --bar-bg: rgb(255 255 255 / 0.97);
   position: sticky;
   top: 0;
   z-index: 60;
@@ -10,7 +10,7 @@
   gap: clamp(16px, 2.2vw, 36px);
   padding: 14px clamp(18px, 3.6vw, 64px);
   background: var(--bar-bg);
-  border-bottom: 1px solid rgb(31 29 27 / 0.08);
+  border-bottom: 1px solid rgb(17 17 17 / 0.08);
   color: var(--bar-ink);
   transition:
     background 0.4s ease,
@@ -36,9 +36,9 @@
   padding-top: 12px;
   padding-bottom: 12px;
   background: var(--bar-bg);
-  border-color: rgb(31 29 27 / 0.08);
+  border-color: rgb(17 17 17 / 0.08);
   color: var(--bar-ink);
-  box-shadow: 0 10px 30px -24px rgb(31 29 27 / 0.5);
+  box-shadow: 0 10px 30px -24px rgb(17 17 17 / 0.5);
 }
 
 .bar[data-away] {
@@ -93,7 +93,7 @@
   cursor: pointer;
 }
 
-/* a fine champagne line drawn under a link on hover, and under the page the visitor is on */
+/* a fine rose gold line drawn under a link on hover, and under the page the visitor is on */
 .nav > a::after,
 .dropButton::after {
   content: "";
@@ -145,7 +145,7 @@
 .enquire:focus-visible {
   background: var(--bar-ink);
   border-color: var(--bar-ink);
-  color: #fbf9f6;
+  color: #ffffff;
 }
 
 .bar[data-home]:not([data-solid]) .enquire:hover,
@@ -166,10 +166,10 @@
   left: 50%;
   width: min(760px, 80vw);
   padding: 28px 30px 22px;
-  background: #fbf9f6;
+  background: #ffffff;
   color: var(--bar-ink);
-  border: 1px solid rgb(31 29 27 / 0.08);
-  box-shadow: 0 30px 60px -30px rgb(31 29 27 / 0.35);
+  border: 1px solid rgb(17 17 17 / 0.08);
+  box-shadow: 0 30px 60px -30px rgb(17 17 17 / 0.35);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, 8px);
@@ -244,7 +244,7 @@
   display: block;
   margin-top: 3px;
   font: 400 13px / 1.3 var(--clean);
-  color: #6b625c;
+  color: #66615f;
 }
 
 .group li a:hover b,

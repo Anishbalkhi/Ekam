@@ -5,14 +5,14 @@
   logo's lettering), one script word on the first view.
 */
 :root {
-  /* Warm white, near-black, clay taupe and champagne (30 Dec 2026): inspired by the client's reference sites, in Ekam's own shades. The names say gold from an earlier palette. */
-  --logo-ink: #2a2522; /* espresso: the loading screen, the footer. The logo files used on it are see-through */
-  --gold: #c2a878; /* champagne, used sparingly: fine lines and marks */
-  --gold-hi: #866b5e; /* clay taupe: buttons and marks */
-  --gold-deep: #866b5e; /* clay taupe for small text on warm white */
+  /* Black, rose gold and white (31 Dec 2026), the client's ask in the 30 Dec meeting, in Ekam's own shades. The names say gold from an earlier palette. */
+  --logo-ink: #0d0d0d; /* black: the loading screen, the footer. The logo files used on it are see-through */
+  --gold: #c99586; /* light rose gold: fine lines, and marks on black */
+  --gold-hi: #9a5c52; /* rose gold: buttons and marks on white */
+  --gold-deep: #9a5c52; /* rose gold for small text on white (5.2:1) */
 
   /* used only by the two earlier versions of section 1, which are kept but not shown */
-  --page: #fbf9f6;
+  --page: #ffffff;
   --ink: #0b0c1a;
   --stone: #6f6a5f;
   --white: #ffffff;
@@ -25,7 +25,7 @@
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
-  --serif: var(--font-serif), "Helvetica Neue", Arial, sans-serif; /* Inter Tight: the headings */
+  --serif: var(--font-serif), "Didot", "Bodoni 72", Georgia, serif; /* Bodoni Moda: the headings */
   --fine: var(--font-fine), Garamond, Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
@@ -41,7 +41,7 @@
 
 html {
   background: var(--logo-ink);
-  scrollbar-color: #6a625c var(--logo-ink);
+  scrollbar-color: #5a5555 var(--logo-ink);
   scrollbar-width: thin;
 }
 
@@ -52,7 +52,7 @@ html.lock {
 
 body {
   background: var(--logo-ink);
-  color: #fbf9f6;
+  color: #ffffff;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;
@@ -144,7 +144,7 @@ html[data-reveal-on] [data-reveal-group] > * {
 }
 
 /* ---------- the small label over a heading, the same everywhere (31 Dec 2026) ----------
-   a short champagne line, then small spaced capitals. Add class "eyebrow" next to the element's own
+   a short rose gold line, then small spaced capitals. Add class "eyebrow" next to the element's own
    class (that one keeps its place and spacing). On a dark ground or a photograph set --eyebrow-ink. */
 html .eyebrow {
   display: flex;

@@ -14,9 +14,9 @@ const KINDS = PROJECTS.reduce<{ label: string; src: string }[]>((list, p) => {
   if (p.photos[0] && !list.some((k) => k.label === p.kind)) list.push({ label: p.kind, src: p.photos[0].src });
   return list;
 }, []);
-/* the photograph the frame grows into, behind the emblem and Ekam's lines: a white villa at dusk, lit warm from
-   inside (it sits with the gold of the emblem); a tall cut of the same villa on upright screens */
-const DUSK = { wide: "/photos/estate-evening.webp", tall: "/photos/foot-villa-tall.webp" };
+/* the photograph the frame grows into, behind the emblem and Ekam's lines: the Vihighar tower at dusk, its flats lit
+   warm (an illustration, 31 Dec 2026, in place of the villa: the client asked for apartment buildings, not bungalows) */
+const DUSK = { wide: "/projects/vihighar-dusk.webp", tall: "/projects/vihighar-dusk.webp" };
 const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
 
 /*
@@ -238,7 +238,7 @@ export default function Opening() {
   );
 }
 
-/* the dusk villa, wide or tall to suit the screen: one <picture>, so a phone downloads only the tall one */
+/* the tower at dusk, wide or tall to suit the screen (one <picture>); on upright screens it is framed on the tower */
 function Dusk({ index }: { index: number }) {
   const common = { alt: "", fill: true, sizes: "100vw", priority: true } as const;
   const tall = getImageProps({ ...common, src: DUSK.tall }).props.srcSet;
@@ -247,7 +247,7 @@ function Dusk({ index }: { index: number }) {
     <picture>
       <source media="(max-aspect-ratio: 9/10)" srcSet={tall} sizes="100vw" />
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img {...rest} srcSet={wide} className={styles.shot} data-i={index} />
+      <img {...rest} srcSet={wide} className={`${styles.shot} ${styles.duskShot}`} data-i={index} />
     </picture>
   );
 }
