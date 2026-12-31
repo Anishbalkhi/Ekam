@@ -6,6 +6,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
 
 /*
   The tower on the first screen (31 Dec 2026, made to look real the same day): the G+14 tower, its plot and the town
@@ -41,6 +42,7 @@ const KEYS: [number, number, number, number, number][] = [
 export const STEPS = [0, 0.14, 0.32, 0.5, 0.68, 0.86];
 const TOP = 49.1; // the roof, as model/tower.py builds it
 const FOV = 30;
+const TRY_BOKEH = false; // depth blur: turned off, it blackened the far ground
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -60,7 +62,8 @@ const SKY_FN = `
     vec3 c = h > 0.0 ? mix(horizon, mid, smoothstep(0.0, 0.2, h)) : mix(horizon, ground, smoothstep(0.0, 0.05, -h));
     c = h > 0.2 ? mix(mid, zenith, smoothstep(0.2, 0.75, h)) : c;
     float s = max(dot(d, sunDir), 0.0);
-    c += vec3(1.0, 0.92, 0.8) * (pow(s, 6.0) * 0.3 + pow(s, 300.0) * 3.0);
+    c += vec3(1.0, 0.92, 0.8) * (pow(s, 6.0) * 0.35 + pow(s, 60.0) * 0.6) + vec3(1.0, 0.97, 0.9) * smoothstep(0.99965, 0.99985, s) * 30.0;
+    c = mix(c, horizon * 1.05, (1.0 - smoothstep(-0.02, 0.06, h)) * 0.5);   // morning haze over the land
     return c;
   }
   float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -80,10 +83,10 @@ const SKY_FRAG = `
     if (h > 0.0) {
       /* a few soft morning clouds, brighter on the sun's side, drifting */
       vec2 q = d.xz / (h + 0.08) * vec2(0.7, 1.3) + vec2(time * 0.006, 0.0);
-      float k = smoothstep(0.55, 0.82, fbm(q)) * smoothstep(0.02, 0.12, h) * (1.0 - smoothstep(0.5, 0.9, h));
+      float k = smoothstep(0.5, 0.7, fbm(q)) * smoothstep(0.02, 0.12, h) * (1.0 - smoothstep(0.55, 0.95, h));
       float s = max(dot(d, sunDir), 0.0);
-      vec3 cloud = mix(vec3(0.72, 0.76, 0.84), vec3(1.05, 1.0, 0.94), pow(s, 2.0) * 0.8 + 0.2 * fbm(q * 2.3));
-      c = mix(c, cloud, k * 0.8);
+      vec3 cloud = mix(vec3(0.66, 0.71, 0.8), vec3(1.15, 1.1, 1.02), clamp(pow(s, 2.0) * 0.6 + 0.5 * fbm(q * 2.3 + 3.0), 0.0, 1.0));
+      c = mix(c, cloud, k * 0.92);
     }
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
@@ -131,7 +134,7 @@ const PANE_FRAG = `
     if (lobby) lamp = vec3(1.0, 0.8, 0.6);
     /* by day only a few rooms still have a lamp on */
     lamp *= on * (lobby ? 1.0 : step(h1(seed * 5.7), 0.14)) * (0.75 + 0.5 * h1(seed * 3.3));
-    vec3 day = vec3(0.17, 0.175, 0.18);
+    vec3 day = vec3(0.05, 0.052, 0.055);     // seen from out in the sun, rooms read dark
 
     vec3 col;
     if (small) {
@@ -150,7 +153,8 @@ const PANE_FRAG = `
       float t = min(tx, min(ty, tz));
       vec3 hp = o + v * t;
       vec3 nrm; vec3 alb;
-      vec3 wall = mix(vec3(0.5, 0.45, 0.38), vec3(0.62, 0.6, 0.55), h1(seed * 11.0));
+      float pk = h1(seed * 11.0);
+      vec3 wall = pk < 0.3 ? vec3(0.7, 0.68, 0.64) : pk < 0.55 ? vec3(0.66, 0.58, 0.46) : pk < 0.75 ? vec3(0.5, 0.58, 0.62) : pk < 0.9 ? vec3(0.52, 0.58, 0.46) : vec3(0.62, 0.42, 0.36);
       if (lobby) wall = vec3(0.32, 0.22, 0.15);
       if (t == tz) {
         nrm = vec3(0.0, 0.0, 1.0); alb = wall;
@@ -183,15 +187,22 @@ const PANE_FRAG = `
       /* curtains just behind the glass */
       float c = curtain;
       float cover = c > 0.9 ? 1.0 : step(p.x, c * 0.5 * W) + step(W - c * 0.5 * W, p.x);
-      if (cover > 0.5 && c > 0.01) {
+      if (h1(seed * 61.0) < 0.18) {            // venetian blinds instead of curtains
+        float down = H * (0.35 + 0.6 * h1(seed * 67.0));
+        if (p.y > H - down) col = vec3(0.62, 0.6, 0.56) * (day * 3.0 + lamp * 0.5) * (0.7 + 0.3 * step(0.5, fract(p.y * 14.0)));
+      } else if (cover > 0.5 && c > 0.01) {
         vec3 fab = mix(vec3(0.75, 0.68, 0.55), vec3(0.42, 0.32, 0.28), h1(seed * 17.0)) * (0.82 + 0.18 * sin(p.x * 21.0 + seed * 9.0));
         col = fab * (day * 2.6 + lamp * 0.6);
       }
     }
     /* the glass: a little of the sky reflected, more at a glancing angle */
-    float F = 0.05 + 0.95 * pow(1.0 - max(dot(-Vw, n), 0.0), 5.0);
-    vec3 refl = skyCol(reflect(Vw, n));
-    col = col * (1.0 - F) * 0.9 + refl * F * 1.1;
+    float F = 0.16 + 0.84 * pow(1.0 - max(dot(-Vw, n), 0.0), 5.0);
+    vec3 r = reflect(Vw, n);
+    vec3 refl = skyCol(r);
+    /* below the horizon the glass mirrors the ground and the treetops, not more sky */
+    refl = mix(refl, vec3(0.1, 0.12, 0.08), smoothstep(0.02, -0.06, r.y));
+    refl *= 0.92 + 0.16 * h1(floor(vWorld.y / 3.15) * 3.7 + seed);   // panes are never perfectly flat
+    col = col * (1.0 - F) * 0.75 + refl * F;
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -208,8 +219,13 @@ const GRAIN = {
     void main(){
       vec4 c = texture2D(tDiffuse, vUv);
       vec2 q = vUv - 0.5;
-      c.rgb *= 1.0 - dot(q, q) * 0.55;
-      c.rgb += (r(vUv * 913.0 + fract(time)) - 0.5) * 0.028;
+      vec3 g = c.rgb;
+      g = mix(g, g * g * (3.0 - 2.0 * g), 0.22);                                 // a gentle S-curve
+      float l = dot(g, vec3(0.299, 0.587, 0.114));
+      g *= mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.95), smoothstep(0.2, 0.8, l));   // cool shade, warm light
+      g *= 1.0 - dot(q, q) * 0.22;
+      g += (r(vUv * 913.0 + fract(time)) - 0.5) * 0.04;
+      c.rgb = g;
       gl_FragColor = c;
     }`,
 };
@@ -221,7 +237,7 @@ const BAKED = new Set(["tower", "site", "cars"]);
 const SURFACE: Record<string, [string | null, string]> = {
   plaster: ["plaster", "#ffffff"], band: ["plaster", "#e2ddd5"], soffit: ["plaster", "#ece7df"], inner: ["plaster", "#cbc3b8"], tank: ["plaster", "#bdb7ae"],
   stone: ["stone", "#ffffff"], roof: ["roof", "#ffffff"], paver: ["paver", "#ffffff"], asphalt: ["asphalt", "#ffffff"], lawn: ["lawn", "#ffffff"],
-  scrub: ["scrub", "#d8d2b8"], solar: ["solar", "#ffffff"],
+  scrub: ["scrub", "#f6ecd0"], solar: ["solar", "#ffffff"],
   pvc: [null, "#9c9b96"], ac: [null, "#d2d2ce"], grille: [null, "#1c1c1c"], black: [null, "#0b0b0b"], soil: [null, "#33261b"], kerb: [null, "#a6a49e"],
   paint: [null, "#dcdcd6"], paint_y: [null, "#d9ae2a"], red: [null, "#8c1410"], wood: [null, "#5a3a22"], pot: [null, "#7a4228"],
   cloth_a: [null, "#b03228"], cloth_b: [null, "#2c5290"], cloth_c: [null, "#dcd2a8"], cloth_d: [null, "#3a7a52"],
@@ -229,7 +245,7 @@ const SURFACE: Record<string, [string | null, string]> = {
   car_glass: [null, "#08090b"], tyre: [null, "#0a0a0a"], tail: [null, "#7a0a08"], head: [null, "#dcdcd6"],
 };
 const METAL: Record<string, [string, number, number]> = {
-  alu: ["#2a2826", 0.6, 0.4], bronze: ["#b08d5e", 0.85, 0.32], steel: ["#a6a8aa", 0.8, 0.38], door: ["#8a8c8e", 0.8, 0.28],
+  alu: ["#2a2826", 0.6, 0.4], bronze: ["#9a7a55", 0.9, 0.26], steel: ["#a6a8aa", 0.8, 0.38], door: ["#8a8c8e", 0.8, 0.28],
 };
 /* by day the lamps are off: their glass reads pale; only the lift cars and the light line keep a soft glow */
 const GLOW: Record<string, [number, number, number, number]> = {
@@ -245,14 +261,14 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const haze = new THREE.Color("#cdd3da");
-  scene.fog = new THREE.Fog(haze, 220, 1500);
+  const haze = new THREE.Color("#d6dee6");
+  scene.fog = new THREE.Fog(haze, 260, 1700);
 
   const sunDir = new THREE.Vector3(-0.55, 0.48, 0.68).normalize(); // the same sun model/towerbake.py lit the walls with
   const skyUniforms = {
-    zenith: { value: new THREE.Color("#5a90d8") },
-    mid: { value: new THREE.Color("#a6c6ea") },
-    horizon: { value: new THREE.Color("#f0ebe2") },
+    zenith: { value: new THREE.Color("#3f80d8") },
+    mid: { value: new THREE.Color("#93bdea") },
+    horizon: { value: new THREE.Color("#e8eef3") },
     ground: { value: new THREE.Color("#7a7062") },
     sunDir: { value: sunDir },
     time: { value: 0 },
@@ -279,10 +295,15 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.8, 5000);
   let composer: EffectComposer | undefined;
   let grain: ShaderPass | undefined;
+  let bokeh: BokehPass | undefined;
   if (o.roomy) {
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
+    if (TRY_BOKEH) {
+      bokeh = new BokehPass(scene, camera, { focus: 150, aperture: 0.000012, maxblur: 0.004 });
+      composer.addPass(bokeh);
+    }
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.5, 0.97));
     composer.addPass(new OutputPass());
     grain = new ShaderPass(GRAIN);
@@ -362,7 +383,10 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     const fit = wide() < 0.8 ? 1.55 : wide() < 1.2 ? 1.22 : 1;
     const [ang, dist, hgt, ty] = cur;
     const a = ang + sway, d = dist * fit, y = Math.max(1.7, hgt);
-    camera.position.set(Math.sin(a) * d, y, Math.cos(a) * d);
+    /* a drone never holds perfectly still */
+    const bob = o.reduceMotion ? 0 : Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.05;
+    camera.position.set(Math.sin(a) * d, y + bob, Math.cos(a) * d);
+    if (bokeh) (bokeh.uniforms as Record<string, { value: number }>).focus.value = Math.hypot(d, ty - y);
     camera.rotation.set(0, a, 0, "YXZ");
     frameCam(Math.atan2(ty - y, d), y);
     camera.updateMatrixWorld();
@@ -495,7 +519,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
       return made("glow:" + name, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b).multiplyScalar(k), fog: true }));
     }
     if (name === "rail_glass" || name === "cap_glass") {
-      return made(name, () => new THREE.MeshStandardMaterial({ color: "#cfe0e2", metalness: 0.2, roughness: 0.05, envMap: env, envMapIntensity: 1.4, transparent: true, opacity: name === "cap_glass" ? 0.28 : 0.2, depthWrite: false }));
+      return made(name, () => new THREE.MeshStandardMaterial({ color: "#b8d2ce", metalness: 0.2, roughness: 0.05, envMap: env, envMapIntensity: 1.8, transparent: true, opacity: name === "cap_glass" ? 0.32 : 0.3, depthWrite: false }));
     }
     const lm = BAKED.has(obj) ? light[obj] : null;
     if (METAL[name]) {
@@ -510,16 +534,58 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     }
     if (obj === "context") {
       if (name === "city") return made("city", () => new THREE.MeshLambertMaterial({ map: pic("city"), color: "#bdb4aa", emissive: "#000000" }));
-      if (name === "hill") return made("hill", () => new THREE.MeshBasicMaterial({ color: "#a3afbd", fog: false }));
-      if (name === "farland") return made("farland", () => new THREE.MeshLambertMaterial({ map: pic("scrub"), color: "#a09a7c" }));
+      if (name === "hill") return made("hill", () => new THREE.MeshBasicMaterial({ color: "#8e9cad", fog: false }));
+      if (name === "farland") return made("farland", () => new THREE.MeshLambertMaterial({ map: pic("scrub"), color: "#f2e8c4" }));
       if (name === "leaf") return made("cleaf", () => new THREE.MeshLambertMaterial({ color: "#233019", flatShading: true }));
       if (name === "bark") return made("cbark", () => new THREE.MeshLambertMaterial({ color: "#3e3026" }));
       return made("c:" + name, () => new THREE.MeshLambertMaterial({ color: "#6c665e" }));
     }
     const [p, c] = SURFACE[name] ?? [null, "#8a8580"];
     if (!lm) return made("lit:" + name, () => new THREE.MeshLambertMaterial({ map: p ? pic(p) : null, color: c }));
-    return made(obj + ":" + name, () => new THREE.MeshBasicMaterial({ map: p ? pic(p) : null, color: c, lightMap: lm, lightMapIntensity: scales[obj] * Math.PI }));
+    return made(obj + ":" + name, () => aged(new THREE.MeshBasicMaterial({ map: p ? pic(p) : null, color: c, lightMap: lm, lightMapIntensity: scales[obj] * Math.PI }), WEATHER[name] ?? 0));
   };
+
+  /* age on the surfaces: rain streaks, floor-to-floor tone changes and grime at the foot of walls; patchy grass and
+     worn paving on the ground; and the sky's blue in the baked shade warmed a little */
+  const WEATHER: Record<string, number> = { plaster: 1, band: 1, soffit: 1, inner: 1, tank: 1, stone: 1, kerb: 1, paint: 1, lawn: 2, scrub: 2, paver: 3, asphalt: 3 };
+  function aged(m: THREE.MeshBasicMaterial, kind: number) {
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vW;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          varying vec3 vW;
+          float wh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(wh(i), wh(i + vec2(1.0, 0.0)), f.x), mix(wh(i + vec2(0.0, 1.0)), wh(i + vec2(1.0, 1.0)), f.x), f.y); }
+          vec3 warmLM(vec3 c){ float l = dot(c, vec3(0.3, 0.59, 0.11)); return mix(c, l * vec3(1.04, 1.0, 0.93), 0.4); }`,
+        )
+        .replace("lightMapTexel.rgb * lightMapIntensity", "warmLM(lightMapTexel.rgb) * lightMapIntensity")
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          float side = vW.x + vW.z;
+          if (${kind} == 1) {
+            float fl = floor((vW.y - 5.0) / 3.15);
+            float tone = 0.95 + 0.05 * wh(vec2(fl, floor(side / 7.0)));
+            float streak = smoothstep(0.58, 0.92, wn(vec2(side * 2.4, vW.y * 0.07))) * 0.13 * smoothstep(0.3, 0.7, wn(vec2(side * 0.3, vW.y * 0.2)));
+            float foot = (1.0 - smoothstep(0.0, 2.2, vW.y)) * 0.2;
+            float blot = (wn(vec2(side, vW.y) * 0.15) - 0.5) * 0.1 + (wn(vec2(side, vW.y) * 1.3) - 0.5) * 0.05;
+            diffuseColor.rgb *= tone * (1.0 - streak - foot + blot);
+          } else if (${kind} == 2) {
+            float dry = smoothstep(0.45, 0.8, wn(vW.xz * 0.06) * 0.7 + wn(vW.xz * 0.4) * 0.3);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.45, 1.25, 0.75), dry * 0.7) * (0.9 + 0.2 * wn(vW.xz * 0.9));
+          } else if (${kind} == 3) {
+            diffuseColor.rgb *= 0.86 + 0.2 * wn(vW.xz * 0.12) + 0.08 * wn(vW.xz * 1.7) - 0.1 * smoothstep(0.75, 0.95, wn(vW.xz * 0.5));
+          }`,
+        );
+    };
+    m.customProgramCacheKey = () => "aged" + kind;
+    return m;
+  }
 
   const owner = (n: THREE.Object3D) => {
     for (let a: THREE.Object3D | null = n; a; a = a.parent) if (OBJECTS.has(a.name)) return a.name;

@@ -52,14 +52,14 @@
   display: none;
 }
 
-/* the dark wash that keeps the words readable over the tower */
+/* a light wash behind the words only, so the morning scene keeps its daylight (lightened 31 Dec 2026) */
 .shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(16 14 14 / 0.5) 0%, rgb(16 14 14 / 0) 20%),
-    linear-gradient(78deg, rgb(16 14 14 / 0.78) 0%, rgb(16 14 14 / 0.42) 34%, rgb(16 14 14 / 0) 62%);
+    linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 14%),
+    linear-gradient(78deg, rgb(16 14 14 / 0.6) 0%, rgb(16 14 14 / 0.26) 30%, rgb(16 14 14 / 0) 50%);
 }
 
 .photo {
@@ -313,8 +313,8 @@
 @media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
   .shade {
     background:
-      linear-gradient(180deg, rgb(16 14 14 / 0.5) 0%, rgb(16 14 14 / 0) 22%),
-      linear-gradient(0deg, rgb(16 14 14 / 0.9) 0%, rgb(16 14 14 / 0.55) 42%, rgb(16 14 14 / 0) 66%);
+      linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 16%),
+      linear-gradient(0deg, rgb(16 14 14 / 0.8) 0%, rgb(16 14 14 / 0.4) 34%, rgb(16 14 14 / 0) 56%);
   }
 
   .facts {

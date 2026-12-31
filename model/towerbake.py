@@ -37,8 +37,8 @@ img.pixels.foreach_set(np.concatenate([c, np.ones((h, w, 1))], 2).astype(np.floa
 wd = bpy.data.worlds.new("dusk"); sc.world = wd; wd.use_nodes = True
 t = wd.node_tree.nodes.new("ShaderNodeTexEnvironment"); t.image = img
 wd.node_tree.links.new(t.outputs[0], wd.node_tree.nodes["Background"].inputs[0])
-wd.node_tree.nodes["Background"].inputs[1].default_value = 1.0
-sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.0; sun.color = (1.0, 0.9, 0.78); sun.angle = math.radians(1.5)
+wd.node_tree.nodes["Background"].inputs[1].default_value = 0.75   # less blue fill, so sun and shade differ more
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 5.5; sun.color = (1.0, 0.89, 0.76); sun.angle = math.radians(1.5)
 so = bpy.data.objects.new("sun", sun); so.rotation_euler = (-SUN_DIR).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(so)
 
 # ---------- the lamps tower.py placed ----------

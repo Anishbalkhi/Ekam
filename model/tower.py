@@ -264,11 +264,20 @@ for f in range(FLOORS + 1):
             covered = any(b0 <= a and b <= b1 for b0, b1, _ in balconies)
             window(FRONT, h[0], h[1], h[2], h[3], f, ("F", wing), kind=kind, chajja=not covered, panels=3 if kind == "door" else 2, sill=kind == "window")
         for b0, b1, depth in balconies:
+            depth += (0.0, 0.3, -0.25, 0.15)[(f + (wing > 0)) % 4]          # not every slab sticks out the same
             u0, u1 = min(U(b0), U(b1)), max(U(b0), U(b1))
             FRONT.box(tower, u0, u1, z - 0.02, zf, 0, depth, "band")
             FRONT.box(tower, u0, u1, z - 0.06, z - 0.02, 0.0, depth - 0.02, "soffit")
+            FRONT.box(tower, u0, u1, z - 0.12, z - 0.06, depth - 0.06, depth - 0.02, "band")   # the drip lip under the edge
             railing(FRONT, u0, u1, zf, 0, depth)
             balcony_things(FRONT, u0, u1, zf, depth)
+            if R.random() < 0.22:                                              # a bamboo blind, rolled part way down
+                drop = R.uniform(0.4, 1.9)
+                FRONT.box(tower, u0 + 0.15, u1 - 0.15, zt - 0.08 - drop, zt - 0.08, depth - 0.12, depth - 0.09, R.choice(["wood", "cloth_c", "pot"]))
+                FRONT.box(tower, u0 + 0.15, u1 - 0.15, zt - 0.22, zt - 0.08, depth - 0.16, depth - 0.05, "wood")
+            if R.random() < 0.15:                                              # a cycle or boxes stood at the end
+                p = FRONT.at(u1 - 0.5, zf, depth - 0.4)
+                tower.box(p.x - 0.25, p.x + 0.25, p.y - 0.2, p.y + 0.2, zf, zf + R.uniform(0.3, 0.7), R.choice(["cloth_c", "pot", "ac"]))
 
     # the lift bay: plain wall with a landing door behind each capsule
     holes = [(-2.2, -0.8, zf, zf + 2.2), (0.8, 2.2, zf, zf + 2.2)]
@@ -407,11 +416,27 @@ tower.box(X0 + 0.25, X1 - 0.25, Y0 + 0.25, Y1 - 0.25, TOP + 0.3, TOP + 0.34, "ro
 tower.box(-1.8, 1.8, Y1 - 4.5, Y1 + 0.35, TOP + 0.3, TOP + 3.3, "plaster")                     # stair head room
 tower.box(-0.5, 0.5, Y1 - 4.53, Y1 - 4.5, TOP + 0.34, TOP + 2.4, "door")
 # the overhead tank: concrete, on its own legs
-tower.box(-9.5, -4.5, 0.5, 5.5, TOP + 1.6, TOP + 3.6, "tank")
+TK = 3.4                                                  # the tank stands high, as Indian overhead tanks do
+tower.box(-9.5, -4.5, 0.5, 5.5, TOP + TK, TOP + TK + 2.2, "tank")
+tower.box(-9.6, -4.4, 0.4, 5.6, TOP + TK + 2.2, TOP + TK + 2.32, "band")
 for lx in (-9.3, -4.7):
     for ly in (0.7, 5.3):
-        tower.box(lx - 0.2, lx + 0.2, ly - 0.2, ly + 0.2, TOP + 0.34, TOP + 1.6, "tank")
-tower.box(-7.2, -6.6, 2.7, 3.3, TOP + 3.6, TOP + 3.9, "steel")
+        tower.box(lx - 0.22, lx + 0.22, ly - 0.22, ly + 0.22, TOP + 0.34, TOP + TK, "tank")
+for zz in (TOP + 1.4, TOP + 2.6):
+    tower.box(-9.4, -4.6, 0.62, 0.78, zz, zz + 0.2, "tank"); tower.box(-9.4, -4.6, 5.22, 5.38, zz, zz + 0.2, "tank")
+for k in range(12):                                      # the ladder up its side
+    tower.box(-9.62, -9.58, 2.6, 3.2, TOP + 0.6 + k * 0.4, TOP + 0.64 + k * 0.4, "steel")
+tower.box(-7.2, -6.6, 2.7, 3.3, TOP + TK + 2.32, TOP + TK + 2.6, "steel")
+# dish antennas and aerials on the parapet
+for x, y, a in ((12.5, -7.4, 0.4), (13.6, -7.4, 0.9), (-13.0, 7.4, 2.6), (2.5, 7.4, 3.0), (14.6, 2.0, 1.6)):
+    tower.cyl(x, y, TOP + 1.42, TOP + 2.3, 0.025, "steel", seg=6)
+    tower.M = Matrix.Translation((x, y, TOP + 2.3)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(1.2, 4, "Y")
+    tower.cyl(0, 0, -0.06, 0.06, 0.32, "ac", seg=14, rad2=0.12)
+    tower.M = Matrix.Identity(4)
+for x, y in ((10.0, 6.8), (-2.5, -6.8), (6.0, 6.8)):
+    tower.cyl(x, y, TOP + 1.42, TOP + 4.5, 0.02, "steel", seg=4)
+    for k in range(4):
+        tower.box(x - 0.5 + k * 0.08, x - 0.46 + k * 0.08, y - 0.01, y + 0.01, TOP + 3.6 + k * 0.2, TOP + 3.62 + k * 0.2, "steel")
 for k in range(3):
     tower.cyl(10.8 + k * 1.3, 4.8, TOP + 0.34, TOP + 1.7, 0.55, "black", seg=16)                    # small black tanks
 # solar panels, tilted to the south (the back of the tower here)
@@ -686,6 +711,62 @@ for k in range(17):
 car(-2.0, cy0 - 3.5, math.pi / 2 + 0.05, paint="car_white")
 car(9.5, cy0 - 6.0, 0.02, paint="car_black")
 
+# two-wheelers: under the stilts, by the gate and along the road
+def scooter(x, y, heading, z=0.0):
+    cars.M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(heading, 4, "Z")
+    paint = R.choice(["car_black", "car_red", "car_white", "car_blue", "car_grey", "car_silver"])
+    for sx in (-0.62, 0.62):
+        cars.hcyl(sx, 0, 0.27, 0.1, 0.27, "tyre", axis="y", seg=12)
+    cars.box(-0.55, 0.35, -0.2, 0.2, 0.3, 0.62, paint)
+    cars.box(-0.6, 0.05, -0.17, 0.17, 0.62, 0.76, "car_black")              # the seat
+    cars.box(0.45, 0.62, -0.18, 0.18, 0.3, 0.95, paint)                     # the front
+    cars.box(0.55, 0.6, -0.36, 0.36, 0.98, 1.02, "steel")                   # handlebar
+    cars.M = Matrix.Identity(4)
+for k in range(14):
+    scooter(-1.6 + (k % 7) * 0.75 - 1.2, (5.6 if k < 7 else -5.6) + R.uniform(-0.3, 0.3), math.pi / 2 + R.uniform(-0.2, 0.2), z=PL)
+for k in range(5):
+    scooter(9.5 + k * 0.8, -H + 4.5, math.pi / 2 + R.uniform(-0.15, 0.15))
+for k in range(9):
+    scooter(R.uniform(-80, 80), -55.3 + R.uniform(-0.4, 0.4), R.uniform(-0.2, 0.2) + (0 if R.random() < 0.5 else math.pi))
+
+# people: walking the paths, at the gate, on the footpath
+SKIN = ["wood", "pot", "palmbark"]
+def person(x, y, heading):
+    c1 = R.choice(["cloth_a", "cloth_b", "cloth_c", "cloth_d", "paint", "car_black", "car_grey"]); c2 = R.choice(["car_blue", "car_black", "cloth_c", "car_grey"])
+    hgt = R.uniform(1.55, 1.8); s = hgt / 1.7; stride = R.uniform(-0.18, 0.18)
+    cars.M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(heading, 4, "Z")
+    for side, st in ((-1, stride), (1, -stride)):
+        cars.box(-0.07 + st, 0.07 + st, side * 0.11 - 0.06, side * 0.11 + 0.06, 0, 0.82 * s, c2)
+    cars.box(-0.12, 0.12, -0.2, 0.2, 0.8 * s, 1.42 * s, c1)
+    for side in (-1, 1):
+        cars.box(-0.05 - stride * 0.6 * side, 0.05 - stride * 0.6 * side, side * 0.24 - 0.04, side * 0.24 + 0.04, 0.85 * s, 1.4 * s, c1)
+    cars.ball(0, 0, 1.55 * s, 0.11 * s, R.choice(SKIN), sz=1.15, sub=1)
+    cars.ball(-0.02, 0, 1.62 * s, 0.105 * s, "car_black", sz=0.8, sub=1)
+    cars.M = Matrix.Identity(4)
+for k in range(10):
+    person(R.uniform(-3, 3), R.uniform(-H + 6, cy0 - 10), R.choice([math.pi / 2, -math.pi / 2]))
+for k in range(6):
+    person(R.uniform(-12, 12), R.uniform(cy0 - 8.5, PY0 - 1.5), R.uniform(0, 6.28))
+for k in range(8):
+    person(R.uniform(-85, 85), -56.2 + R.uniform(-0.6, 0.6), R.choice([0, math.pi]))
+person(cbx - 0.5, cby - 1.9, -math.pi / 2)
+person(-28.5, 0.0, 0.2); person(-27.6, 0.5, 3.0)
+
+# power poles and wires along the far side of the road
+for x in np.arange(-88, 90, 32):
+    ctx.cyl(x, -57.2, 0, 9.5, 0.14, "kerb", seg=8, rad2=0.09)
+    ctx.box(x - 0.06, x + 0.06, -58.4, -56.0, 9.0, 9.12, "steel")
+    for wy in (-58.2, -57.2, -56.2):
+        ctx.cyl(x, wy, 9.12, 9.3, 0.04, "paint", seg=6)
+for wy in (-58.2, -57.2, -56.2):
+    for x in np.arange(-88, 58, 32):
+        pts = [(x + 32 * t, wy, 9.28 - 0.7 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 7)]
+        for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
+            L = math.hypot(bx - ax, bz - az)
+            ctx.M = Matrix.Translation(((ax + bx) / 2, ay, (az + bz) / 2)) @ Matrix.Rotation(-math.atan2(bz - az, bx - ax), 4, "Y")
+            ctx.box(-L / 2, L / 2, -0.012, 0.012, -0.012, 0.012, "black")
+            ctx.M = Matrix.Identity(4)
+
 # =====================================================================================================
 # outside the plot: the road, its lamps, the neighbours, the land and the hills
 # =====================================================================================================
@@ -714,7 +795,7 @@ for (cx, cy, w, d, h) in NB:
     ctx.box(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, 0, h, "city")
     ctx.box(cx - w / 2 - 0.2, cx + w / 2 + 0.2, cy - d / 2 - 0.2, cy + d / 2 + 0.2, h, h + 1.0, "cityroof")
     ctx.box(cx - 3, cx + 3, cy - 2, cy + 2, h + 1.0, h + 4.0, "cityroof")
-for k in range(80):                                                                             # simple trees between them
+for k in range(0):                                                                              # (no blob trees: they read as low-poly)
     a = R.uniform(0, 6.283); r = R.uniform(55, 160); x, y = math.cos(a) * r, math.sin(a) * r
     if abs(y + 48) < 12:
         continue
@@ -730,9 +811,10 @@ for k in range(0):            # no far town either
 hv, hf = [], []
 N = 160
 for k in range(N + 1):
-    a = 6.283 * k / N; r = 1500 + 200 * math.sin(a * 3.1)
+    a = 6.283 * k / N; r = 1150 + 180 * math.sin(a * 3.1)
     hh = 40 + 90 * max(0, math.sin(a * 2.0 + 0.7)) ** 1.5 + 30 * math.sin(a * 11) ** 2 + 18 * math.sin(a * 23 + 1)
     hh = max(18, hh + (140 if 0.4 < a < 1.6 else 0) * math.sin((a - 0.4) / 1.2 * math.pi))      # a higher range to one side
+    hh *= 1.25
     hv += [(math.cos(a) * r, math.sin(a) * r, -1), (math.cos(a) * (r + 60), math.sin(a) * (r + 60), hh)]
 for k in range(N):
     i = k * 2; hf.append((i, i + 2, i + 3, i + 1))
