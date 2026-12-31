@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OPENING } from "@/content/site";
 import { mark } from "@/lib/boot";
-import { duck, markSeen, savedSoundOn, seenBefore } from "@/lib/sound";
+import { duck, markSeen, savedSoundOn } from "@/lib/sound";
 import styles from "./Opening.module.css";
 
 type Phase = "gate" | "out" | "gone";
@@ -18,7 +18,7 @@ type Phase = "gate" | "out" | "gone";
   click, so the voice joins on the first one, at the point the preloader has reached (the music drops under
   it; the music itself starts then too, components/OpeningGate.tsx); a small "Tap for sound" shows until it
   does. The words and pictures run either way. Skip shows only once everything has loaded.
-  A visitor who has been in before gets a quicker preloader, the pictures faster, with no voice and no words.
+  Every visit, first or not, gets the whole preloader with its words and voice.
   If the page's code never runs, the rescue line in app/layout.tsx opens the page after 12 seconds and this
   screen is hidden by its CSS.
 */
@@ -110,7 +110,8 @@ export default function Opening() {
     root.classList.add("lock");
     window.scrollTo(0, 0);
     openStart.current = performance.now();
-    const again = seenBefore();
+    /* every visit gets the whole preloader with its words and voice (the user's choice, 31 Dec 2026); a returning visitor used to get a quicker one */
+    const again = false;
     OPENING.shots.forEach((s, i) => i && later(s.at * (again ? 450 : 1000), () => setShot(i)));
     if (!again) {
       OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
