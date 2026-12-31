@@ -59,40 +59,16 @@ export const FLOW: Chapter[] = [
 ];
 
 /**
- * The opening film (components/Opening.tsx, 31 Dec 2026): after the logo, a short film of Ekam's pictures, one for each
- * phrase of the voiceover, with the words on screen. It runs by itself; the voice joins, in time, once the visitor
- * taps or clicks (browsers allow sound only then). Every word is Ekam's own, from the deck. All "at" times are seconds
- * from the film's start and follow the voiceover's pauses.
- *   scenes: the picture on screen from "at" (src: a photo, film: a short clip, mark: the emblem and name)
- *   lines: the words on screen from "at" ("" clears them)
+ * The opening (components/Opening.tsx, 31 Dec 2026): a short voiceover over the preloader and the logo. A browser plays
+ * sound only after the visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice joins
+ * at the point the opening has reached. Every word is Ekam's own, from the deck.
  */
 export const OPENING = {
-  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur", 31 Dec 2026), a stand-in until Ekam records its own */
-  voice: "/audio/voiceover.mp3",
-  scenes: [
-    { at: 0, src: "/opening/vision.webp" }, // a line drawing of the tower, made from its render
-    { at: 1.0, src: "/projects/vihighar-plot.webp" },
-    { at: 2.05, src: "/projects/vihighar-floors.webp" },
-    { at: 3.45, src: "/projects/vihighar-main.webp" },
-    { at: 4.45, src: "/projects/bougainville-2.webp" },
-    { at: 5.45, src: "/projects/gulmohar-society-2.webp" },
-    { at: 6.45, src: "/projects/sh-interiors-2.webp" },
-    { at: 7.9, film: "/projects/vihighar-orbit.mp4", src: "/projects/vihighar-orbit.webp" },
-    { at: 13.75, mark: true },
-    { at: 16.2, src: "/projects/vihighar-dusk.webp" },
-  ] as { at: number; src?: string; film?: string; mark?: boolean }[],
-  lines: [
-    { text: "Vision.", at: 0 },
-    { text: "Development.", at: 1.0 },
-    { text: "Execution.", at: 2.05 },
-    { text: "Residential, plotted, commercial and industrial developments.", at: 3.45 },
-    { text: "We don't just develop spaces.", at: 7.9 },
-    { text: "We create the foundations for tomorrow's landmarks.", at: 10.1 },
-    { text: "", at: 13.75 },
-    { text: "Building Landmarks. Creating Legacies.", at: 16.2 },
-  ],
-  /** seconds from the film's start to the page */
-  length: 20.8,
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur"), a stand-in until Ekam records its own:
+     "Ekam Signature Developments... Vision. Development. Execution... Building landmarks. Creating legacies." */
+  voice: "/audio/voice-intro.mp3",
+  /** its length in seconds; the preloader and logo together last about this long */
+  length: 9.4,
 };
 
 export const BRAND = {
