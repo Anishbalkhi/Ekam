@@ -59,23 +59,40 @@ export const FLOW: Chapter[] = [
 ];
 
 /**
- * The opening (components/Opening.tsx, stage 5 of the redesign, 30 Dec 2026): the logo, an Enter button, then
- * these lines one by one over a slow photograph, with the music, and the voice once there is one. Every line is
- * Ekam's own words from elsewhere on the site; change them here. at: when the line shows, in seconds after Enter.
+ * The opening film (components/Opening.tsx, 31 Dec 2026): after the logo, a short film of Ekam's pictures, one for each
+ * phrase of the voiceover, with the words on screen. It runs by itself; the voice joins, in time, once the visitor
+ * taps or clicks (browsers allow sound only then). Every word is Ekam's own, from the deck. All "at" times are seconds
+ * from the film's start and follow the voiceover's pauses.
+ *   scenes: the picture on screen from "at" (src: a photo, film: a short clip, mark: the emblem and name)
+ *   lines: the words on screen from "at" ("" clears them)
  */
 export const OPENING = {
-  /** the voiceover: not there yet. Until Ekam approves a script and a voice, the opening runs with the music and the lines alone; put the file here and it plays */
-  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur", 31 Dec 2026), a stand-in until Ekam records its own; it reads the
-     lines below plus "Ekam Signature Developments" before the last one, and the "at" times follow its pauses */
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur", 31 Dec 2026), a stand-in until Ekam records its own */
   voice: "/audio/voiceover.mp3",
+  scenes: [
+    { at: 0, src: "/opening/vision.webp" }, // a line drawing of the tower, made from its render
+    { at: 1.0, src: "/projects/vihighar-plot.webp" },
+    { at: 2.05, src: "/projects/vihighar-floors.webp" },
+    { at: 3.45, src: "/projects/vihighar-main.webp" },
+    { at: 4.45, src: "/projects/bougainville-2.webp" },
+    { at: 5.45, src: "/projects/gulmohar-society-2.webp" },
+    { at: 6.45, src: "/projects/sh-interiors-2.webp" },
+    { at: 7.9, film: "/projects/vihighar-orbit.mp4", src: "/projects/vihighar-orbit.webp" },
+    { at: 13.75, mark: true },
+    { at: 16.2, src: "/projects/vihighar-dusk.webp" },
+  ] as { at: number; src?: string; film?: string; mark?: boolean }[],
   lines: [
-    { text: "Vision. Development. Execution.", at: 0.1 },
-    { text: "Residential, plotted, commercial and industrial developments.", at: 3.5 },
-    { text: "We don't just develop spaces. We create the foundations for tomorrow's landmarks.", at: 7.9 },
+    { text: "Vision.", at: 0 },
+    { text: "Development.", at: 1.0 },
+    { text: "Execution.", at: 2.05 },
+    { text: "Residential, plotted, commercial and industrial developments.", at: 3.45 },
+    { text: "We don't just develop spaces.", at: 7.9 },
+    { text: "We create the foundations for tomorrow's landmarks.", at: 10.1 },
+    { text: "", at: 13.75 },
     { text: "Building Landmarks. Creating Legacies.", at: 16.2 },
   ],
-  /** seconds from Enter to the page, when there is no voice (with a voice the page opens when it ends) */
-  length: 21,
+  /** seconds from the film's start to the page */
+  length: 20.8,
 };
 
 export const BRAND = {

@@ -1,8 +1,8 @@
 /*
   The opening (components/Opening.tsx). First the preloader: a frame in the middle of the black
   screen shows a photograph of each kind of Ekam's work in turn while a counter runs to 100; then the
-  frame grows to the whole screen on the dusk villa. Over that: the emblem and name (first visits),
-  then Ekam's lines. No Enter button: it runs by itself.
+  frame grows to the whole screen on the tower at dusk. Over that: the emblem and name (first visits),
+  then the film, one picture for each phrase of the voiceover, with its words. No Enter button: it runs by itself.
 */
 .opening {
   --fw: min(300px, 62vw); /* the frame while loading */
@@ -200,7 +200,7 @@
 .mark,
 .lines {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .mark {
@@ -297,6 +297,109 @@
   transform: translateY(-10svh);
 }
 
+/* the film's own emblem scene ("Ekam Signature Developments") brings the mark back */
+.opening[data-phase="film"][data-mark] .mark {
+  z-index: 2;
+  opacity: 1;
+  transform: translateY(-2svh);
+}
+
+/* ---------- the film ---------- */
+.scenes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--logo-ink);
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.scene[data-on],
+.scene[data-past] {
+  opacity: 1;
+}
+
+/* each picture drifts slowly closer while it is on */
+.scene img,
+.scene video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+  transition: transform 7s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+
+.scene[data-on] img,
+.scene[data-on] video,
+.scene[data-past] img {
+  transform: scale(1.02);
+}
+
+/* dark at the centre and the edges, so the words read on any picture */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 65% at 50% 52%, rgb(13 13 13 / 0.55), rgb(13 13 13 / 0.78));
+}
+
+/* as it leaves, the last picture lightens to meet the first view behind it */
+.opening[data-phase="out"] .scene::after {
+  background: rgb(13 13 13 / 0.3);
+}
+
+/* "Tap for sound": until the voice is playing */
+.sound {
+  position: absolute;
+  left: clamp(18px, 3.6vw, 56px);
+  bottom: clamp(20px, 4svh, 44px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(201 149 134 / 0.6);
+  background: rgb(13 13 13 / 0.45);
+  color: #ffffff;
+  font: 500 12px / 1 var(--clean);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: appear 0.8s 0.6s var(--ease) both, breathe 2.4s 1.4s ease-in-out infinite;
+}
+
+.sound svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound:focus-visible,
+.skip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@keyframes breathe {
+  50% {
+    border-color: rgb(201 149 134 / 1);
+  }
+}
+
 /* ---------- the lines ---------- */
 .lines {
   grid-area: 1 / 1;
@@ -326,6 +429,7 @@
 /* ---------- Skip ---------- */
 .skip {
   position: absolute;
+  z-index: 3;
   right: clamp(18px, 3.6vw, 56px);
   bottom: clamp(20px, 4svh, 44px);
   display: inline-flex;
@@ -381,11 +485,23 @@
     filter: none;
     transform: none;
   }
+
+  .scene img,
+  .scene video {
+    transition: none;
+    transform: none !important;
+  }
+
+  .sound {
+    animation: none;
+  }
 }
 
 /* the tower stands right of centre in the dusk picture: keep it in view on upright screens */
 @media (max-aspect-ratio: 9 / 10) {
-  .duskShot {
+  .duskShot,
+  .scene img,
+  .scene video {
     object-position: 64% 50%;
   }
 }

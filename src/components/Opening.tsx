@@ -4,7 +4,7 @@ import Image, { getImageProps } from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { OPENING, PROJECTS } from "@/content/site";
 import { mark } from "@/lib/boot";
-import { duck, markSeen, seenBefore } from "@/lib/sound";
+import { duck, markSeen, savedSoundOn, seenBefore } from "@/lib/sound";
 import styles from "./Opening.module.css";
 
 type Phase = "gate" | "film" | "out" | "gone";
@@ -20,12 +20,12 @@ const DUSK = { wide: "/projects/vihighar-dusk.webp", tall: "/projects/vihighar-d
 const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
 
 /*
-  The opening (stage 5 of the redesign, 30 Dec 2026). Over the photograph the Ekam emblem and name
-  come in; a few seconds later Ekam's own lines (OPENING in content/site.ts) follow one by one, and
-  the voiceover once its file is there (the music drops under the voice). There is no Enter button
-  (removed 31 Dec 2026): it runs by itself, and since a browser plays sound only after the
-  visitor's own tap or click, the music starts on the first one (components/OpeningGate.tsx).
-  Skip is always there. Then the screen fades away.
+  The opening. Over the photograph the Ekam emblem and name come in; then a short film (31 Dec 2026):
+  one picture for each phrase of the voiceover, moving slowly, with the words on screen (OPENING in
+  content/site.ts). There is no Enter button: it runs by itself. A browser plays sound only after the
+  visitor's own tap or click, so the voice joins on the first one, at the point the film has reached
+  (the music drops under it; the music itself starts then too, components/OpeningGate.tsx), and a
+  small "Tap for sound" shows until it does. Skip is always there. Then the screen fades away.
   Before all that, the preloader: a small frame in the middle shows a photograph of each kind of
   Ekam's work in turn, named under it, while a counter runs from 0 to 100 with how far the page has
   loaded; at 100 the frame shows the first view's photograph and grows to fill the screen (31 Dec 2026).
@@ -37,8 +37,12 @@ export default function Opening() {
   const [phase, setPhase] = useState<Phase>("gate");
   const [ready, setReady] = useState(false);
   const [line, setLine] = useState(-1);
+  const [scene, setScene] = useState(-1);
+  const [hint, setHint] = useState(false);
   const voiceThere = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
+  const filmStart = useRef(0);
+  const clip = useRef<HTMLVideoElement>(null);
   const timers = useRef<number[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
@@ -68,26 +72,61 @@ export default function Opening() {
     later(1000, () => setPhase("gone"));
   }, []);
 
-  /* after the emblem: Ekam's lines, and the voice if the browser lets it play (only after a tap or click) */
-  const beginLines = useCallback(() => {
-    setPhase("film");
-    OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
-    const byTime = () => later(OPENING.length * 1000, finish);
-    if (!voiceThere.current) return byTime();
+  /* the voice, started at the point the film has reached; a browser lets it play only after a tap or click */
+  const startVoice = useCallback(() => {
+    if (!voiceThere.current || voice.current || !filmStart.current || !savedSoundOn()) return;
+    const from = (performance.now() - filmStart.current) / 1000;
+    if (from > OPENING.length - 2) return;
     const a = new Audio(OPENING.voice);
     voice.current = a;
-    a.addEventListener("ended", () => later(900, finish));
-    a.play().then(
-      () => {
-        duck(0.35);
-        later(60000, finish); // never hold the page longer than a minute
-      },
-      () => {
-        voice.current = null;
-        byTime();
-      },
-    );
-  }, [finish]);
+    a.preload = "auto";
+    const go = () => {
+      a.currentTime = Math.max(0, (performance.now() - filmStart.current) / 1000);
+      a.play().then(
+        () => {
+          duck(0.35);
+          setHint(false);
+        },
+        () => {
+          voice.current = null;
+          setHint(true);
+        },
+      );
+    };
+    if (a.readyState >= 1) go();
+    else a.addEventListener("loadedmetadata", go, { once: true });
+  }, []);
+
+  /* after the emblem: the film, its words, and the voice when it may play */
+  const beginLines = useCallback(() => {
+    setPhase("film");
+    filmStart.current = performance.now();
+    OPENING.scenes.forEach((sc, i) => later(sc.at * 1000, () => setScene(i)));
+    OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
+    later(OPENING.length * 1000, finish);
+    startVoice();
+  }, [finish, startVoice]);
+
+  /* during the film, the visitor's first tap, click or key brings the voice in */
+  useEffect(() => {
+    if (phase !== "film") return;
+    const kinds = ["pointerdown", "keydown", "touchend"] as const;
+    const tap = () => startVoice();
+    for (const k of kinds) window.addEventListener(k, tap, { passive: true });
+    return () => {
+      for (const k of kinds) window.removeEventListener(k, tap);
+    };
+  }, [phase, startVoice]);
+
+  /* the clip plays only while its scene is on */
+  useEffect(() => {
+    const v = clip.current;
+    if (!v) return;
+    if (OPENING.scenes[scene]?.film) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    } else v.pause();
+  }, [scene]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -102,7 +141,10 @@ export default function Opening() {
     root.classList.add("lock");
     window.scrollTo(0, 0);
     void fetch(OPENING.voice, { method: "HEAD" }).then(
-      (r) => (voiceThere.current = r.ok && (r.headers.get("content-type") || "").startsWith("audio")),
+      (r) => {
+        voiceThere.current = r.ok && (r.headers.get("content-type") || "").startsWith("audio");
+        if (voiceThere.current && savedSoundOn()) setHint(true);
+      },
       () => {},
     );
     /*
@@ -176,6 +218,7 @@ export default function Opening() {
       ref={box}
       data-phase={phase}
       data-ready={ready ? "" : undefined}
+      data-mark={OPENING.scenes[scene]?.mark ? "" : undefined}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Ekam Signature Developments"
@@ -220,13 +263,36 @@ export default function Opening() {
         <i>Signature Developments</i>
       </div>
 
+      {/* the film: one picture for each phrase of the voiceover */}
+      <div className={styles.scenes} aria-hidden="true">
+        {OPENING.scenes.map((sc, i) => (
+          <div key={sc.at} className={styles.scene} data-on={i === scene ? "" : undefined} data-past={i < scene ? "" : undefined}>
+            {sc.film ? (
+              <video ref={clip} src={sc.film} poster={sc.src} muted playsInline preload="auto" />
+            ) : sc.src ? (
+              <Image src={sc.src} alt="" fill sizes="100vw" />
+            ) : null}
+          </div>
+        ))}
+      </div>
+
       <p className={styles.lines} aria-live="polite">
         {OPENING.lines.map((l, i) => (
-          <span key={l.text} data-on={i === line ? "" : undefined}>
+          <span key={l.text + i} data-on={i === line && l.text ? "" : undefined}>
             {l.text}
           </span>
         ))}
       </p>
+
+      {phase === "film" && hint && (
+        <button type="button" className={styles.sound} onClick={() => startVoice()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+          </svg>
+          Tap for sound
+        </button>
+      )}
 
       <button type="button" className={styles.skip} onClick={() => finish()} tabIndex={phase === "film" ? 0 : -1}>
         Skip
