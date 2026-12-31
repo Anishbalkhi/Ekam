@@ -65,26 +65,29 @@ export const FLOW: Chapter[] = [
  * preloader has reached. The words are Ekam's own, from the deck.
  */
 export const OPENING = {
-  /* AI voiceover (Higgsfield, ElevenLabs voice "Celine", a warm female voice, chosen 31 Dec 2026 over Desmond), a stand-in until Ekam records its own:
-     "Ekam Signature Developments. Building landmarks... Creating legacies." */
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Celine", a warm female voice; picked 31 Dec 2026 as the closest to the calm female read of Rustomjee's brand film, not a copy of it), a stand-in until Ekam records its own.
+     Every word is the client's own: the name, the last line of Ekam's Commitment and the deck's tagline (the user asked for the client's text only, 31 Dec 2026):
+     "Ekam Signature Developments... We don't just develop spaces. We create the foundations for tomorrow's landmarks... Building landmarks. Creating legacies." (about 10.8 s)
+     The lines come up as she says them. group 0 is the name, which stays; each later group takes the middle of the screen in turn.
+     A word between underscores is set in rose gold. "sub" and "note" lines (also the client's) are shown, not spoken. */
   voice: "/audio/voice-ekam.mp3",
-  /** its length in seconds; the preloader runs at least this long on a first visit */
-  length: 6.1,
-  /** the voiceover's words on screen, each from "at" seconds (they follow its pauses), with or without sound */
+  length: 10.8,
   lines: [
-    { text: "Ekam Signature Developments.", at: 0.3 },
-    { text: "Building landmarks.", at: 2.85 },
-    { text: "Creating legacies.", at: 4.55 },
+    { text: "Ekam Signature Developments", at: 0.3, group: 0, kind: "name" },
+    { text: "A Mehra & Rathod Venture", at: 1.0, group: 0, kind: "sub" },
+    { text: "We don't just develop _spaces._", at: 2.3, group: 1, kind: "say" },
+    { text: "We create the foundations", at: 4.35, group: 1, kind: "say" },
+    { text: "for tomorrow's _landmarks._", at: 5.9, group: 1, kind: "say" },
+    { text: "Vision · Development · Execution", at: 6.4, group: 1, kind: "note" },
+    { text: "Building _landmarks._", at: 7.75, group: 2, kind: "say" },
+    { text: "Creating _legacies._", at: 9.15, group: 2, kind: "say" },
   ],
-  /* AI illustrations of the kinds of building Ekam develops (Higgsfield, 31 Dec 2026), not Ekam projects; each from "at" s.
-     "x" is where the building stands across the picture, so upright screens keep it in view. The changes fall between
-     the lines' entrances (0.05, 2.4, 4.0 s), so a picture and a line never start moving together */
   shots: [
     { src: "/opening/b1.webp", at: 0, x: 48, kind: "Residential" },
-    { src: "/opening/b2.webp", at: 1.0, x: 50, kind: "Plotted" },
-    { src: "/opening/b3.webp", at: 1.7, x: 50, kind: "Commercial" },
-    { src: "/opening/b4.webp", at: 3.5, x: 50, kind: "Interiors" },
-    { src: "/opening/b5.webp", at: 5.15, x: 52, kind: "Landmarks" },
+    { src: "/opening/b2.webp", at: 1.95, x: 50, kind: "Plotted" },
+    { src: "/opening/b3.webp", at: 3.7, x: 50, kind: "Commercial" },
+    { src: "/opening/b4.webp", at: 5.3, x: 50, kind: "Interiors" },
+    { src: "/opening/b5.webp", at: 7.2, x: 52, kind: "Landmarks" },
   ],
 };
 

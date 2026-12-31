@@ -10,7 +10,7 @@ import styles from "./Opening.module.css";
 type Phase = "gate" | "out" | "gone";
 
 /*
-  The opening: a preloader of about 7 s (31 Dec 2026). Full-screen photographs of new buildings (OPENING.shots
+  The opening: a preloader of about 11 s (31 Dec 2026). Full-screen photographs of new buildings (OPENING.shots
   in content/site.ts: a tower, a plotted community, an office, a lobby, a tower at night) come one by one, each
   drifting slowly, in time with a short voiceover whose words (OPENING.lines) come up over them. The emblem
   and name sit top left, the counter and the loading line at the foot. At 100 the screen fades into the page.
@@ -26,6 +26,9 @@ export default function Opening() {
   const [phase, setPhase] = useState<Phase>("gate");
   const [ready, setReady] = useState(false);
   const [line, setLine] = useState(-1);
+  const groups = Array.from(new Set(OPENING.lines.map((l) => l.group)))
+    .filter((g) => g > 0)
+    .map((g) => ({ group: g, lines: OPENING.lines.map((l, i) => ({ ...l, i })).filter((l) => l.group === g) }));
   const [shot, setShot] = useState(0);
   const [hint, setHint] = useState(false);
   const voiceThere = useRef(false);
@@ -128,8 +131,8 @@ export default function Opening() {
     }
     /*
       How far the page has loaded (the fonts, the first view's picture, the whole page, the pictures here), shown as the counter and the line along the foot of the screen (--load, 0 to 1), written straight onto the screen, not through React. It never runs faster
-      than 6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than
-      8 s. Once everything has really arrived, Skip shows (data-ready).
+      than 10.6 s (the voiceover's length), and never waits longer than
+      13 s. Once everything has really arrived, Skip shows (data-ready).
     */
     const done = { fonts: false, photo: false, page: false };
     void document.fonts?.ready.then(() => (done.fonts = true));
@@ -148,9 +151,11 @@ export default function Opening() {
       done.photo ||= photo();
       done.page ||= page();
       const t = (now - start) / 1000;
-      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
-      if (loaded >= 1 && t <= 8) setReady(true);
-      const target = Math.min(loaded, t / (again ? 2.6 : 6));
+      /* everything really loaded: only then does Skip show (never on a timer); after 13 s the counter finishes anyway, so a slow connection is never kept out */
+      const all = (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
+      const loaded = t > 13 ? 1 : all;
+      if (all >= 1) setReady(true);
+      const target = Math.min(loaded, t / (again ? 2.6 : 10.6));
       shown += (target - shown) * 0.08;
       if (target >= 1 && shown > 0.995) shown = 1;
       const el = box.current;
@@ -160,8 +165,7 @@ export default function Opening() {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: the screen fades into the page */
-      setReady(true);
+      /* done: the screen fades into the page */
       if (el) el.dataset.loaded = "";
       later(700, finish);
     };
@@ -222,27 +226,47 @@ export default function Opening() {
         </span>
       </div>
 
-      {/* the first line is the name, between two fine rules; the other two rise word by word, their last word in rose gold */}
-      <p className={styles.words} aria-live="polite">
-        {OPENING.lines.map((l, i) => {
-          const words = l.text.split(" ");
-          return (
-            <span
-              key={l.text}
-              className={i === 0 ? styles.name : styles.say}
-              data-on={i <= line && line >= 0 ? "" : undefined}
-            >
-              {i === 0
-                ? l.text.replace(/\.$/, "")
-                : words.map((w, j) => (
-                    <span key={j} className={styles.word} style={{ "--i": j } as CSSProperties}>
-                      <span className={j === words.length - 1 ? styles.key : undefined}>{w}</span>
-                    </span>
-                  ))}
+      {/* the name and the venture stay at the top; below them each spoken group takes the middle in turn, rising word by word, a word between underscores in rose gold */}
+      <div className={styles.words} aria-live="polite">
+        {OPENING.lines
+          .map((l, i) => ({ ...l, i }))
+          .filter((l) => l.group === 0)
+          .map((l) => (
+            <span key={l.text} className={l.kind === "name" ? styles.name : styles.sub} data-on={l.i <= line ? "" : undefined}>
+              {l.text}
             </span>
-          );
-        })}
-      </p>
+          ))}
+        <span className={styles.stage}>
+          {groups.map((g) => {
+            const first = g.lines[0].i;
+            const later = groups.find((h) => h.lines[0].i > first && h.lines[0].i <= line);
+            return (
+              <span
+                key={g.group}
+                className={styles.group}
+                data-on={first <= line && !later ? "" : undefined}
+                data-past={later ? "" : undefined}
+              >
+                {g.lines.map((l) =>
+                  l.kind === "note" ? (
+                    <span key={l.text} className={styles.note} data-on={l.i <= line ? "" : undefined}>
+                      {l.text}
+                    </span>
+                  ) : (
+                    <span key={l.text} className={styles.say} data-on={l.i <= line ? "" : undefined}>
+                      {l.text.split(" ").map((w, j) => (
+                        <span key={j} className={styles.word} style={{ "--i": j } as CSSProperties}>
+                          <span className={/^_.*_$/.test(w) ? styles.key : undefined}>{w.replace(/_/g, "")}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ),
+                )}
+              </span>
+            );
+          })}
+        </span>
+      </div>
 
       <div className={styles.meta} aria-hidden="true">
         <small>Loading</small>
