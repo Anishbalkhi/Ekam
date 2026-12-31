@@ -67,10 +67,10 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  /* no dark wash over the photos (the user asked for it gone, 31 Dec 2026): only a soft shade at the very top and foot, under the logo and the counter */
   background:
-    radial-gradient(62% 40% at 50% 50%, rgb(10 10 10 / 0.78), rgb(10 10 10 / 0.3) 100%),
-    linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, transparent 28%),
-    linear-gradient(180deg, rgb(10 10 10 / 0.55) 0%, transparent 22%);
+    linear-gradient(0deg, rgb(10 10 10 / 0.42) 0%, transparent 18%),
+    linear-gradient(180deg, rgb(10 10 10 / 0.32) 0%, transparent 14%);
 }
 
 /* the kind of building, centred at the foot */
@@ -168,6 +168,16 @@
   color: #ffffff;
 }
 
+/* a soft, faint shade right behind the words only, so they read on the lightest photos without darkening the picture */
+.words::before {
+  content: "";
+  position: absolute;
+  inset: -30% -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(10 10 10 / 0.32), rgb(10 10 10 / 0.14) 60%, transparent);
+  pointer-events: none;
+}
+
 /* the name: small Cinzel, wide spaced, rose gold, a fine rule drawn out on each side */
 .name {
   display: flex;
@@ -177,8 +187,11 @@
   font: 500 clamp(13px, 1.25vw, 20px) / 1 var(--brand);
   letter-spacing: 0.36em;
   text-transform: uppercase;
-  color: #e2b8a9; /* a lighter rose gold, so the small name reads over the photos */
-  text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+  color: #f4d9ce; /* a pale rose gold, so the small name reads over the brightest photos */
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.85),
+    0 0 10px rgb(0 0 0 / 0.6),
+    0 1px 24px rgb(0 0 0 / 0.7);
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.9s ease, transform 1s var(--ease), letter-spacing 1.6s var(--ease);
@@ -218,7 +231,10 @@
 .say {
   display: block;
   padding-bottom: 0.1em;
-  text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 2px 18px rgb(0 0 0 / 0.6),
+    0 0 60px rgb(0 0 0 / 0.45); /* the photos are no longer darkened, so the words carry their own soft shadow */
 }
 
 /* each word in its own mask, rising in a little after the one before */
@@ -248,7 +264,7 @@
 .key {
   font: italic 500 1.14em / 1 var(--fine);
   letter-spacing: 0;
-  color: #e2b8a9;
+  color: #f0cbbd; /* a light rose gold, so it holds up on bright photos */
 }
 
 /* ---------- counter and loading line ---------- */
@@ -431,9 +447,8 @@
 @media (max-aspect-ratio: 9 / 10) {
   .shots::after {
     background:
-      radial-gradient(90% 30% at 50% 50%, rgb(10 10 10 / 0.8), rgb(10 10 10 / 0.3) 100%),
-      linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, transparent 24%),
-      linear-gradient(180deg, rgb(10 10 10 / 0.6) 0%, transparent 20%);
+      linear-gradient(0deg, rgb(10 10 10 / 0.45) 0%, transparent 18%),
+      linear-gradient(180deg, rgb(10 10 10 / 0.35) 0%, transparent 14%);
   }
 
   .kind {
