@@ -267,6 +267,8 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   const wide = () => host.clientWidth / Math.max(1, host.clientHeight);
   const renderer = new THREE.WebGLRenderer({ antialias: !o.roomy, powerPreference: "high-performance" });
   const phone = matchMedia("(pointer: coarse)").matches;
+  /* ?still leaves out the stops' marks (floor numbers, plot outline, pointer line), for clean reference pictures */
+  const clean = new URLSearchParams(location.search).has("still");
   renderer.setPixelRatio(Math.min(devicePixelRatio, o.roomy ? 1.75 : phone ? 1.25 : 1.4));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -591,12 +593,12 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     lineMat.opacity = fade(lineMat.opacity, step === 5);
     bandMat.opacity = lineMat.opacity * 0.9;
     liftGlow.forEach((l) => (l.intensity = fade(l.intensity / 40, step === 4) * 40));
-    marks.visible = lineMat.opacity > 0.01 || floorTags[0].material.opacity > 0.01 || step === 2;
+    marks.visible = !clean && (lineMat.opacity > 0.01 || floorTags[0].material.opacity > 0.01 || step === 2);
 
     const st = pointAt(step);
     const panel = o.section.querySelector<HTMLElement>(`[data-i="${step}"] h2`);
     let showLead = false;
-    if (st && panel && wide() > 1.1 && !o.reduceMotion) {
+    if (st && panel && wide() > 1.1 && !o.reduceMotion && !clean) {
       const v = st.clone().project(camera);
       if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) {
         const r = panel.getBoundingClientRect(), hr = host.getBoundingClientRect();
