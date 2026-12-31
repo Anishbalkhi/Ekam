@@ -11,8 +11,9 @@ import styles from "./Landing.module.css";
   details beside it, in place of the old bungalow walk-through. The section is several screens tall; its
   inner stage stays put while the camera goes round the tower and the panels below change, one per stop.
   The facts are Vihighar's, from the deck (content/site.ts); the building itself is an illustration, and says so.
-  A still of the same tower (rendered from the 3D scene) shows until the tower is drawn, and stays when 3D is not
-  used: no WebGL, a slow connection or data saver, or reduced motion; then the panels show as a plain row instead.
+  A still of the same tower (rendered from the 3D scene) shows until the tower is drawn. When 3D is not used (no
+  WebGL, a slow connection or data saver, or reduced motion) a photo-like illustration of it shows instead (made
+  from that still with Higgsfield, 31 Dec 2026; loaded only then), and the panels show as a plain row.
 */
 const V = PROJECTS.find((p) => p.slug === "vihighar")!;
 const fact = (label: string) => V.facts.find((f) => f.label === label)?.value ?? "";
@@ -31,6 +32,8 @@ export default function Landing({ id }: { id: string }) {
             sizes="100vw"
           />
           <Image className={styles.tallStill} src="/photos/tower-still-tall.webp" alt="" fill priority sizes="100vw" />
+          <Image className={styles.realWide} src="/photos/tower-real.webp" alt="" fill sizes="100vw" />
+          <Image className={styles.realTall} src="/photos/tower-real-tall.webp" alt="" fill sizes="100vw" />
         </div>
         <TowerCanvas className={styles.tower} />
         <span className={styles.loading} aria-hidden="true" />

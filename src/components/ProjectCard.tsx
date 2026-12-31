@@ -24,6 +24,7 @@ export default function ProjectCard({ project, heading = "h3" }: { project: Proj
           </span>
         )}
         <span className={styles.kind}>{project.flagship ? `Flagship · ${project.kind}` : project.kind}</span>
+        {photo && project.illustration && <span className={styles.illus}>Illustration</span>}
       </div>
       <div className={styles.words}>
         <H className={styles.name}>{project.name}</H>

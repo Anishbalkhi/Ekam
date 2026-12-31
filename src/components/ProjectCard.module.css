@@ -173,3 +173,15 @@
     transform: none;
   }
 }
+
+/* on a project whose pictures are illustrations of an invented design */
+.illus {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 9px;
+  background: rgb(31 29 27 / 0.72);
+  font: 500 11px / 1 var(--clean);
+  letter-spacing: 0.04em;
+  color: #fff;
+}

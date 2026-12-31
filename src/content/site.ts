@@ -167,6 +167,8 @@ export const FOOTPRINT = {
  *   line: the deck's one line for the project; quote: its longer line, where it has one
  *   facts: the figures the deck states; highlights: its other lines
  *   rera: the project's RERA number, when Ekam gives it (the page shows it only when set)
+ *   illustration: the photos are pictures of an invented building, not of the real one; every picture is labelled so
+ *   film: a short looping clip of the project, with the still it opens on
  *   photos: the project's own photos, when Ekam sends them. Until then each has one stand-in from Pexels (marked so),
  *     chosen to match the deck's words: swap them for Ekam's photos before the site goes out as final
  */
@@ -183,6 +185,8 @@ export type Project = {
   facts: { label: string; value: string }[];
   highlights: string[];
   rera: string;
+  illustration?: boolean;
+  film?: { src: string; poster: string; label: string };
   photos: { src: string; alt: string }[];
 };
 
@@ -199,7 +203,21 @@ export const PROJECTS: Project[] = [
     ],
     highlights: ["G+14 configuration", "Distinctive architectural elevation", "Innovative capsule lifts"],
     rera: "",
-    photos: [{ src: "/projects/vihighar-2.webp", alt: "A tall white residential tower against a blue sky with clouds." }], // stand-in from Pexels until Ekam sends its own
+    /* photo-like illustrations of the site's own 3D tower (model/tower.py), made with Higgsfield on 31 Dec 2026; the
+       design is invented, so each is labelled as an illustration. Swap them for Ekam's renders when they arrive. */
+    illustration: true,
+    film: {
+      src: "/projects/vihighar-orbit.mp4",
+      poster: "/projects/vihighar-orbit.webp",
+      label: "Illustration of Vihighar: the camera moves slowly round the tower on a clear morning.",
+    },
+    photos: [
+      { src: "/projects/vihighar-main.webp", alt: "Illustration of Vihighar: a white G+14 residential tower with glass balconies, a bronze fin wall and two glass capsule lifts, among palms on a clear morning." },
+      { src: "/projects/vihighar-dusk.webp", alt: "Illustration of Vihighar at dusk, with lights on in many flats and the capsule lifts glowing." },
+      { src: "/projects/vihighar-floors.webp", alt: "Illustration of Vihighar's upper floors close up: balconies with glass railings, bamboo blinds and plants." },
+      { src: "/projects/vihighar-plot.webp", alt: "Illustration of Vihighar from the air: the tower in its walled plot with a tree-lined drive and parking, open land beyond." },
+      { src: "/projects/vihighar-rear.webp", alt: "Illustration of Vihighar's back corner in soft morning shade, with the tall bronze fin wall." },
+    ],
   },
   {
     slug: "bougainville",

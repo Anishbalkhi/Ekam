@@ -461,3 +461,16 @@
     transform: translate(-25%, -50%);
   }
 }
+
+/* on a project whose pictures are illustrations of an invented design */
+.illus {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 9px;
+  background: rgb(31 29 27 / 0.72);
+  font: 500 11px / 1 var(--clean);
+  letter-spacing: 0.04em;
+  color: #fff;
+}

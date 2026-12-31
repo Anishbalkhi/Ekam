@@ -38,7 +38,13 @@ const Arrow = () => (
 function Picture({ project, sizes }: { project: Project; sizes: string }) {
   const photo = project.photos[0];
   const lead = project.facts[0];
-  if (photo) return <Image src={photo.src} alt={photo.alt} fill sizes={sizes} />;
+  if (photo)
+    return (
+      <>
+        <Image src={photo.src} alt={photo.alt} fill sizes={sizes} />
+        {project.illustration && <span className={styles.illus}>Illustration</span>}
+      </>
+    );
   return (
     <span className={styles.figure}>
       <small>{lead.label}</small>

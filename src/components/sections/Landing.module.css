@@ -123,8 +123,19 @@
 }
 
 /* the still of the tower: a wide one for screens lying down, a tall one for phones */
-.tallStill {
+.tallStill,
+.realWide,
+.realTall {
   display: none;
+}
+
+/* without 3D: the photo-like illustration in place of the render (display:none keeps it from loading otherwise) */
+.landing[data-no3d] .wideStill {
+  display: none;
+}
+
+.landing[data-no3d] .realWide {
+  display: block;
 }
 
 /* a slow settle of the photograph as the page opens */
@@ -574,11 +585,20 @@
     display: inline;
   }
 
-  .wideStill {
+  .wideStill,
+  .landing[data-no3d] .realWide {
     display: none;
   }
 
   .tallStill {
+    display: block;
+  }
+
+  .landing[data-no3d] .tallStill {
+    display: none;
+  }
+
+  .landing[data-no3d] .realTall {
     display: block;
   }
 
@@ -610,4 +630,42 @@
   .cue {
     animation: none;
   }
+}
+
+/* without 3D: the tagline fills the first screen over the picture, and the facts follow below it on a plain band;
+   lines that only make sense with the 3D tour are left out */
+.landing[data-no3d] .photo {
+  bottom: auto;
+  height: 100vh;
+  height: 100svh;
+}
+
+.landing[data-no3d] .words {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100svh - 90px);
+}
+
+.landing[data-no3d] .facts {
+  padding-top: 56px;
+  background: #141418;
+}
+
+.landing[data-no3d] .facts li {
+  padding: 0;
+  background: none;
+}
+
+.landing[data-no3d] .facts li[data-i="3"] > p:not(:global(.eyebrow)),
+.landing[data-no3d] .facts li[data-i="4"] > p:not(:global(.eyebrow)),
+.landing[data-no3d] .facts li[data-i="5"] > p:not(:global(.eyebrow)),
+.landing[data-no3d] .moreRow {
+  display: none;
+}
+
+.landing[data-no3d] .note {
+  position: absolute;
+  top: calc(100svh - 40px);
+  bottom: auto;
 }

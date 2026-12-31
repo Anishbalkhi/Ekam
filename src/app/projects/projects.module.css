@@ -358,3 +358,68 @@
     border-left: 1px solid rgb(31 29 27 / 0.18);
   }
 }
+
+/* a project whose pictures are illustrations of an invented design says so on each one (31 Dec 2026) */
+.illus {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  background: rgb(31 29 27 / 0.72);
+  font: 500 12px / 1 var(--clean);
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.banner .illus {
+  top: 12px;
+  bottom: auto;
+}
+
+/* the project's short film: full width, square corners */
+.film {
+  position: relative;
+  max-width: 1500px;
+  margin: 0 auto clamp(12px, 1.4vw, 22px);
+  padding: 0 var(--pad);
+}
+
+.film .illus {
+  right: calc(var(--pad) + 12px);
+}
+
+.filmBox {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1f1d1b;
+}
+
+.filmBox video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.filmBox button {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  background: rgb(31 29 27 / 0.55);
+  color: #fff;
+  font: 500 13px / 1 var(--clean);
+  cursor: pointer;
+}
+
+.filmBox button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

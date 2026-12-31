@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import PageFrame from "@/components/PageFrame";
+import FilmLoop from "@/components/FilmLoop";
 import ProjectCard from "@/components/ProjectCard";
 import { BRAND, PROJECTS } from "@/content/site";
 import styles from "../projects.module.css";
@@ -11,7 +12,7 @@ import styles from "../projects.module.css";
 /*
   One project's page, the same template for all six: a banner (the project's photo when Ekam sends
   one, until then a plain steel-blue panel), the deck's figures, its line and highlights, a gallery
-  (only when there are photos), the RERA number (only when Ekam gives it), a button to enquire and the
+  (only when there are photos), a short looping film (only when there is one), the RERA number (only when Ekam gives it), a button to enquire and the
   other projects. Everything comes from PROJECTS in content/site.ts, as the deck gives it.
 */
 export function generateStaticParams() {
@@ -54,6 +55,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <header className={`${styles.banner} ${styles.wide}`} data-photo={cover ? "" : undefined}>
         {cover && <Image src={cover.src} alt={cover.alt} fill priority sizes="100vw" />}
+        {cover && p.illustration && <span className={styles.illus}>Illustration. Not the final design.</span>}
         <div className={styles.bannerWords}>
           <p>{p.flagship ? `Flagship · ${p.kind}` : p.kind}</p>
           <h1>{p.name}</h1>
@@ -87,11 +89,19 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </section>
 
+      {p.film && (
+        <section className={styles.film} aria-label={`${p.name} film`}>
+          <FilmLoop className={styles.filmBox} src={p.film.src} poster={p.film.poster} label={p.film.label} />
+          {p.illustration && <span className={styles.illus}>Illustration. Not the final design.</span>}
+        </section>
+      )}
+
       {rest.length > 0 && (
-        <section className={styles.gallery} aria-label={`${p.name} photos`}>
+        <section className={styles.gallery} aria-label={`${p.name} ${p.illustration ? "illustrations" : "photos"}`}>
           {rest.map((ph) => (
             <figure key={ph.src}>
               <Image src={ph.src} alt={ph.alt} fill sizes="(max-width: 760px) 92vw, 46vw" />
+              {p.illustration && <figcaption className={styles.illus}>Illustration</figcaption>}
             </figure>
           ))}
         </section>
