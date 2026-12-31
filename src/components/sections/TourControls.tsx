@@ -6,7 +6,7 @@ import styles from "./Landing.module.css";
 
 /*
   The controls of the tower tour (31 Dec 2026): a labelled dot for each stop that jumps the camera there (the arrow
-  keys move between them), a pause button for all the motion, a skip link past the tour, the hint that the tower can
+  keys move between them), a pause button for all the motion, the hint that the tower can
   be dragged round, and a line, read out by screen readers, naming the stop on screen. The stops sit at the scroll
   points in three/tour.ts, which the camera rests on too.
 */
@@ -67,16 +67,6 @@ export default function TourControls({ film = false }: { film?: boolean }) {
     const top = s.getBoundingClientRect().top + scrollY;
     scrollTo({ top: top + REST[i] * run, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
-  const skip = () => {
-    const s = section();
-    const next = s?.nextElementSibling as HTMLElement | null;
-    if (!s) return;
-    scrollTo({ top: s.getBoundingClientRect().top + scrollY + s.offsetHeight, behavior: "smooth" });
-    if (next) {
-      if (!next.hasAttribute("tabindex")) next.setAttribute("tabindex", "-1");
-      next.focus({ preventScroll: true });
-    }
-  };
   const toggle = () => {
     const s = section();
     if (!s) return;
@@ -117,9 +107,6 @@ export default function TourControls({ film = false }: { film?: boolean }) {
           <span className={styles.pauseText}>{paused ? "Play" : "Pause"}</span>
         </button>
       )}
-      <button type="button" className={styles.skip} onClick={skip}>
-        Skip the tour <span aria-hidden="true">↓</span>
-      </button>
       {!film && (
         <p className={styles.hint} aria-hidden="true">
           Drag to look around · double-click to zoom

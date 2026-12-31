@@ -359,7 +359,7 @@
   position: absolute;
   z-index: 1;
   right: clamp(18px, 3.6vw, 64px);
-  bottom: calc(max(84px, 9svh) + 30px);
+  bottom: calc(clamp(48px, 9svh, 110px) + 30px);
   font: 500 12.5px / 1 var(--clean);
   letter-spacing: 0.04em;
   color: rgb(255 255 255 / 0.85);
@@ -376,7 +376,7 @@
   position: absolute;
   z-index: 1;
   right: clamp(18px, 3.6vw, 64px);
-  bottom: max(84px, 9svh); /* always clear above Skip the tour (18px + 44px) */
+  bottom: clamp(48px, 9svh, 110px);
   animation: bob 2.4s ease-in-out infinite;
   font: 600 11px / 1 var(--clean);
   letter-spacing: 0.3em;
@@ -567,9 +567,9 @@
     display: none;
   }
 
-  /* top right, under Skip the tour (82 to 126px), clear of the heading and the buttons at the foot */
+  /* top right, under the top bar, clear of the heading and the buttons at the foot (Skip the tour removed 31 Dec 2026) */
   .note {
-    top: 134px;
+    top: 88px;
     right: 12px;
     left: auto;
     bottom: auto;
