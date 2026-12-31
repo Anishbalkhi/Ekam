@@ -1,43 +1,32 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { OPENING, PROJECTS } from "@/content/site";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { OPENING } from "@/content/site";
 import { mark } from "@/lib/boot";
 import { duck, markSeen, savedSoundOn, seenBefore } from "@/lib/sound";
 import styles from "./Opening.module.css";
 
 type Phase = "gate" | "out" | "gone";
 
-/* the preloader's photographs: one for each kind of work Ekam does (the first project of each kind), then the first view's own */
-const KINDS = PROJECTS.reduce<{ label: string; src: string }[]>((list, p) => {
-  if (p.photos[0] && !list.some((k) => k.label === p.kind)) list.push({ label: p.kind, src: p.photos[0].src });
-  return list;
-}, []);
-/* the photograph the frame grows into, behind the emblem: the Vihighar tower at dusk, its flats lit
-   warm (an illustration, 31 Dec 2026, in place of the villa: the client asked for apartment buildings, not bungalows) */
-const DUSK = { wide: "/projects/vihighar-dusk.webp", tall: "/projects/vihighar-dusk.webp" };
-const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
-
 /*
-  The opening is the preloader alone, about 7 s, with a short voiceover over it (OPENING in
-  content/site.ts, 31 Dec 2026): the Ekam emblem and name at the top, a frame in the middle showing a
-  photograph of each kind of Ekam's work while the counter runs to 100, then the frame grows to the
-  whole screen and the page shows. There is no Enter button: it runs by itself. A browser plays sound
-  only after the visitor's own tap or click, so the voice joins on the first one, at the point the
-  preloader has reached (the music drops under it; the music itself starts then too,
-  components/OpeningGate.tsx), and a small "Tap for sound" shows until it does. Skip shows only once
-  everything has loaded.
-  Before all that, the preloader: a small frame in the middle shows a photograph of each kind of
-  Ekam's work in turn, named under it, while a counter runs from 0 to 100 with how far the page has
-  loaded; at 100 the frame shows the first view's photograph and grows to fill the screen (31 Dec 2026).
-  A visitor who has been in before then goes straight in.
-  If the page's code never runs, the rescue line in app/layout.tsx opens the page after 12 seconds
-  and this screen is hidden by its CSS.
+  The opening: a preloader of about 7 s (31 Dec 2026). The Vihighar tower draws itself upward in fine
+  rose-gold lines as the page loads, a thin build line riding its rising edge, while the voiceover's words
+  (OPENING in content/site.ts) come up one after another beside it, in time with the voice. At 100 the
+  finished drawing glows once, then the page shows. The emblem and name sit
+  top left, the counter bottom right.
+  There is no Enter button: it runs by itself. A browser plays sound only after the visitor's own tap or
+  click, so the voice joins on the first one, at the point the preloader has reached (the music drops under
+  it; the music itself starts then too, components/OpeningGate.tsx); a small "Tap for sound" shows until it
+  does. The words show either way. Skip shows only once everything has loaded.
+  A visitor who has been in before gets a quicker preloader with no voice and no words.
+  If the page's code never runs, the rescue line in app/layout.tsx opens the page after 12 seconds and this
+  screen is hidden by its CSS.
 */
 export default function Opening() {
   const [phase, setPhase] = useState<Phase>("gate");
   const [ready, setReady] = useState(false);
+  const [line, setLine] = useState(-1);
   const [hint, setHint] = useState(false);
   const voiceThere = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
@@ -71,7 +60,7 @@ export default function Opening() {
     later(1000, () => setPhase("gone"));
   }, []);
 
-  /* the voice, started at the point the opening has reached; a browser lets it play only after a tap or click */
+  /* the voice, started at the point the preloader has reached; a browser lets it play only after a tap or click */
   const startVoice = useCallback(() => {
     if (!voiceThere.current || voice.current || !openStart.current || !savedSoundOn()) return;
     const at = () => (performance.now() - openStart.current) / 1000;
@@ -97,7 +86,7 @@ export default function Opening() {
     else a.addEventListener("loadedmetadata", go, { once: true });
   }, []);
 
-  /* while the opening runs, the visitor's first tap, click or key brings the voice in */
+  /* while the preloader runs, the visitor's first tap, click or key brings the voice in */
   useEffect(() => {
     if (phase !== "gate") return;
     const kinds = ["pointerdown", "keydown", "touchend"] as const;
@@ -122,7 +111,8 @@ export default function Opening() {
     window.scrollTo(0, 0);
     openStart.current = performance.now();
     const again = seenBefore();
-    if (!again)
+    if (!again) {
+      OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
       void fetch(OPENING.voice, { method: "HEAD" }).then(
         (r) => {
           voiceThere.current = r.ok && (r.headers.get("content-type") || "").startsWith("audio");
@@ -133,12 +123,12 @@ export default function Opening() {
         },
         () => {},
       );
+    }
     /*
-      The preloader: how far the page has loaded (the fonts, the first photograph, the whole page),
-      shown as the counter, the line along the foot of the screen (--load, 0 to 1) and which photograph
-      the frame shows (data-step), all written straight onto the screen, not through React. It never
-      runs faster than 5.6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than 8 s.
-      Once everything has really arrived, Skip shows (data-ready).
+      How far the page has loaded (the fonts, the first view's picture, the whole page, the drawing here), shown as the counter, the line along the foot of the screen and how far the tower has
+      drawn itself (--load, 0 to 1), written straight onto the screen, not through React. It never runs faster
+      than 5.6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than
+      8 s. Once everything has really arrived, Skip shows (data-ready).
     */
     const done = { fonts: false, photo: false, page: false };
     void document.fonts?.ready.then(() => (done.fonts = true));
@@ -147,9 +137,8 @@ export default function Opening() {
       return !img || (img.complete && img.naturalWidth > 0);
     };
     const page = () => document.readyState === "complete";
-    /* the frame's own photographs count too, so none shows before it has arrived */
-    const arrived = () =>
-      Array.from(box.current?.querySelectorAll<HTMLImageElement>("img[data-i]") ?? []).map((i) => i.complete && i.naturalWidth > 0);
+    const own = () =>
+      Array.from(box.current?.querySelectorAll<HTMLImageElement>("img") ?? []).filter((i) => i.complete && i.naturalWidth > 0).length;
     const start = performance.now();
     let shown = 0;
     let frame = 0;
@@ -157,33 +146,22 @@ export default function Opening() {
       done.photo ||= photo();
       done.page ||= page();
       const t = (now - start) / 1000;
-      const here = arrived();
-      const shots = here.filter(Boolean).length;
-      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + shots) / (3 + SHOTS.length);
+      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
       if (loaded >= 1 && t <= 8) setReady(true);
       const target = Math.min(loaded, t / (again ? 2.6 : 5.6));
       shown += (target - shown) * 0.08;
       if (target >= 1 && shown > 0.995) shown = 1;
       const el = box.current;
-      if (el) {
-        el.style.setProperty("--load", shown.toFixed(4));
-        /* a photograph shows only once it has fully arrived: until then the frame keeps the one before */
-        const want = shown >= 1 ? KINDS.length : Math.min(KINDS.length - 1, Math.floor(shown * KINDS.length));
-        let step = -1;
-        for (let i = 0; i <= want; i++) if (here[i] || t > 8) step = i;
-        if (step >= 0) el.dataset.step = String(step);
-      }
-      if (count.current) count.current.textContent = String(Math.round(shown * 100));
+      if (el) el.style.setProperty("--load", shown.toFixed(4));
+      if (count.current) count.current.textContent = String(Math.round(shown * 100)).padStart(2, "0");
       if (shown < 1) {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: the frame grows to the whole screen, and the page shows */
+      /* loaded: the finished drawing glows, and the page shows */
       setReady(true);
-      later(250, () => {
-        if (el) el.dataset.loaded = "";
-        later(900, finish);
-      });
+      if (el) el.dataset.loaded = "";
+      later(1100, finish);
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -191,7 +169,6 @@ export default function Opening() {
       clear();
     };
   }, [finish, startVoice]);
-
 
   if (phase === "gone") return null;
 
@@ -205,42 +182,35 @@ export default function Opening() {
       aria-modal="true"
       aria-label="Welcome to Ekam Signature Developments"
     >
-      {/* the frame: small while loading, then the whole screen */}
-      <div className={styles.film} aria-hidden="true">
-        {KINDS.map((k, i) => (
-          <Image key={k.src} src={k.src} alt="" fill sizes="(max-width: 760px) 62vw, 300px" priority className={styles.shot} data-i={i} />
-        ))}
-        <Dusk index={KINDS.length} />
+      {/* the tower: its lines draw upward with the loading, then glow once as it completes */}
+      <div className={styles.art} aria-hidden="true">
+        <Image src="/opening/tower-lines.webp" alt="" fill sizes="(max-width: 760px) 90vw, 50vw" priority className={styles.lines} />
+        <span className={styles.level} />
       </div>
 
-      <p className={styles.kind} aria-hidden="true">
-        {KINDS.map((k, i) => (
-          <span key={k.label} data-i={i}>
-            {k.label}
+      <div className={styles.brand} aria-hidden="true">
+        <Image src="/brand/ekam-emblem-md.webp" alt="" width={186} height={96} priority className={styles.emblem} />
+        <span>
+          <b>EKAM</b>
+          <i>Signature Developments</i>
+        </span>
+      </div>
+
+      <p className={styles.words} aria-live="polite">
+        {OPENING.lines.map((l, i) => (
+          <span key={l.text} data-on={i === line ? "" : undefined} data-past={i < line ? "" : undefined}>
+            {l.text}
           </span>
         ))}
       </p>
 
-      <div className={styles.loading} aria-hidden="true">
+      <div className={styles.meta} aria-hidden="true">
+        <small>Loading</small>
         <span className={styles.count}>
-          <span ref={count}>0</span>
+          <span ref={count}>00</span>
         </span>
       </div>
       <span className={styles.bar} aria-hidden="true" />
-
-      <div className={styles.mark}>
-        <Image src="/brand/ekam-emblem-md.webp" alt="" width={186} height={96} className={styles.emblem} priority />
-        <span className={styles.rule} />
-        <b aria-label="EKAM">
-          {"EKAM".split("").map((c, i) => (
-            <span key={i} style={{ "--l": i } as CSSProperties} aria-hidden="true">
-              {c}
-            </span>
-          ))}
-        </b>
-        <i>Signature Developments</i>
-      </div>
-
 
       {phase === "gate" && hint && (
         <button type="button" className={styles.sound} onClick={() => startVoice()}>
@@ -248,7 +218,7 @@ export default function Opening() {
             <path d="M4 9h4l5-4v14l-5-4H4z" />
             <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
           </svg>
-          Tap for sound
+          <span>Tap for sound</span>
         </button>
       )}
 
@@ -259,19 +229,5 @@ export default function Opening() {
         </svg>
       </button>
     </div>
-  );
-}
-
-/* the tower at dusk, wide or tall to suit the screen (one <picture>); on upright screens it is framed on the tower */
-function Dusk({ index }: { index: number }) {
-  const common = { alt: "", fill: true, sizes: "100vw", priority: true } as const;
-  const tall = getImageProps({ ...common, src: DUSK.tall }).props.srcSet;
-  const { srcSet: wide, ...rest } = getImageProps({ ...common, src: DUSK.wide }).props;
-  return (
-    <picture>
-      <source media="(max-aspect-ratio: 9/10)" srcSet={tall} sizes="100vw" />
-      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img {...rest} srcSet={wide} className={`${styles.shot} ${styles.duskShot}`} data-i={index} />
-    </picture>
   );
 }

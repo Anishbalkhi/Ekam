@@ -59,7 +59,7 @@ export const FLOW: Chapter[] = [
 ];
 
 /**
- * The opening (components/Opening.tsx, 31 Dec 2026): the preloader, about 7 s, with a short voiceover over it. A browser
+ * The opening (components/Opening.tsx, 31 Dec 2026): the preloader, about 7 s, with a short voiceover over it and its words on screen. A browser
  * plays sound only after the visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice
  * joins at the point the preloader has reached. The words are Ekam's own, from the deck.
  */
@@ -69,6 +69,12 @@ export const OPENING = {
   voice: "/audio/voice-6s.mp3",
   /** its length in seconds; the preloader runs at least this long on a first visit */
   length: 5.9,
+  /** the voiceover's words on screen, each from "at" seconds (they follow its pauses), with or without sound */
+  lines: [
+    { text: "Ekam Signature Developments.", at: 0.1 },
+    { text: "Building landmarks.", at: 2.55 },
+    { text: "Creating legacies.", at: 4.25 },
+  ],
 };
 
 export const BRAND = {
