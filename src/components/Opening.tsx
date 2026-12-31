@@ -196,6 +196,7 @@ export default function Opening() {
                 alt=""
                 fill
                 sizes="100vw"
+                quality={90} /* full-size originals (2720 wide), kept sharp: they fill the screen and are drawn a little larger */
                 priority={i === 0}
                 loading="eager"
                 style={{ objectPosition: `${s.x}% 50%` }}
