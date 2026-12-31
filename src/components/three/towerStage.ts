@@ -28,15 +28,16 @@ type Options = {
   onFail(): void;
 };
 
+/* the camera keeps the tower filling the frame, with only a strip of ground below (31 Dec 2026) */
 /* where the camera is at each point of the scroll: [scroll 0..1, angle round (0 = the front), distance, height, looking at height] */
 const KEYS: [number, number, number, number, number][] = [
-  [0.0, -0.55, 150, 8, 27],
-  [0.22, -0.2, 152, 16, 28],
-  [0.41, 0.72, 96, 44, 37],
-  [0.59, 2.3, 132, 14, 27],
-  [0.7, 4.1, 132, 18, 27],
-  [0.8, 5.95, 112, 6, 17],
-  [1.0, 6.95, 195, 130, 5],
+  [0.0, -0.55, 122, 10, 30],
+  [0.22, -0.2, 124, 18, 30],
+  [0.41, 0.72, 84, 44, 38],
+  [0.59, 2.3, 112, 16, 30],
+  [0.7, 4.1, 112, 20, 30],
+  [0.8, 5.95, 100, 8, 24],
+  [1.0, 6.95, 140, 70, 27],
 ];
 /* where each side panel starts, as a share of the scroll (the first stretch is the tagline) */
 export const STEPS = [0, 0.14, 0.32, 0.5, 0.68, 0.86];
@@ -380,7 +381,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     for (let i = 0; i < 4; i++) cur[i] += (want[i] - cur[i]) * k;
     /* the camera keeps a little breath of movement even when the page is still */
     const sway = o.reduceMotion ? 0 : Math.sin(t * 0.12) * 0.025;
-    const fit = wide() < 0.8 ? 1.55 : wide() < 1.2 ? 1.22 : 1;
+    const fit = wide() < 0.6 ? 1.5 : wide() < 0.8 ? 1.32 : wide() < 1.2 ? 1.15 : 1;
     const [ang, dist, hgt, ty] = cur;
     const a = ang + sway, d = dist * fit, y = Math.max(1.7, hgt);
     /* a drone never holds perfectly still */
