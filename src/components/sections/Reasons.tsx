@@ -43,7 +43,7 @@ export default function Reasons({ id }: { id: string }) {
         {REASONS.items.map((r) => (
           <li key={r.title} className={styles.value}>
             <div className={styles.valuePic}>
-              <Image src={r.image} alt="" fill sizes="(max-width: 860px) 45vw, 22vw" />
+              <Image src={r.image} alt="" fill sizes="(max-width: 860px) 60vw, 30vw" />
             </div>
             <div className={styles.valueWords}>
               <h3>{r.title}</h3>

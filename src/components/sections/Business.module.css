@@ -889,6 +889,8 @@
   align-items: start;
   opacity: var(--o);
   transform: translateY(calc((1 - var(--o)) * 40px));
+  /* drawn once on its own layer, then only faded and moved (31 Dec 2026: the portrait's gradients were redrawn while it faded in, the stall as Leadership came up) */
+  will-change: opacity, transform;
 }
 
 /* the portrait frame: a tall rectangle with a fine gold inner line */

@@ -16,8 +16,9 @@
     background 0.4s ease,
     color 0.4s ease,
     border-color 0.4s ease,
-    padding 0.4s ease,
     transform 0.5s var(--ease);
+  /* its own layer, so sliding away and back never redraws the page under it (31 Dec 2026: a padding change on the first scroll made the whole bar re-lay out and redraw, the first-scroll stutter) */
+  will-change: transform;
 }
 
 /* on the home page: fixed over the first photograph, see-through and white until scrolled */
@@ -25,16 +26,14 @@
   position: fixed;
   left: 0;
   right: 0;
-  padding-top: clamp(16px, 2vw, 26px);
-  padding-bottom: clamp(16px, 2vw, 26px);
+  padding-top: clamp(12px, 1.4vw, 18px);
+  padding-bottom: clamp(12px, 1.4vw, 18px);
   background: transparent;
   border-color: transparent;
   color: #fff;
 }
 
 .bar[data-home][data-solid] {
-  padding-top: 12px;
-  padding-bottom: 12px;
   background: var(--bar-bg);
   border-color: rgb(17 17 17 / 0.08);
   color: var(--bar-ink);

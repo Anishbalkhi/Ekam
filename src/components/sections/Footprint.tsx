@@ -1,9 +1,9 @@
 "use client";
 
 import type React from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FOOTPRINT } from "@/content/site";
-import { useScrub } from "@/lib/useScrub";
+import { screenHeight, scrollPos, useScrub } from "@/lib/useScrub";
 import styles from "./Business.module.css";
 
 /*
@@ -17,6 +17,23 @@ import styles from "./Business.module.css";
 export default function Footprint({ id }: { id: string }) {
   const box = useRef<HTMLElement>(null);
   const rows = useRef<HTMLOListElement>(null);
+  /* the middle of each row on the page, measured when the page changes size (never per frame: that forced a layout on every frame, 31 Dec 2026) */
+  const mids = useRef<number[]>([]);
+  const lit = useRef(-1);
+  useEffect(() => {
+    const list = rows.current;
+    if (!list) return;
+    const measure = () => {
+      mids.current = Array.from(list.children).map((row) => {
+        const r = row.getBoundingClientRect();
+        return r.top + window.scrollY + r.height / 2;
+      });
+    };
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(document.body);
+    return () => sizes.disconnect();
+  }, []);
 
   // the row whose middle is closest to the middle of the screen is the lit one
   useScrub(
@@ -24,18 +41,19 @@ export default function Footprint({ id }: { id: string }) {
     () => {
       const list = rows.current;
       if (!list) return;
-      const mid = innerHeight / 2;
-      let best: Element | null = null;
+      const mid = scrollPos() + screenHeight() / 2;
+      let best = -1;
       let gap = Infinity;
-      for (const row of Array.from(list.children)) {
-        const r = row.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - mid);
+      mids.current.forEach((m, i) => {
+        const d = Math.abs(m - mid);
         if (d < gap) {
           gap = d;
-          best = row;
+          best = i;
         }
-      }
-      for (const row of Array.from(list.children)) row.toggleAttribute("data-on", row === best);
+      });
+      if (best === lit.current) return;
+      lit.current = best;
+      Array.from(list.children).forEach((row, i) => row.toggleAttribute("data-on", i === best));
     },
     "pass",
   );

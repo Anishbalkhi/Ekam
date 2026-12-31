@@ -19,7 +19,10 @@ const digits = (s: string) => s.replace(/[^+\d]/g, "");
 
 export default function Contact({ id }: { id: string }) {
   const box = useRef<HTMLElement>(null);
-  useScrub(box, (p) => box.current?.style.setProperty("--p", p.toFixed(4)), "pass");
+  /* the scroll value goes only on the big side word that moves with it, not on the whole section (31 Dec 2026:
+     on the section it re-styled the whole form on every frame, a stutter on phones) */
+  const side = useRef<HTMLDivElement>(null);
+  useScrub(box, (p) => side.current?.style.setProperty("--p", p.toFixed(4)), "pass", false);
 
   const [form, setForm] = useState<Enquiry>({ type: "enquiry", name: "", phone: "", email: "", project: "", date: "", message: "", consent: false });
   const [errors, setErrors] = useState<EnquiryErrors>({});
@@ -89,7 +92,7 @@ export default function Contact({ id }: { id: string }) {
 
   return (
     <section ref={box} id={id} className={styles.contact} aria-labelledby={`${id}-title`}>
-      <div className={styles.word} aria-hidden="true">
+      <div ref={side} className={styles.word} aria-hidden="true">
         <span>
           {ENQUIRE.word} {ENQUIRE.word} {ENQUIRE.word}
         </span>

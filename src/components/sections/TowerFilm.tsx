@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { REST } from "@/components/three/tour";
+import { followScroll, screenHeight, scrollPos } from "@/lib/useScrub";
 
 /*
   The hero's film (31 Dec 2026, in place of the 3D tower): one drone shot of the tower, from the treetops in front up
@@ -44,14 +45,32 @@ export default function TowerFilm({ className, wide, tall }: { className?: strin
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fail();
     const src = matchMedia("(max-aspect-ratio: 9 / 10), (max-width: 760px)").matches ? tall : wide;
 
-    const progress = () => {
+    /* where the section sits, measured when the page changes size; per frame only the scroll position is read
+       (31 Dec 2026: measuring it on every frame forced a layout each frame, even far down the page) */
+    followScroll();
+    let top = 0, height = 0;
+    const measure = () => {
       const r = section.getBoundingClientRect();
-      const run = r.height - innerHeight;
-      return run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+      top = r.top + window.scrollY;
+      height = r.height;
+    };
+    measure();
+    const sizes = new ResizeObserver(() => {
+      measure();
+      wake();
+    });
+    sizes.observe(document.body);
+    const progress = () => {
+      const run = height - screenHeight();
+      return run > 0 ? Math.min(1, Math.max(0, (scrollPos() - top) / run)) : 0;
     };
     let step = -1;
+    let said = "";
     const mark = (p: number) => {
-      section.style.setProperty("--p", p.toFixed(4));
+      const s4 = p.toFixed(4);
+      if (s4 === said) return;
+      said = s4;
+      section.style.setProperty("--p", s4);
       let s = 0;
       while (s < REST.length - 1 && p >= (REST[s] + REST[s + 1]) / 2) s++;
       if (s !== step) {
@@ -74,9 +93,9 @@ export default function TowerFilm({ className, wide, tall }: { className?: strin
         if (Math.abs(want - shown) > 0.001) raf = requestAnimationFrame(tick);
       }
     };
-    const wake = () => {
+    function wake() {
       if (!raf) raf = requestAnimationFrame(tick);
-    };
+    }
     mark(progress());
 
     /* the film (5 to 11 MB) downloads only once the opening has finished, so it never slows the preloader */
@@ -131,6 +150,7 @@ export default function TowerFilm({ className, wide, tall }: { className?: strin
 
     return () => {
       alive = false;
+      sizes.disconnect();
       cancelAnimationFrame(raf);
       removeEventListener("scroll", wake);
       removeEventListener("resize", wake);

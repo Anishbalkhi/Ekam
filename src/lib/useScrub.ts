@@ -20,17 +20,47 @@ import { useEffect, type RefObject } from "react";
 */
 const GLIDE = 11; // how quickly --p catches up with the scroll: higher is tighter
 
+/*
+  The scroll position, read once in the scroll event (when the page's layout is still clean) and
+  shared by every scrubbed section. Before 31 Dec 2026 each section read its own position with
+  getBoundingClientRect() on every frame, just after another section had written its --p, so the
+  browser had to recalculate the whole page's styles and layout several times a frame: the main
+  cause of the stutter while scrolling on phones.
+*/
+let pageY = typeof window === "undefined" ? 0 : window.scrollY;
+let listening = false;
+/** the page's scroll position and screen height as of the last scroll or resize, safe to read in a frame without forcing a layout */
+export const scrollPos = () => pageY;
+let screenH = typeof window === "undefined" ? 0 : window.innerHeight;
+export const screenHeight = () => screenH;
+const follow = () => {
+  if (listening) return;
+  listening = true;
+  pageY = window.scrollY;
+  addEventListener("scroll", () => (pageY = window.scrollY), { passive: true });
+  addEventListener("resize", () => {
+    screenH = window.innerHeight;
+    pageY = window.scrollY;
+  });
+};
+
+export function followScroll() {
+  follow();
+}
+
 export function useScrub(
   ref: RefObject<HTMLElement | null>,
   on?: (p: number) => void,
   /** "pass": 0 as the top enters at the foot of the screen, 1 as the bottom leaves at the top, for a section that is not held */
   measure: "hold" | "pass" = "hold",
+  /** false: only call back, and leave --p off the element (each change of --p re-styles everything inside it) */
+  own = true,
 ) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--p", "1");
+      if (own) el.style.setProperty("--p", "1");
       on?.(1);
       return;
     }
@@ -38,21 +68,34 @@ export function useScrub(
     let near = false;
     let shown = -1; // what --p says now
     let then = 0;
+    follow();
+
+    /* where the section sits on the page, measured only when the page's size changes, never per frame */
+    let top = 0;
+    let height = 0;
+    let screen = innerHeight;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      top = r.top + window.scrollY;
+      height = r.height;
+      screen = innerHeight;
+    };
+    place();
 
     const target = () => {
-      const r = el.getBoundingClientRect();
-      const run = r.height - innerHeight;
+      const rTop = top - pageY;
+      const run = height - screen;
       return run > 0 && measure === "hold"
-        ? Math.min(1, Math.max(0, -r.top / run))
+        ? Math.min(1, Math.max(0, -rTop / run))
         : Math.min(
             1,
-            Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)),
+            Math.max(0, (screen - rTop) / (screen + height)),
           );
     };
 
     const write = (p: number) => {
       shown = p;
-      el.style.setProperty("--p", p.toFixed(4));
+      if (own) el.style.setProperty("--p", p.toFixed(4));
       on?.(p);
     };
 
@@ -77,6 +120,14 @@ export function useScrub(
     const wake = () => {
       if (near && !raf) raf = requestAnimationFrame(tick);
     };
+    const resized = () => {
+      place();
+      wake();
+    };
+    /* the page grows as pictures and fonts arrive: measure again whenever it changes size */
+    const sizes = new ResizeObserver(resized);
+    sizes.observe(document.body);
+    sizes.observe(el);
     const io = new IntersectionObserver(
       ([e]) => {
         near = e.isIntersecting;
@@ -86,14 +137,15 @@ export function useScrub(
     );
     io.observe(el);
     addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
+    addEventListener("resize", resized);
     return () => {
       io.disconnect();
+      sizes.disconnect();
       removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
+      removeEventListener("resize", resized);
       cancelAnimationFrame(raf);
     };
     // the callback is read fresh on every frame through the closure it was given at mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, measure]);
+  }, [ref, measure, own]);
 }

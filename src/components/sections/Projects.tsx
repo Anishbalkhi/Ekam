@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { PORTFOLIO, PROJECTS, type Project } from "@/content/site";
+import { followScroll, scrollPos } from "@/lib/useScrub";
 import styles from "./Projects.module.css";
 
 /*
@@ -88,17 +89,18 @@ export default function Projects({ id }: { id: string }) {
     const section = box?.parentElement;
     if (!list || !box || !way || !section) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    followScroll();
     let run = 0;
     let raf = 0;
+    let start = 0; // measured when the page changes size, not per frame (31 Dec 2026: per-frame measuring forced a layout each frame)
     const place = () => {
       raf = 0;
       if (!run) return;
-      const top = Math.max(12, (innerHeight - box.offsetHeight) / 2);
-      const start = way.getBoundingClientRect().top + scrollY - box.offsetHeight - top;
-      const p = Math.min(1, Math.max(0, (scrollY - start) / run));
+      const p = Math.min(1, Math.max(0, (scrollPos() - start) / run));
       list.style.setProperty("--x", (p * run).toFixed(1));
     };
     const measure = () => {
+      raf = 0;
       section.removeAttribute("data-slide");
       list.style.setProperty("--x", "0");
       const over = list.scrollWidth - list.clientWidth;
@@ -107,9 +109,15 @@ export default function Projects({ id }: { id: string }) {
         section.setAttribute("data-slide", "");
         section.style.setProperty("--run", `${run}px`);
         section.style.setProperty("--top", `${Math.max(12, (innerHeight - box.offsetHeight) / 2)}px`);
+        const top = Math.max(12, (innerHeight - box.offsetHeight) / 2);
+        start = way.getBoundingClientRect().top + window.scrollY - box.offsetHeight - top;
       }
       place();
     };
+    const sizes = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    });
+    sizes.observe(document.body);
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(place);
     };
@@ -120,6 +128,7 @@ export default function Projects({ id }: { id: string }) {
       cancelAnimationFrame(raf);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", measure);
+      sizes.disconnect();
     };
   }, []);
 
@@ -198,7 +207,7 @@ export default function Projects({ id }: { id: string }) {
                 </span>
               </span>
               <span className={styles.foot}>
-                <Picture project={pr} sizes="(max-width: 760px) 64vw, 16vw" />
+                <Picture project={pr} sizes="(max-width: 760px) 90vw, 40vw" />
               </span>
             </button>
           </li>

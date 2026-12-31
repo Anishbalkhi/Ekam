@@ -34,24 +34,35 @@ export default function TopBar({ home = false, current }: { home?: boolean; curr
   /* solid once scrolled; away while scrolling down past the first view, back on the way up */
   useEffect(() => {
     if (!home) return;
+    /* the position is read in the scroll event, and React is told only when solid or away really changes
+       (31 Dec 2026: reading it inside the frame, after the sections had written their scroll values, forced
+       a full style recalculation on every frame, and React was asked to re-check the bar each time) */
     let last = scrollY;
+    let y = last;
     let raf = 0;
+    let solidNow: boolean | null = null;
+    let awayNow = false;
+    let screen = innerHeight;
+    const onResize = () => (screen = innerHeight);
     const check = () => {
       raf = 0;
-      const y = scrollY;
-      setSolid(y > 40);
+      if (solidNow !== y > 40) setSolid((solidNow = y > 40));
       if (Math.abs(y - last) > 6) {
-        setAway(y > last && y > innerHeight * 0.8);
+        const a = y > last && y > screen * 0.8;
+        if (a !== awayNow) setAway((awayNow = a));
         last = y;
       }
     };
     const onScroll = () => {
+      y = scrollY;
       if (!raf) raf = requestAnimationFrame(check);
     };
     check();
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onResize);
     return () => {
       removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, [home]);
