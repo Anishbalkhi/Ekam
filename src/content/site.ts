@@ -77,13 +77,14 @@ export const OPENING = {
     { text: "Creating legacies.", at: 4.0 },
   ],
   /* AI illustrations of the kinds of building Ekam develops (Higgsfield, 31 Dec 2026), not Ekam projects; each from "at" s.
-     "x" is where the building stands across the picture, so upright screens keep it in view */
+     "x" is where the building stands across the picture, so upright screens keep it in view. The changes fall between
+     the lines' entrances (0.05, 2.4, 4.0 s), so a picture and a line never start moving together */
   shots: [
     { src: "/opening/b1.webp", at: 0, x: 48, kind: "Residential" },
-    { src: "/opening/b2.webp", at: 1.1, x: 50, kind: "Plotted" },
-    { src: "/opening/b3.webp", at: 2.2, x: 50, kind: "Commercial" },
-    { src: "/opening/b4.webp", at: 3.2, x: 50, kind: "Interiors" },
-    { src: "/opening/b5.webp", at: 4.2, x: 52, kind: "Landmarks" },
+    { src: "/opening/b2.webp", at: 1.0, x: 50, kind: "Plotted" },
+    { src: "/opening/b3.webp", at: 1.7, x: 50, kind: "Commercial" },
+    { src: "/opening/b4.webp", at: 3.1, x: 50, kind: "Interiors" },
+    { src: "/opening/b5.webp", at: 4.7, x: 52, kind: "Landmarks" },
   ],
 };
 

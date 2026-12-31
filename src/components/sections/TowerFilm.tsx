@@ -79,8 +79,24 @@ export default function TowerFilm({ className, wide, tall }: { className?: strin
     };
     mark(progress());
 
+    /* the film (5 to 11 MB) downloads only once the opening has finished, so it never slows the preloader */
+    const opened = () =>
+      new Promise<void>((go) => {
+        const root = document.documentElement;
+        if (root.dataset.stage === "revealed") return go();
+        const watch = new MutationObserver(() => {
+          if (root.dataset.stage === "revealed") {
+            watch.disconnect();
+            go();
+          }
+        });
+        watch.observe(root, { attributes: true, attributeFilter: ["data-stage"] });
+      });
+
     (async () => {
       try {
+        await opened();
+        if (!alive) return;
         const res = await fetch(src);
         if (!res.ok || !res.body) throw new Error();
         const total = Number(res.headers.get("content-length")) || 0;

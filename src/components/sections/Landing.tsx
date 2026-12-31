@@ -28,10 +28,12 @@ export default function Landing({ id }: { id: string }) {
             src="/tower/film-wide.webp"
             alt="Illustration of Vihighar, a G+14 residential tower with balconies and a lift frame, among trees on a clear morning."
             fill
-            priority
+            fetchPriority="low"
             sizes="100vw"
           />
-          <Image className={styles.tallStill} src="/tower/film-tall.webp" alt="" fill priority sizes="100vw" />
+          {/* not "priority": the preloader covers this for its first seconds and its own pictures load first;
+              lazy, so only the one of the two the screen shows downloads */}
+          <Image className={styles.tallStill} src="/tower/film-tall.webp" alt="" fill fetchPriority="low" sizes="100vw" />
           <Image className={styles.realWide} src="/photos/tower-real.webp" alt="" fill sizes="100vw" />
           <Image className={styles.realTall} src="/photos/tower-real-tall.webp" alt="" fill sizes="100vw" />
         </div>

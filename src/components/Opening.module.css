@@ -37,13 +37,14 @@
   inset: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.9s ease;
+  transition: opacity 0.7s ease;
 }
 
+/* each picture drifts slowly in: a long, even zoom that is still moving when the next one comes */
 .shot img {
   object-fit: cover;
-  transform: scale(1.14);
-  transition: transform 3.2s cubic-bezier(0.2, 0.6, 0.3, 1);
+  transform: scale(1.16);
+  transition: transform 6s cubic-bezier(0.25, 0.1, 0.35, 1);
 }
 
 .shot[data-on],
@@ -57,7 +58,7 @@
 
 .shot[data-on] img,
 .shot[data-past] img {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
 /* darkened toward the words and the foot, so the white type always reads */
@@ -67,7 +68,7 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(90deg, rgb(10 10 10 / 0.86) 0%, rgb(10 10 10 / 0.55) 34%, rgb(10 10 10 / 0.08) 62%, rgb(10 10 10 / 0.2) 100%),
+    radial-gradient(62% 40% at 50% 50%, rgb(10 10 10 / 0.78), rgb(10 10 10 / 0.3) 100%),
     linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, transparent 28%),
     linear-gradient(180deg, rgb(10 10 10 / 0.55) 0%, transparent 22%);
 }
@@ -149,27 +150,31 @@
 }
 
 /* ---------- the voiceover's words ---------- */
+/* in the middle of the screen, centred */
 .words {
   position: absolute;
-  left: clamp(20px, 7vw, 120px);
+  left: 50%;
   top: 50%;
   z-index: 2;
-  width: min(46vw, 720px);
+  width: min(88vw, 900px);
   margin: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.28em;
-  transform: translateY(-50%);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
   font: 400 clamp(30px, 4.1vw, 66px) / 1.08 var(--serif);
   letter-spacing: -0.01em;
 }
 
+/* opacity and movement only (no blur): both are drawn by the graphics chip, so they stay smooth */
 .words span {
   display: block;
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(0.5em);
-  transition: opacity 0.9s ease, filter 0.9s ease, transform 1.1s var(--ease), color 0.8s ease;
+  transform: translateY(0.4em);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease), color 0.6s ease;
 }
 
 .words span:first-child {
@@ -184,7 +189,6 @@
 .words span[data-on],
 .words span[data-past] {
   opacity: 1;
-  filter: none;
   transform: none;
 }
 
@@ -350,7 +354,6 @@
   }
 
   .words span {
-    filter: none;
     transform: none;
     transition: opacity 0.3s ease;
   }
@@ -365,7 +368,8 @@
 @media (max-aspect-ratio: 9 / 10) {
   .shots::after {
     background:
-      linear-gradient(0deg, rgb(10 10 10 / 0.92) 0%, rgb(10 10 10 / 0.6) 36%, transparent 62%),
+      radial-gradient(90% 30% at 50% 50%, rgb(10 10 10 / 0.8), rgb(10 10 10 / 0.3) 100%),
+      linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, transparent 24%),
       linear-gradient(180deg, rgb(10 10 10 / 0.6) 0%, transparent 20%);
   }
 
@@ -386,11 +390,6 @@
   }
 
   .words {
-    top: auto;
-    bottom: calc(clamp(20px, 4svh, 44px) + 74px);
-    width: auto;
-    right: 20px;
-    transform: none;
     font-size: clamp(26px, 7.4vw, 40px);
   }
 

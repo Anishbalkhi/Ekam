@@ -146,7 +146,7 @@ export default function Opening() {
       done.photo ||= photo();
       done.page ||= page();
       const t = (now - start) / 1000;
-      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + own() / OPENING.shots.length) / 4;
+      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
       if (loaded >= 1 && t <= 8) setReady(true);
       const target = Math.min(loaded, t / (again ? 2.6 : 5.6));
       shown += (target - shown) * 0.08;
@@ -184,19 +184,23 @@ export default function Opening() {
     >
       {/* the pictures, one by one */}
       <div className={styles.shots} aria-hidden="true">
-        {OPENING.shots.map((s, i) => (
-          <div key={s.src} className={styles.shot} data-on={i === shot ? "" : undefined} data-past={i < shot ? "" : undefined}>
-            <Image
-              src={s.src}
-              alt=""
-              fill
-              sizes="100vw"
-              priority={i < 2}
-              loading="eager"
-              style={{ objectPosition: `${s.x}% 50%` }}
-            />
-          </div>
-        ))}
+        {/* only three pictures exist at a time: the one fading out, the one on screen and the next, already
+            downloading; the first is fetched first, before anything else on the page */}
+        {OPENING.shots.map((s, i) =>
+          i < shot - 1 || i > shot + 1 ? null : (
+            <div key={s.src} className={styles.shot} data-on={i === shot ? "" : undefined} data-past={i < shot ? "" : undefined}>
+              <Image
+                src={s.src}
+                alt=""
+                fill
+                sizes="100vw"
+                priority={i === 0}
+                loading="eager"
+                style={{ objectPosition: `${s.x}% 50%` }}
+              />
+            </div>
+          ),
+        )}
         <span className={styles.kind}>
           {OPENING.shots.map((s, i) => (
             <span key={s.kind} data-on={i === shot ? "" : undefined}>

@@ -31,7 +31,7 @@ export default function Kinds({ id }: { id: string }) {
             <li key={k}>
               <Link href={`/projects#group-${slug}`} className={styles.tile}>
                 <span className={styles.pic}>
-                  <Image src={photo.src} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" />
+                  <Image src={photo.src} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" fetchPriority="low" />
                 </span>
                 <span className={styles.name}>{k}</span>
                 <span className={styles.count}>{list.length === 1 ? "1 project" : `${list.length} projects`}</span>

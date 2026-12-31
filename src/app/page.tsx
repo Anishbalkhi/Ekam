@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 import Opening from "@/components/Opening";
 import OpeningGate from "@/components/OpeningGate";
 import Reveal from "@/components/Reveal";
@@ -65,10 +65,18 @@ export default function Home() {
       <main>
         {FLOW.map(({ kind, id }) => {
           const Section = SECTIONS[kind];
-          return <Section key={id} id={id} />;
+          /* each section its own Suspense boundary, so React starts the page up in small pieces and the
+             preloader above keeps moving meanwhile, instead of one long freeze (31 Dec 2026) */
+          return (
+            <Suspense key={id}>
+              <Section id={id} />
+            </Suspense>
+          );
         })}
       </main>
-      <SiteFoot />
+      <Suspense>
+        <SiteFoot />
+      </Suspense>
       <SoundToggle />
       <WhatsApp />
     </>
