@@ -129,6 +129,28 @@ export function duck(to: number) {
   if (on) fade(VOLUME * level, 1);
 }
 
+/*
+  Sound is on by default. Browsers let a page make sound on its own only where they already
+  trust it (a site visited often, or a browser set to allow it); everywhere else the first tap,
+  click or key does it. This tries at once and stays quiet if the browser says no: the switch
+  keeps showing the visitor's wish, and the first tap starts the music (components/SoundToggle.tsx).
+*/
+export async function trySound() {
+  if (on || !savedSoundOn()) return;
+  ensure();
+  try {
+    await ctx?.resume();
+    if (ctx && ctx.state !== "running") return; // no tap yet: the browser keeps it silent
+    await audio!.play();
+  } catch {
+    return;
+  }
+  if (on) return;
+  on = true;
+  tell();
+  fade(VOLUME * level, 1.5);
+}
+
 /* turn the music on (it fades in) or off (it fades out), and remember the choice */
 export function setSound(want: boolean) {
   on = want;

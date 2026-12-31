@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { hasTrack, savedSoundOn, seenBefore, setSound, soundOn, subscribe } from "@/lib/sound";
+import { hasTrack, savedSoundOn, setSound, soundOn, subscribe, trySound } from "@/lib/sound";
 import styles from "./SoundToggle.module.css";
 
 /*
@@ -11,10 +11,9 @@ import styles from "./SoundToggle.module.css";
   It shows once the opening is done and stays on every screen after. It only shows when there is
   a music file.
 
-  Music is on by default. Before Enter it shows the visitor's wish (on unless they turned it
-  off); tapping it then starts or stops the music at once, since a tap is what a browser needs
-  before it allows sound. On a later visit the opening is short and has no buttons, so a
-  visitor who left the sound on hears it again from their first tap or key press.
+  Music is on by default (the user's choice, 31 Dec 2026). It starts at once where the browser
+  allows sound without a tap, and otherwise from the visitor's first tap, click or key anywhere,
+  first visit or not. Until then the switch shows the visitor's wish (on unless they turned it off).
 */
 export default function SoundToggle() {
   const [music, setMusic] = useState(false);
@@ -28,21 +27,23 @@ export default function SoundToggle() {
       setTouched(true);
       setOn(soundOn());
     });
-    const resume = () => {
+    const resume = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.("[data-sound-switch]")) return; // a tap on the switch itself is the switch's own choice
       off();
       if (!soundOn()) setSound(true);
     };
+    const kinds = ["pointerdown", "keydown", "touchend", "click"] as const;
     const off = () => {
-      window.removeEventListener("pointerdown", resume);
-      window.removeEventListener("keydown", resume);
+      for (const k of kinds) window.removeEventListener(k, resume);
     };
     void hasTrack().then((ok) => {
       if (!live) return;
       setMusic(ok);
       setWish(savedSoundOn());
-      if (ok && seenBefore() && savedSoundOn()) {
-        window.addEventListener("pointerdown", resume, { once: true });
-        window.addEventListener("keydown", resume, { once: true });
+      /* on by default, on every visit: at once if the browser allows it, else from the first tap, click or key */
+      if (ok && savedSoundOn()) {
+        for (const k of kinds) window.addEventListener(k, resume, { passive: true });
+        void trySound();
       }
     });
     return () => {
@@ -59,6 +60,7 @@ export default function SoundToggle() {
     <button
       type="button"
       className={styles.toggle}
+      data-sound-switch=""
       data-on={shown || undefined}
       aria-pressed={shown}
       aria-label={shown ? "Turn the music off" : "Turn the music on"}
