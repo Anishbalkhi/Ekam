@@ -59,21 +59,31 @@ export const FLOW: Chapter[] = [
 ];
 
 /**
- * The opening (components/Opening.tsx, 31 Dec 2026): the preloader, about 7 s, with a short voiceover over it and its words on screen. A browser
- * plays sound only after the visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice
- * joins at the point the preloader has reached. The words are Ekam's own, from the deck.
+ * The opening (components/Opening.tsx, 31 Dec 2026): the preloader, about 7 s. Full-screen photographs of new buildings
+ * come one by one, in time with a short voiceover whose words show on screen. A browser plays sound only after the
+ * visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice joins at the point the
+ * preloader has reached. The words are Ekam's own, from the deck.
  */
 export const OPENING = {
-  /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur"), a stand-in until Ekam records its own:
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Desmond", warmed a little), a stand-in until Ekam records its own:
      "Ekam Signature Developments. Building landmarks... Creating legacies." */
-  voice: "/audio/voice-6s.mp3",
+  voice: "/audio/voice-ekam.mp3",
   /** its length in seconds; the preloader runs at least this long on a first visit */
   length: 5.9,
   /** the voiceover's words on screen, each from "at" seconds (they follow its pauses), with or without sound */
   lines: [
-    { text: "Ekam Signature Developments.", at: 0.1 },
-    { text: "Building landmarks.", at: 2.55 },
-    { text: "Creating legacies.", at: 4.25 },
+    { text: "Ekam Signature Developments.", at: 0.05 },
+    { text: "Building landmarks.", at: 2.4 },
+    { text: "Creating legacies.", at: 4.0 },
+  ],
+  /* AI illustrations of the kinds of building Ekam develops (Higgsfield, 31 Dec 2026), not Ekam projects; each from "at" s.
+     "x" is where the building stands across the picture, so upright screens keep it in view */
+  shots: [
+    { src: "/opening/b1.webp", at: 0, x: 48, kind: "Residential" },
+    { src: "/opening/b2.webp", at: 1.1, x: 50, kind: "Plotted" },
+    { src: "/opening/b3.webp", at: 2.2, x: 50, kind: "Commercial" },
+    { src: "/opening/b4.webp", at: 3.2, x: 50, kind: "Interiors" },
+    { src: "/opening/b5.webp", at: 4.2, x: 52, kind: "Landmarks" },
   ],
 };
 

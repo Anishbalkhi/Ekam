@@ -1,9 +1,8 @@
 /*
-  The opening (components/Opening.tsx): a preloader of about 7 s. On black, the Vihighar tower draws
-  itself upward in fine rose-gold lines as the page loads (--load, 0 to 1), a thin build line riding the
-  rising edge; beside it the voiceover's words come up one after another, in time with the voice. At 100
-  the photograph of the same tower rises through the drawing, then the screen fades away. Emblem and name
-  top left, counter bottom right, Skip bottom left once everything has loaded. No Enter button.
+  The opening (components/Opening.tsx): a preloader of about 7 s. Full-screen photographs of new buildings come
+  one by one, each drifting slowly in, while the voiceover's words come up over them in time with the voice.
+  Emblem and name top left, the kind of building and the counter at the foot, Skip bottom left once everything
+  has loaded. At 100 the screen fades into the page. No Enter button.
 */
 .opening {
   --grow: cubic-bezier(0.76, 0, 0.24, 1);
@@ -27,51 +26,88 @@
   display: none;
 }
 
-/* ---------- the tower ---------- */
-.art {
+/* ---------- the pictures, one by one, full screen ---------- */
+.shots {
   position: absolute;
-  right: 6vw;
-  bottom: 0;
-  height: 88svh;
-  aspect-ratio: 1000 / 1176;
-  max-width: 52vw;
+  inset: 0;
 }
 
-/* its lines show up to the build line, from the ground up */
-.lines {
-  object-fit: contain;
-  object-position: bottom;
-  clip-path: inset(calc((1 - var(--load, 0)) * 100%) 0 0 0);
-}
-
-.level {
+.shot {
   position: absolute;
-  left: -4%;
-  right: -4%;
-  top: calc((1 - var(--load, 0)) * 100%);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold) 18%, #f3d8cc 50%, var(--gold) 82%, transparent);
-  box-shadow: 0 0 14px 1px rgb(201 149 134 / 0.55);
-  opacity: calc(var(--load, 0) * 8);
-  transition: opacity 0.4s ease;
-}
-
-/* at 100 the finished drawing glows once, the build line gone */
-.opening[data-loaded] .lines {
-  animation: glow 1.1s ease both;
-}
-
-.opening[data-loaded] .level {
+  inset: 0;
+  overflow: hidden;
   opacity: 0;
+  transition: opacity 0.9s ease;
 }
 
-@keyframes glow {
-  45% {
-    filter: brightness(1.7) drop-shadow(0 0 10px rgb(201 149 134 / 0.7));
-  }
-  to {
-    filter: brightness(1.25) drop-shadow(0 0 4px rgb(201 149 134 / 0.4));
-  }
+.shot img {
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 3.2s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.shot[data-on],
+.shot[data-past] {
+  opacity: 1;
+}
+
+.shot[data-on] {
+  z-index: 1;
+}
+
+.shot[data-on] img,
+.shot[data-past] img {
+  transform: scale(1.03);
+}
+
+/* darkened toward the words and the foot, so the white type always reads */
+.shots::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgb(10 10 10 / 0.86) 0%, rgb(10 10 10 / 0.55) 34%, rgb(10 10 10 / 0.08) 62%, rgb(10 10 10 / 0.2) 100%),
+    linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, transparent 28%),
+    linear-gradient(180deg, rgb(10 10 10 / 0.55) 0%, transparent 22%);
+}
+
+/* the kind of building, centred at the foot */
+.kind {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(26px, 5svh, 52px);
+  z-index: 2;
+  display: grid;
+  transform: translateX(-50%);
+  font: 500 10px / 1 var(--clean);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.kind span {
+  grid-area: 1 / 1;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.kind span[data-on] {
+  opacity: 1;
+}
+
+.illus {
+  position: absolute;
+  right: clamp(20px, 4.4vw, 64px);
+  top: 50%;
+  z-index: 2;
+  transform: rotate(90deg) translateX(50%);
+  transform-origin: right top;
+  font: 500 9px / 1 var(--clean);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
 }
 
 /* ---------- the emblem and name ---------- */
@@ -319,25 +355,34 @@
     transition: opacity 0.3s ease;
   }
 
-  .opening[data-loaded] .lines {
-    animation: none;
+  .shot img {
+    transform: none !important;
+    transition: none;
   }
 }
 
 /* upright screens: the tower stands in the middle, the words over its foot */
 @media (max-aspect-ratio: 9 / 10) {
-  .art {
-    left: 50%;
-    right: auto;
-    bottom: 13svh;
-    height: 66svh;
-    max-width: 92vw;
-    transform: translateX(-50%);
+  .shots::after {
+    background:
+      linear-gradient(0deg, rgb(10 10 10 / 0.92) 0%, rgb(10 10 10 / 0.6) 36%, transparent 62%),
+      linear-gradient(180deg, rgb(10 10 10 / 0.6) 0%, transparent 20%);
   }
 
-  .lines {
-    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 30%);
-    mask-image: linear-gradient(to top, transparent 0, #000 30%);
+  .kind {
+    left: auto;
+    right: 20px;
+    bottom: auto;
+    top: 86px;
+    transform: none;
+  }
+
+  .kind span {
+    text-align: right;
+  }
+
+  .illus {
+    display: none;
   }
 
   .words {

@@ -10,16 +10,15 @@ import styles from "./Opening.module.css";
 type Phase = "gate" | "out" | "gone";
 
 /*
-  The opening: a preloader of about 7 s (31 Dec 2026). The Vihighar tower draws itself upward in fine
-  rose-gold lines as the page loads, a thin build line riding its rising edge, while the voiceover's words
-  (OPENING in content/site.ts) come up one after another beside it, in time with the voice. At 100 the
-  finished drawing glows once, then the page shows. The emblem and name sit
-  top left, the counter bottom right.
+  The opening: a preloader of about 7 s (31 Dec 2026). Full-screen photographs of new buildings (OPENING.shots
+  in content/site.ts: a tower, a plotted community, an office, a lobby, a tower at night) come one by one, each
+  drifting slowly, in time with a short voiceover whose words (OPENING.lines) come up over them. The emblem
+  and name sit top left, the counter and the loading line at the foot. At 100 the screen fades into the page.
   There is no Enter button: it runs by itself. A browser plays sound only after the visitor's own tap or
   click, so the voice joins on the first one, at the point the preloader has reached (the music drops under
   it; the music itself starts then too, components/OpeningGate.tsx); a small "Tap for sound" shows until it
-  does. The words show either way. Skip shows only once everything has loaded.
-  A visitor who has been in before gets a quicker preloader with no voice and no words.
+  does. The words and pictures run either way. Skip shows only once everything has loaded.
+  A visitor who has been in before gets a quicker preloader, the pictures faster, with no voice and no words.
   If the page's code never runs, the rescue line in app/layout.tsx opens the page after 12 seconds and this
   screen is hidden by its CSS.
 */
@@ -27,6 +26,7 @@ export default function Opening() {
   const [phase, setPhase] = useState<Phase>("gate");
   const [ready, setReady] = useState(false);
   const [line, setLine] = useState(-1);
+  const [shot, setShot] = useState(0);
   const [hint, setHint] = useState(false);
   const voiceThere = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
@@ -111,6 +111,7 @@ export default function Opening() {
     window.scrollTo(0, 0);
     openStart.current = performance.now();
     const again = seenBefore();
+    OPENING.shots.forEach((s, i) => i && later(s.at * (again ? 450 : 1000), () => setShot(i)));
     if (!again) {
       OPENING.lines.forEach((l, i) => later(l.at * 1000, () => setLine(i)));
       void fetch(OPENING.voice, { method: "HEAD" }).then(
@@ -125,8 +126,7 @@ export default function Opening() {
       );
     }
     /*
-      How far the page has loaded (the fonts, the first view's picture, the whole page, the drawing here), shown as the counter, the line along the foot of the screen and how far the tower has
-      drawn itself (--load, 0 to 1), written straight onto the screen, not through React. It never runs faster
+      How far the page has loaded (the fonts, the first view's picture, the whole page, the pictures here), shown as the counter and the line along the foot of the screen (--load, 0 to 1), written straight onto the screen, not through React. It never runs faster
       than 5.6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than
       8 s. Once everything has really arrived, Skip shows (data-ready).
     */
@@ -146,7 +146,7 @@ export default function Opening() {
       done.photo ||= photo();
       done.page ||= page();
       const t = (now - start) / 1000;
-      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
+      const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + own() / OPENING.shots.length) / 4;
       if (loaded >= 1 && t <= 8) setReady(true);
       const target = Math.min(loaded, t / (again ? 2.6 : 5.6));
       shown += (target - shown) * 0.08;
@@ -158,10 +158,10 @@ export default function Opening() {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: the finished drawing glows, and the page shows */
+      /* loaded: the screen fades into the page */
       setReady(true);
       if (el) el.dataset.loaded = "";
-      later(1100, finish);
+      later(700, finish);
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -182,10 +182,29 @@ export default function Opening() {
       aria-modal="true"
       aria-label="Welcome to Ekam Signature Developments"
     >
-      {/* the tower: its lines draw upward with the loading, then glow once as it completes */}
-      <div className={styles.art} aria-hidden="true">
-        <Image src="/opening/tower-lines.webp" alt="" fill sizes="(max-width: 760px) 90vw, 50vw" priority className={styles.lines} />
-        <span className={styles.level} />
+      {/* the pictures, one by one */}
+      <div className={styles.shots} aria-hidden="true">
+        {OPENING.shots.map((s, i) => (
+          <div key={s.src} className={styles.shot} data-on={i === shot ? "" : undefined} data-past={i < shot ? "" : undefined}>
+            <Image
+              src={s.src}
+              alt=""
+              fill
+              sizes="100vw"
+              priority={i < 2}
+              loading="eager"
+              style={{ objectPosition: `${s.x}% 50%` }}
+            />
+          </div>
+        ))}
+        <span className={styles.kind}>
+          {OPENING.shots.map((s, i) => (
+            <span key={s.kind} data-on={i === shot ? "" : undefined}>
+              {s.kind}
+            </span>
+          ))}
+        </span>
+        <small className={styles.illus}>Illustrations</small>
       </div>
 
       <div className={styles.brand} aria-hidden="true">
