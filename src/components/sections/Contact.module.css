@@ -345,3 +345,19 @@
     transform: none;
   }
 }
+
+/* very wide screens: the words and the form close up into one group in the middle, rather than sitting at opposite ends with a wide gap */
+@media (min-width: 1800px) {
+  .contact {
+    grid-template-columns: minmax(120px, 15vw) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .talk {
+    justify-self: end;
+    width: min(100%, 520px);
+  }
+
+  .form {
+    justify-self: start;
+  }
+}

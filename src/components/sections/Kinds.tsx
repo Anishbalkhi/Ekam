@@ -16,7 +16,7 @@ export default function Kinds({ id }: { id: string }) {
       <div className={styles.head} data-reveal>
         <p className={`${styles.kicker} eyebrow`}>What we build</p>
         <h2 id={`${id}-title`}>
-          Residential, plotted, commercial
+          Residential, plotted, commercial{" "}
           <br />
           and industrial developments.
         </h2>

@@ -231,10 +231,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 22px;
 }
 
+/* the gap sets the spacing, so a button that wraps to a second line sits as close as the first */
 .moreRow .more {
-  margin-top: 22px;
+  margin-top: 0;
+  justify-content: center;
 }
 
 .more {
@@ -619,9 +622,14 @@
     justify-content: center;
   }
 
-  /* the lower button stops short of the WhatsApp button in the corner */
-  .actions .secondary {
+  /* both buttons the same width, stopping short of the WhatsApp button in the corner */
+  .actions {
     margin-right: 66px;
+  }
+
+  /* the tour's two buttons: equal, side by side where they fit, one above the other where they do not */
+  .moreRow .more {
+    flex: 1 1 auto;
   }
 }
 
@@ -710,5 +718,30 @@ video.tower {
 
   .line {
     font-size: 13.5px;
+  }
+}
+
+/* the smallest phones: the line over the heading and each button's words stay on one line */
+@media (max-width: 389px) {
+  .kicker {
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .actions a {
+    padding-inline: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+/* phones turned sideways: the short line over the heading, so it clears the logo and the tower */
+@media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
   }
 }
