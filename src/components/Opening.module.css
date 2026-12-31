@@ -150,54 +150,105 @@
 }
 
 /* ---------- the voiceover's words ---------- */
-/* in the middle of the screen, centred */
+/* centred: the name small between fine rules, then the two lines large, each word rising out of a mask; the last word of each in rose gold italic */
 .words {
   position: absolute;
   left: 50%;
   top: 50%;
   z-index: 2;
-  width: min(88vw, 900px);
+  width: min(90vw, 1000px);
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.28em;
   text-align: center;
   transform: translate(-50%, -50%);
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
-  font: 400 clamp(30px, 4.1vw, 66px) / 1.08 var(--serif);
-  letter-spacing: -0.01em;
+  font: 500 clamp(34px, 4.6vw, 76px) / 1.04 var(--serif);
+  letter-spacing: -0.025em;
+  color: #ffffff;
 }
 
-/* opacity and movement only (no blur): both are drawn by the graphics chip, so they stay smooth */
-.words span {
-  display: block;
-  opacity: 0;
-  transform: translateY(0.4em);
-  transition: opacity 0.6s ease, transform 0.8s var(--ease), color 0.6s ease;
-}
-
-.words span:first-child {
-  font-size: 0.62em;
-  font-family: var(--brand);
-  letter-spacing: 0.12em;
+/* the name: small Cinzel, wide spaced, rose gold, a fine rule drawn out on each side */
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-bottom: 1.1em;
+  font: 500 clamp(13px, 1.25vw, 20px) / 1 var(--brand);
+  letter-spacing: 0.36em;
   text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 0.5em;
+  color: #e2b8a9; /* a lighter rose gold, so the small name reads over the photos */
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease, transform 1s var(--ease), letter-spacing 1.6s var(--ease);
 }
 
-.words span[data-on],
-.words span[data-past] {
+.name::before,
+.name::after {
+  content: "";
+  width: clamp(28px, 4vw, 64px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+  transform: scaleX(0);
+  transition: transform 1.2s 0.3s var(--ease);
+}
+
+.name::before {
+  transform-origin: right;
+}
+
+.name::after {
+  transform-origin: left;
+  margin-right: -0.36em; /* the last letter's spacing, so the rules sit evenly */
+}
+
+.name[data-on] {
   opacity: 1;
   transform: none;
 }
 
-.words span[data-past]:not(:first-child) {
-  color: rgb(255 255 255 / 0.42);
+.name[data-on]::before,
+.name[data-on]::after {
+  transform: scaleX(1);
 }
 
-.words span:nth-child(3) {
-  font-style: italic;
+/* the two spoken lines */
+.say {
+  display: block;
+  padding-bottom: 0.1em;
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
+}
+
+/* each word in its own mask, rising in a little after the one before */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.06em 0.12em;
+  margin: -0.04em 0 -0.12em;
+  vertical-align: top;
+}
+
+.word + .word {
+  margin-left: 0.16em;
+}
+
+.word > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 0.9s calc(var(--i) * 0.11s) cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.say[data-on] .word > span {
+  transform: none;
+}
+
+/* the word that carries the line: rose gold, in the fine italic */
+.key {
+  font: italic 500 1.14em / 1 var(--fine);
+  letter-spacing: 0;
+  color: #e2b8a9;
 }
 
 /* ---------- counter and loading line ---------- */
@@ -353,9 +404,21 @@
     animation: none;
   }
 
-  .words span {
-    transform: none;
+  .name,
+  .name::before,
+  .name::after,
+  .word > span {
+    transform: none !important;
     transition: opacity 0.3s ease;
+  }
+
+  .say {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .say[data-on] {
+    opacity: 1;
   }
 
   .shot img {
@@ -390,7 +453,17 @@
   }
 
   .words {
-    font-size: clamp(26px, 7.4vw, 40px);
+    font-size: clamp(30px, 9vw, 46px);
+  }
+
+  .name {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    gap: 0.7em;
+  }
+
+  .name::after {
+    margin-right: -0.28em;
   }
 
   .count {

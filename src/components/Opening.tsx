@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { OPENING } from "@/content/site";
 import { mark } from "@/lib/boot";
 import { duck, markSeen, savedSoundOn } from "@/lib/sound";
@@ -221,12 +221,26 @@ export default function Opening() {
         </span>
       </div>
 
+      {/* the first line is the name, between two fine rules; the other two rise word by word, their last word in rose gold */}
       <p className={styles.words} aria-live="polite">
-        {OPENING.lines.map((l, i) => (
-          <span key={l.text} data-on={i === line ? "" : undefined} data-past={i < line ? "" : undefined}>
-            {l.text}
-          </span>
-        ))}
+        {OPENING.lines.map((l, i) => {
+          const words = l.text.split(" ");
+          return (
+            <span
+              key={l.text}
+              className={i === 0 ? styles.name : styles.say}
+              data-on={i <= line && line >= 0 ? "" : undefined}
+            >
+              {i === 0
+                ? l.text.replace(/\.$/, "")
+                : words.map((w, j) => (
+                    <span key={j} className={styles.word} style={{ "--i": j } as CSSProperties}>
+                      <span className={j === words.length - 1 ? styles.key : undefined}>{w}</span>
+                    </span>
+                  ))}
+            </span>
+          );
+        })}
       </p>
 
       <div className={styles.meta} aria-hidden="true">
