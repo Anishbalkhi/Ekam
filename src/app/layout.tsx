@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Bodoni_Moda, Cinzel, Cormorant_Garamond, Inter, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
 
@@ -8,8 +8,8 @@ import Cursor from "@/components/Cursor";
 const sans = Archivo({ variable: "--font-wide", subsets: ["latin"], axes: ["wdth"] });
 /* The name EKAM and the room names, to match the lettering in the logo. */
 const brand = Cinzel({ variable: "--font-brand", subsets: ["latin"], weight: ["500"] });
-/* Every heading: Bodoni Moda, a high-contrast luxury serif (31 Dec 2026, the client's "luxury fonts"; before that Inter Tight, and Marcellus for a day). */
-const serif = Bodoni_Moda({ variable: "--font-serif", subsets: ["latin"], weight: "500" });
+/* Every heading: Inter Tight, one medium cut, set close. Bodoni Moda was tried 31 Dec 2026 and the user asked for these fonts back the same day (Marcellus tried 30 Dec). The variable keeps its old name. */
+const serif = Inter_Tight({ variable: "--font-serif", subsets: ["latin"], weight: "500" });
 /* The tagline on the loading screen: a fine italic, light beside the logo's lettering. */
 const fine = Cormorant_Garamond({ variable: "--font-fine", subsets: ["latin"], weight: ["500"], style: ["italic"] });
 /* Everything that is read: paragraphs, menu, buttons, labels. Inter, beside Inter Tight. */

@@ -277,8 +277,8 @@
   transform: translateX(4px);
 }
 
-/* ---------- phones and upright tablets: the Menu button in place of the links ---------- */
-@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+/* ---------- phones, upright tablets and landscape phones: the Menu button in place of the links ---------- */
+@media (max-aspect-ratio: 9 / 10), (max-width: 980px), (max-height: 500px) {
   .nav,
   .enquire {
     display: none;
@@ -301,6 +301,13 @@
     font-size: 8.5px;
     letter-spacing: 0.12em;
     white-space: nowrap;
+  }
+}
+
+/* the smallest phones: the line under EKAM goes, so the Menu button keeps its place on screen */
+@media (max-width: 389px) {
+  .logo i {
+    display: none;
   }
 }
 

@@ -4,7 +4,8 @@
   display: none;
 }
 
-@media (max-aspect-ratio: 9 / 10), (max-width: 760px) {
+/* phones, upright tablets, and short or narrow landscape screens (phones turned sideways), where the links would crowd */
+@media (max-aspect-ratio: 9 / 10), (max-width: 980px), (max-height: 500px) {
   .button {
     display: inline-flex;
     align-items: center;
@@ -71,6 +72,7 @@
   display: flex;
   flex-direction: column;
   padding: max(14px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto; /* short screens scroll the sheet rather than squash it */
   background: #111111;
   color: #ffffff;
   opacity: 0;
@@ -165,7 +167,8 @@
 
 .devKind {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+  padding: 8px 0;
   font: 600 10.5px / 1.3 var(--clean);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -175,7 +178,7 @@
 
 .devLink {
   display: block;
-  padding: 5px 0;
+  padding: 11px 0; /* a 44px tap */
   font: 400 14px / 1.3 var(--clean);
   color: rgb(255 255 255 / 0.86);
   text-decoration: none;
@@ -187,6 +190,7 @@
   justify-content: center;
   gap: 10px;
   height: 54px;
+  flex-shrink: 0;
   margin-top: auto;
   border-radius: 999px;
   background: #ffffff;

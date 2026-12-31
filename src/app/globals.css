@@ -25,7 +25,7 @@
   --wide: var(--font-wide), "Arial Black", "Segoe UI", sans-serif;
   --brand: var(--font-brand), Georgia, serif;
   --script: var(--font-script), "Segoe Script", "Brush Script MT", cursive;
-  --serif: var(--font-serif), "Didot", "Bodoni 72", Georgia, serif; /* Bodoni Moda: the headings */
+  --serif: var(--font-serif), "Helvetica Neue", Arial, sans-serif; /* Inter Tight: the headings */
   --fine: var(--font-fine), Garamond, Georgia, serif;
   --clean: var(--font-clean), "Segoe UI", system-ui, sans-serif;
 
