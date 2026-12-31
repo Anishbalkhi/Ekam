@@ -65,16 +65,16 @@ export const FLOW: Chapter[] = [
  * preloader has reached. The words are Ekam's own, from the deck.
  */
 export const OPENING = {
-  /* AI voiceover (Higgsfield, ElevenLabs voice "Desmond", warmed a little), a stand-in until Ekam records its own:
+  /* AI voiceover (Higgsfield, ElevenLabs voice "Celine", a warm female voice, chosen 31 Dec 2026 over Desmond), a stand-in until Ekam records its own:
      "Ekam Signature Developments. Building landmarks... Creating legacies." */
   voice: "/audio/voice-ekam.mp3",
   /** its length in seconds; the preloader runs at least this long on a first visit */
-  length: 5.9,
+  length: 6.1,
   /** the voiceover's words on screen, each from "at" seconds (they follow its pauses), with or without sound */
   lines: [
-    { text: "Ekam Signature Developments.", at: 0.05 },
-    { text: "Building landmarks.", at: 2.4 },
-    { text: "Creating legacies.", at: 4.0 },
+    { text: "Ekam Signature Developments.", at: 0.3 },
+    { text: "Building landmarks.", at: 2.85 },
+    { text: "Creating legacies.", at: 4.55 },
   ],
   /* AI illustrations of the kinds of building Ekam develops (Higgsfield, 31 Dec 2026), not Ekam projects; each from "at" s.
      "x" is where the building stands across the picture, so upright screens keep it in view. The changes fall between
@@ -83,8 +83,8 @@ export const OPENING = {
     { src: "/opening/b1.webp", at: 0, x: 48, kind: "Residential" },
     { src: "/opening/b2.webp", at: 1.0, x: 50, kind: "Plotted" },
     { src: "/opening/b3.webp", at: 1.7, x: 50, kind: "Commercial" },
-    { src: "/opening/b4.webp", at: 3.1, x: 50, kind: "Interiors" },
-    { src: "/opening/b5.webp", at: 4.7, x: 52, kind: "Landmarks" },
+    { src: "/opening/b4.webp", at: 3.5, x: 50, kind: "Interiors" },
+    { src: "/opening/b5.webp", at: 5.15, x: 52, kind: "Landmarks" },
   ],
 };
 

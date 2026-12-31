@@ -128,7 +128,7 @@ export default function Opening() {
     }
     /*
       How far the page has loaded (the fonts, the first view's picture, the whole page, the pictures here), shown as the counter and the line along the foot of the screen (--load, 0 to 1), written straight onto the screen, not through React. It never runs faster
-      than 5.6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than
+      than 6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than
       8 s. Once everything has really arrived, Skip shows (data-ready).
     */
     const done = { fonts: false, photo: false, page: false };
@@ -150,7 +150,7 @@ export default function Opening() {
       const t = (now - start) / 1000;
       const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + Math.min(own(), 1)) / 4;
       if (loaded >= 1 && t <= 8) setReady(true);
-      const target = Math.min(loaded, t / (again ? 2.6 : 5.6));
+      const target = Math.min(loaded, t / (again ? 2.6 : 6));
       shown += (target - shown) * 0.08;
       if (target >= 1 && shown > 0.995) shown = 1;
       const el = box.current;
