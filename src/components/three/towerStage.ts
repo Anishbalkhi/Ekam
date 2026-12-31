@@ -262,7 +262,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
 
   const scene = new THREE.Scene();
   const haze = new THREE.Color("#d6dee6");
-  scene.fog = new THREE.Fog(haze, 260, 1700);
+  scene.fog = new THREE.Fog(haze, 150, 1400);
 
   const sunDir = new THREE.Vector3(-0.55, 0.48, 0.68).normalize(); // the same sun model/towerbake.py lit the walls with
   const skyUniforms = {
@@ -535,14 +535,16 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     if (obj === "context") {
       if (name === "city") return made("city", () => new THREE.MeshLambertMaterial({ map: pic("city"), color: "#bdb4aa", emissive: "#000000" }));
       if (name === "hill") return made("hill", () => new THREE.MeshBasicMaterial({ color: "#8e9cad", fog: false }));
-      if (name === "farland") return made("farland", () => new THREE.MeshLambertMaterial({ map: pic("scrub"), color: "#f2e8c4" }));
+      if (name === "farland") return made("farland", () => new THREE.MeshLambertMaterial({ map: pic("scrub"), color: new THREE.Color("#f0dfbc").multiplyScalar(2.4) }));
       if (name === "leaf") return made("cleaf", () => new THREE.MeshLambertMaterial({ color: "#233019", flatShading: true }));
       if (name === "bark") return made("cbark", () => new THREE.MeshLambertMaterial({ color: "#3e3026" }));
       return made("c:" + name, () => new THREE.MeshLambertMaterial({ color: "#6c665e" }));
     }
     const [p, c] = SURFACE[name] ?? [null, "#8a8580"];
     if (!lm) return made("lit:" + name, () => new THREE.MeshLambertMaterial({ map: p ? pic(p) : null, color: c }));
-    return made(obj + ":" + name, () => aged(new THREE.MeshBasicMaterial({ map: p ? pic(p) : null, color: c, lightMap: lm, lightMapIntensity: scales[obj] * Math.PI }), WEATHER[name] ?? 0));
+    /* the open land round the plot: dry, sunlit tan rather than the picture's dark olive */
+    const tint = name === "scrub" ? new THREE.Color("#f2e2c0").multiplyScalar(2.3) : c;
+    return made(obj + ":" + name, () => aged(new THREE.MeshBasicMaterial({ map: p ? pic(p) : null, color: tint, lightMap: lm, lightMapIntensity: scales[obj] * Math.PI }), WEATHER[name] ?? 0));
   };
 
   /* age on the surfaces: rain streaks, floor-to-floor tone changes and grime at the foot of walls; patchy grass and
