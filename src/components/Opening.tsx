@@ -20,12 +20,14 @@ const DUSK = { wide: "/projects/vihighar-dusk.webp", tall: "/projects/vihighar-d
 const SHOTS = [...KINDS.map((k) => k.src), DUSK.wide];
 
 /*
-  The opening, about as long as its short voiceover (OPENING in content/site.ts, 31 Dec 2026): the
-  preloader, then over the photograph the Ekam emblem and name, then the page. There is no Enter
-  button: it runs by itself. A browser plays sound only after the visitor's own tap or click, so the
-  voice joins on the first one, at the point the opening has reached (the music drops under it; the
-  music itself starts then too, components/OpeningGate.tsx), and a small "Tap for sound" shows until
-  it does. Then the screen fades away.
+  The opening is the preloader alone, about 7 s, with a short voiceover over it (OPENING in
+  content/site.ts, 31 Dec 2026): the Ekam emblem and name at the top, a frame in the middle showing a
+  photograph of each kind of Ekam's work while the counter runs to 100, then the frame grows to the
+  whole screen and the page shows. There is no Enter button: it runs by itself. A browser plays sound
+  only after the visitor's own tap or click, so the voice joins on the first one, at the point the
+  preloader has reached (the music drops under it; the music itself starts then too,
+  components/OpeningGate.tsx), and a small "Tap for sound" shows until it does. Skip shows only once
+  everything has loaded.
   Before all that, the preloader: a small frame in the middle shows a photograph of each kind of
   Ekam's work in turn, named under it, while a counter runs from 0 to 100 with how far the page has
   loaded; at 100 the frame shows the first view's photograph and grows to fill the screen (31 Dec 2026).
@@ -135,7 +137,8 @@ export default function Opening() {
       The preloader: how far the page has loaded (the fonts, the first photograph, the whole page),
       shown as the counter, the line along the foot of the screen (--load, 0 to 1) and which photograph
       the frame shows (data-step), all written straight onto the screen, not through React. It never
-      runs faster than 4.6 s (so each photograph is seen and the voiceover has room), and never waits longer than 8 s.
+      runs faster than 5.6 s on a first visit (the voiceover's length; 2.6 s on a later one), and never waits longer than 8 s.
+      Once everything has really arrived, Skip shows (data-ready).
     */
     const done = { fonts: false, photo: false, page: false };
     void document.fonts?.ready.then(() => (done.fonts = true));
@@ -157,7 +160,8 @@ export default function Opening() {
       const here = arrived();
       const shots = here.filter(Boolean).length;
       const loaded = t > 8 ? 1 : (Number(done.fonts) + Number(done.photo) + Number(done.page) + shots) / (3 + SHOTS.length);
-      const target = Math.min(loaded, t / 4.6);
+      if (loaded >= 1 && t <= 8) setReady(true);
+      const target = Math.min(loaded, t / (again ? 2.6 : 5.6));
       shown += (target - shown) * 0.08;
       if (target >= 1 && shown > 0.995) shown = 1;
       const el = box.current;
@@ -174,15 +178,11 @@ export default function Opening() {
         frame = requestAnimationFrame(tick);
         return;
       }
-      /* loaded: the frame grows to the whole screen; then a returning visitor goes straight in, a first one sees the emblem, then the page */
+      /* loaded: the frame grows to the whole screen, and the page shows */
+      setReady(true);
       later(250, () => {
         if (el) el.dataset.loaded = "";
-        if (again) later(1600, finish);
-        else
-          later(1300, () => {
-            setReady(true);
-            later(3600, finish);
-          });
+        later(900, finish);
       });
     };
     frame = requestAnimationFrame(tick);
@@ -222,10 +222,6 @@ export default function Opening() {
       </p>
 
       <div className={styles.loading} aria-hidden="true">
-        <span className={styles.brand}>
-          <Image src="/brand/ekam-emblem-md.webp" alt="" width={58} height={30} priority />
-          EKAM
-        </span>
         <span className={styles.count}>
           <span ref={count}>0</span>
         </span>
@@ -233,7 +229,7 @@ export default function Opening() {
       <span className={styles.bar} aria-hidden="true" />
 
       <div className={styles.mark}>
-        <Image src="/brand/ekam-emblem-md.webp" alt="" width={186} height={96} className={styles.emblem} />
+        <Image src="/brand/ekam-emblem-md.webp" alt="" width={186} height={96} className={styles.emblem} priority />
         <span className={styles.rule} />
         <b aria-label="EKAM">
           {"EKAM".split("").map((c, i) => (

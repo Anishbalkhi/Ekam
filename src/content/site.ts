@@ -59,16 +59,16 @@ export const FLOW: Chapter[] = [
 ];
 
 /**
- * The opening (components/Opening.tsx, 31 Dec 2026): a short voiceover over the preloader and the logo. A browser plays
- * sound only after the visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice joins
- * at the point the opening has reached. Every word is Ekam's own, from the deck.
+ * The opening (components/Opening.tsx, 31 Dec 2026): the preloader, about 7 s, with a short voiceover over it. A browser
+ * plays sound only after the visitor's tap or click, so it runs silent with a small "Tap for sound"; on a tap the voice
+ * joins at the point the preloader has reached. The words are Ekam's own, from the deck.
  */
 export const OPENING = {
   /* AI voiceover (Higgsfield, ElevenLabs voice "Arthur"), a stand-in until Ekam records its own:
-     "Ekam Signature Developments... Vision. Development. Execution... Building landmarks. Creating legacies." */
-  voice: "/audio/voice-intro.mp3",
-  /** its length in seconds; the preloader and logo together last about this long */
-  length: 9.4,
+     "Ekam Signature Developments. Building landmarks... Creating legacies." */
+  voice: "/audio/voice-6s.mp3",
+  /** its length in seconds; the preloader runs at least this long on a first visit */
+  length: 5.9,
 };
 
 export const BRAND = {
