@@ -2,14 +2,20 @@
    The section is several screens tall; .stage stays on screen while the camera goes round (31 Dec 2026). */
 .landing {
   position: relative;
-  height: 560vh;
-  height: 560svh;
+  height: 430vh;
+  height: 430svh;
   background: #141418;
   color: #fff;
 }
 
 .landing[data-no3d] {
   height: auto;
+}
+
+.landing[data-no3d] .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
 }
 
 .stage {
@@ -45,11 +51,55 @@
 }
 
 .landing[data-no3d] .tower,
-.landing[data-no3d] .facts,
-.landing[data-no3d] .track,
+.landing[data-no3d] .controls,
 .landing[data-no3d] .cue,
-.landing[data-no3d] .note {
+.landing[data-no3d] .loading {
   display: none;
+}
+
+/* without 3D the panels become one plain row under the tagline */
+.landing[data-no3d] .facts {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 26px 34px;
+  padding: 0 clamp(18px, 3.6vw, 64px) 64px;
+}
+
+.landing[data-no3d] .facts li {
+  position: relative;
+  opacity: 1;
+  translate: none;
+  visibility: visible;
+}
+
+.landing[data-no3d] .facts h2 {
+  margin-top: 12px;
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+
+.landing[data-no3d] .facts li > p:not(.eyebrow) {
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+
+/* a thin line along the foot of the screen while the tower downloads */
+.loading {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: calc(var(--load, 0) * 100%);
+  background: var(--gold);
+  transition: width 0.3s ease, opacity 0.6s ease;
+}
+
+.landing[data-ready] .loading {
+  opacity: 0;
 }
 
 /* a light wash behind the words only, so the morning scene keeps its daylight (lightened 31 Dec 2026) */
@@ -72,6 +122,11 @@
   animation: drift 18s var(--ease) both;
 }
 
+/* the still of the tower: a wide one for screens lying down, a tall one for phones */
+.tallStill {
+  display: none;
+}
+
 /* a slow settle of the photograph as the page opens */
 @keyframes drift {
   from {
@@ -87,8 +142,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgb(20 17 15 / 0.55) 0%, rgb(20 17 15 / 0) 22%),
-    linear-gradient(75deg, rgb(20 17 15 / 0.82) 0%, rgb(20 17 15 / 0.55) 38%, rgb(20 17 15 / 0.08) 72%);
+    linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 14%),
+    linear-gradient(78deg, rgb(16 14 14 / 0.6) 0%, rgb(16 14 14 / 0.26) 30%, rgb(16 14 14 / 0) 50%);
 }
 
 /* room for the top bar, which floats over the photograph (components/TopBar.tsx) */
@@ -161,8 +216,20 @@
   color: rgb(255 255 255 / 0.82);
 }
 
+.moreRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.moreRow .more {
+  margin-top: 22px;
+}
+
 .more {
   display: inline-flex;
+  align-items: center;
+  min-height: 46px;
   gap: 10px;
   margin-top: 26px;
   padding: 15px 24px;
@@ -181,25 +248,117 @@
   color: #1f1d1b;
 }
 
-/* a hairline down the right edge that fills as the camera goes round */
-.track {
+/* ---------- the tour's controls: a dot per stop down the right, pause and skip at the foot ---------- */
+.stops {
   position: absolute;
-  z-index: 1;
-  right: clamp(18px, 2.4vw, 40px);
+  z-index: 2;
+  right: clamp(44px, 4vw, 70px);
   top: 50%;
-  width: 1px;
-  height: 22svh;
   translate: 0 -50%;
-  background: rgb(255 255 255 / 0.2);
+  display: flex;
+  flex-direction: column;
 }
 
-.track::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+.stops button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0 4px 0 14px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.stopName {
+  font: 600 11px / 1 var(--clean);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  translate: 6px 0;
+  transition: opacity 0.3s ease, translate 0.3s ease;
+}
+
+.stops button:hover .stopName,
+.stops button:focus-visible .stopName,
+.stops button[aria-current] .stopName {
+  opacity: 1;
+  translate: none;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.08);
+  transition: background 0.3s ease, scale 0.3s ease;
+}
+
+.stops button[aria-current] .dot {
   background: var(--gold);
-  transform-origin: top;
-  transform: scaleY(var(--p, 0));
+  border-color: var(--gold);
+  scale: 1.35;
+}
+
+.stops button:focus-visible,
+.pause:focus-visible,
+.skip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pause,
+.skip {
+  position: absolute;
+  z-index: 2;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  background: rgb(20 18 16 / 0.35);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 500 13px / 1 var(--clean);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+/* left of the WhatsApp button */
+.pause {
+  right: calc(clamp(18px, 3.6vw, 64px) + 232px);
+}
+
+.skip {
+  right: calc(clamp(18px, 3.6vw, 64px) + 76px);
+}
+
+.pause:hover,
+.skip:hover {
+  background: rgb(20 18 16 / 0.6);
+}
+
+.hint {
+  position: absolute;
+  z-index: 1;
+  right: clamp(18px, 3.6vw, 64px);
+  bottom: calc(clamp(48px, 9svh, 110px) + 30px);
+  font: 500 12.5px / 1 var(--clean);
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.landing[data-ready][data-step="0"]:not([data-dragged]) .hint {
+  opacity: 1;
 }
 
 .cue {
@@ -207,6 +366,7 @@
   z-index: 1;
   right: clamp(18px, 3.6vw, 64px);
   bottom: clamp(48px, 9svh, 110px);
+  animation: bob 2.4s ease-in-out infinite;
   font: 600 11px / 1 var(--clean);
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -218,14 +378,32 @@
   opacity: 0;
 }
 
+@keyframes bob {
+  50% {
+    translate: 0 5px;
+  }
+}
+
+/* the note sits up under the top bar, clear of the WhatsApp button */
 .note {
   position: absolute;
   z-index: 1;
   right: clamp(18px, 3.6vw, 64px);
-  bottom: 18px;
-  font: 400 11.5px / 1 var(--clean);
+  top: 104px;
+  padding: 6px 10px;
+  background: rgb(20 18 16 / 0.4);
+  font: 500 12px / 1 var(--clean);
   letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.5);
+  color: rgb(255 255 255 / 0.9);
+}
+
+.landing[data-no3d] .note {
+  top: auto;
+  bottom: 18px;
+}
+
+.short {
+  display: none;
 }
 
 @keyframes rise {
@@ -317,24 +495,97 @@
       linear-gradient(0deg, rgb(16 14 14 / 0.8) 0%, rgb(16 14 14 / 0.4) 34%, rgb(16 14 14 / 0) 56%);
   }
 
+  /* on a phone each panel is a solid strip along the foot, never over the tower's face */
   .facts {
-    bottom: 64px;
+    left: 0;
+    bottom: 0;
+    width: 100%;
   }
 
-  .track,
-  .cue {
+  .facts li {
+    padding: 22px 18px 84px;
+    background: linear-gradient(0deg, rgb(18 16 15 / 0.94) 0%, rgb(18 16 15 / 0.9) 70%, rgb(18 16 15 / 0) 100%);
+  }
+
+  .facts h2 {
+    margin-top: 12px;
+    font-size: clamp(28px, 8.4vw, 40px);
+  }
+
+  .facts li > p:not(.eyebrow) {
+    margin-top: 10px;
+  }
+
+  .cue,
+  .hint {
+    display: none;
+  }
+
+  /* on a phone the stops run along the top, clear of the sound tab on the right edge */
+  .stops {
+    top: 82px;
+    right: auto;
+    left: 8px;
+    translate: none;
+    flex-direction: row;
+  }
+
+  .stopName {
+    display: none;
+  }
+
+  .stops button {
+    padding: 0 10px;
+  }
+
+  .pause,
+  .skip {
+    top: 82px;
+    bottom: auto;
+  }
+
+  .pause {
+    right: 132px;
+  }
+
+  .skip {
+    right: 12px;
+  }
+
+  .pauseText {
     display: none;
   }
 
   .note {
+    top: auto;
     right: auto;
     left: 18px;
+    bottom: 18px;
+    padding: 0;
+    background: none;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .wideStill {
+    display: none;
+  }
+
+  .tallStill {
+    display: block;
   }
 
   .photo::after {
     background:
-      linear-gradient(180deg, rgb(20 17 15 / 0.55) 0%, rgb(20 17 15 / 0) 26%),
-      linear-gradient(0deg, rgb(20 17 15 / 0.9) 0%, rgb(20 17 15 / 0.62) 50%, rgb(20 17 15 / 0) 78%);
+      linear-gradient(180deg, rgb(16 14 14 / 0.28) 0%, rgb(16 14 14 / 0) 16%),
+      linear-gradient(0deg, rgb(16 14 14 / 0.8) 0%, rgb(16 14 14 / 0.4) 34%, rgb(16 14 14 / 0) 56%);
   }
 
   .actions {
@@ -355,7 +606,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .photo img,
-  .words {
+  .words,
+  .cue {
     animation: none;
   }
 }

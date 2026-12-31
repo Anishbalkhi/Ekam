@@ -7,6 +7,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
+import { REST } from "./tour";
 
 /*
   The tower on the first screen (31 Dec 2026, made to look real the same day): the G+14 tower, its plot and the town
@@ -28,19 +29,27 @@ type Options = {
   onFail(): void;
 };
 
-/* the camera keeps the tower filling the frame, with only a strip of ground below (31 Dec 2026) */
-/* where the camera is at each point of the scroll: [scroll 0..1, angle round (0 = the front), distance, height, looking at height] */
-const KEYS: [number, number, number, number, number][] = [
-  [0.0, -0.55, 122, 10, 30],
-  [0.22, -0.2, 124, 18, 30],
-  [0.41, 0.72, 84, 44, 38],
-  [0.59, 2.3, 112, 16, 30],
-  [0.7, 4.1, 112, 20, 30],
-  [0.8, 5.95, 100, 8, 24],
-  [1.0, 6.95, 140, 70, 27],
+/* the camera keeps the tower filling the frame, top included, with only a strip of ground below (31 Dec 2026).
+   Each stop is a view [angle round (0 = the front), distance, height, looking at height]; the camera holds it for a
+   stretch of scroll round its rest point (tour.ts), so a panel can be read, and goes round between them. */
+const VIEWS: [number, number, number, number][] = [
+  [-0.55, 122, 10, 30], // the tagline
+  [-0.2, 124, 18, 30], // Vihighar
+  [0.72, 84, 44, 38], // floors: close, beside the floor numbers
+  [2.3, 112, 16, 30], // elevation
+  [6.1, 128, 8, 30], // lifts: low at the front, looking up past the lobby, as a person would
+  [6.95, 140, 70, 27], // land: high, the plot outlined
 ];
-/* where each side panel starts, as a share of the scroll (the first stretch is the tagline) */
-export const STEPS = [0, 0.14, 0.32, 0.5, 0.68, 0.86];
+const HOLD = 0.035;
+const KEYS: [number, number, number, number, number][] = [];
+VIEWS.forEach((v, i) => {
+  KEYS.push([Math.max(0, REST[i] - HOLD), ...v], [Math.min(1, REST[i] + HOLD), ...v]);
+  if (i === 3) KEYS.push([0.68, 4.1, 114, 20, 30]); // round the back on the way to the lifts
+});
+KEYS[0][0] = 0;
+KEYS[KEYS.length - 1][0] = 1;
+/* where each side panel starts, half way between two stops */
+export const STEPS = REST.map((r, i) => (i ? (r + REST[i - 1]) / 2 : 0));
 const TOP = 49.1; // the roof, as model/tower.py builds it
 const FOV = 30;
 const TRY_BOKEH = false; // depth blur: turned off, it blackened the far ground
@@ -50,6 +59,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 function camAt(p: number) {
   let i = 0;
   while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++;
+  if (KEYS[i + 1][0] <= KEYS[i][0]) return KEYS[i + 1].slice(1);
   const a = KEYS[i], b = KEYS[i + 1];
   const t = smooth(Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0]))));
   return [1, 2, 3, 4].map((k) => a[k] + (b[k] - a[k]) * t);
@@ -83,7 +93,7 @@ const SKY_FRAG = `
     float h = d.y;
     if (h > 0.0) {
       /* a few soft morning clouds, brighter on the sun's side, drifting */
-      vec2 q = d.xz / (h + 0.08) * vec2(0.7, 1.3) + vec2(time * 0.006, 0.0);
+      vec2 q = d.xz / (h + 0.08) * vec2(0.7, 1.3) + vec2(time * 0.014, 0.0);
       float k = smoothstep(0.5, 0.7, fbm(q)) * smoothstep(0.02, 0.12, h) * (1.0 - smoothstep(0.55, 0.95, h));
       float s = max(dot(d, sunDir), 0.0);
       vec3 cloud = mix(vec3(0.66, 0.71, 0.8), vec3(1.15, 1.1, 1.02), clamp(pow(s, 2.0) * 0.6 + 0.5 * fbm(q * 2.3 + 3.0), 0.0, 1.0));
@@ -256,7 +266,8 @@ const GLOW: Record<string, [number, number, number, number]> = {
 export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   const wide = () => host.clientWidth / Math.max(1, host.clientHeight);
   const renderer = new THREE.WebGLRenderer({ antialias: !o.roomy, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, o.roomy ? 1.75 : 1.4));
+  const phone = matchMedia("(pointer: coarse)").matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, o.roomy ? 1.75 : phone ? 1.25 : 1.4));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   host.appendChild(renderer.domElement);
@@ -319,6 +330,151 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   let raf = 0;
   let onScreen = true;
 
+  /* the visitor's own hand: pause, drag to look round, double-click to go closer */
+  let paused = false;
+  const onPause = (e: Event) => {
+    paused = (e as CustomEvent<boolean>).detail;
+  };
+  o.section.addEventListener("tour:pause", onPause);
+  let look = 0, lookWant = 0, lift = 0, liftWant = 0, zoom = 1, zoomWant = 1, held = false, let_go = 0, px = 0, py = 0;
+  const cv = renderer.domElement;
+  cv.style.touchAction = "pan-y";
+  cv.style.cursor = "grab";
+  const down = (e: PointerEvent) => {
+    held = true;
+    px = e.clientX;
+    py = e.clientY;
+    cv.style.cursor = "grabbing";
+    cv.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    if (!held) return;
+    lookWant = THREE.MathUtils.clamp(lookWant - ((e.clientX - px) / host.clientWidth) * 2.4, -1.4, 1.4);
+    if (e.pointerType === "mouse") liftWant = THREE.MathUtils.clamp(liftWant + ((e.clientY - py) / host.clientHeight) * 60, -8, 40);
+    px = e.clientX;
+    py = e.clientY;
+    o.section.setAttribute("data-dragged", "");
+  };
+  const up = () => {
+    held = false;
+    let_go = performance.now();
+    cv.style.cursor = "grab";
+  };
+  const dbl = () => {
+    zoomWant = zoomWant < 1 ? 1 : 0.55;
+  };
+  cv.addEventListener("pointerdown", down);
+  cv.addEventListener("pointermove", move);
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", up);
+  cv.addEventListener("dblclick", dbl);
+  let scrolled = 0, lastP = -1;
+
+  /* what each stop points at: the floor numbers, the glowing lift cars, the outline of the plot */
+  const marks = new THREE.Group();
+  scene.add(marks);
+  const tag = (text: string) => {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 64;
+    const g = c.getContext("2d")!;
+    g.font = "600 34px system-ui, sans-serif";
+    g.textAlign = "right";
+    g.textBaseline = "middle";
+    g.fillStyle = "rgba(20,18,16,.55)";
+    g.fillRect(44, 12, 80, 40);
+    g.fillStyle = "#fff";
+    g.fillText(text, 116, 33);
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, opacity: 0, fog: false });
+    owned.push(tx, m);
+    const sp = new THREE.Sprite(m);
+    sp.scale.set(5.2, 2.6, 1);
+    sp.renderOrder = 5;
+    return sp;
+  };
+  const floorTags: THREE.Sprite[] = [];
+  for (let f = 0; f <= 14; f++) {
+    const sp = tag(f ? String(f) : "G");
+    sp.position.set(18.5, f ? 5 + (f - 1) * 3.15 + 1.6 : 2.2, 10);
+    marks.add(sp);
+    floorTags.push(sp);
+  }
+  const lineMat = new THREE.LineBasicMaterial({ color: "#d9b36c", transparent: true, opacity: 0, depthTest: false, fog: false });
+  owned.push(lineMat);
+  /* the plot's edge: a gold band just above the boundary wall */
+  const P = 39.6;
+  const bandMat = new THREE.MeshBasicMaterial({ color: "#e0b866", transparent: true, opacity: 0, fog: false, side: THREE.DoubleSide, depthWrite: false });
+  owned.push(bandMat);
+  for (const [x, z, w, d] of [[0, -P, 2 * P + 1.8, 1.8], [0, P, 2 * P + 1.8, 1.8], [-P, 0, 1.8, 2 * P], [P, 0, 1.8, 2 * P]]) {
+    const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
+    owned.push(g);
+    const band = new THREE.Mesh(g, bandMat);
+    band.position.set(x, 2.3, z);
+    band.renderOrder = 5;
+    marks.add(band);
+  }
+  const liftGlow: THREE.PointLight[] = [];
+  let stepAt = 0;
+
+  /* a thin line from the panel on screen to the part of the tower it talks about (wide screens) */
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("style", "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible");
+  const lead = document.createElementNS(NS, "path");
+  lead.setAttribute("fill", "none");
+  lead.setAttribute("stroke", "#d9b36c");
+  lead.setAttribute("stroke-width", "1");
+  lead.style.transition = "opacity .5s ease";
+  const tip = document.createElementNS(NS, "circle");
+  tip.setAttribute("r", "4");
+  tip.setAttribute("fill", "#d9b36c");
+  tip.style.transition = "opacity .5s ease";
+  svg.append(lead, tip);
+  host.appendChild(svg);
+  const aim = new THREE.Vector3();
+  const pointAt = (st: number) => {
+    if (st === 2) return aim.set(16.5, 5 + 8 * 3.15, 9);
+    if (st === 4) return aim.set(0, 3 + (capsules[0]?.position.y ?? 0), 9.4);
+    if (st === 5) return aim.set(P, 2.3, 0);
+    return null;
+  };
+
+  /* a few birds now and then, crossing the sky far off */
+  const birdMat = new THREE.LineBasicMaterial({ color: "#3a3c40", transparent: true, opacity: 0.7 });
+  owned.push(birdMat);
+  const birdGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.9, 0.25, 0), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.9, 0.25, 0)]);
+  owned.push(birdGeo);
+  const birds = Array.from({ length: 5 }, (_, i) => {
+    const b = new THREE.Line(birdGeo, birdMat);
+    b.userData = { o: i * 1.7, y: 70 + i * 4, z: -60 + i * 9 };
+    scene.add(b);
+    return b;
+  });
+
+  /* a soft glare when the camera turns towards the sun */
+  const glareTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, "rgba(255,246,228,1)");
+    r.addColorStop(0.25, "rgba(255,236,205,.35)");
+    r.addColorStop(1, "rgba(255,236,205,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const glareMat = new THREE.SpriteMaterial({ map: glareTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false });
+  owned.push(glareTex, glareMat);
+  const glare = new THREE.Sprite(glareMat);
+  glare.scale.setScalar(900);
+  glare.position.copy(sunDir).multiplyScalar(2500);
+  glare.renderOrder = 1;
+  scene.add(glare);
+  const view = new THREE.Vector3();
+
   /* the camera stays level; a vertical lens shift puts the point it looks at where it belongs in the frame */
   let shiftX = 0;
   const frameCam = (pitch: number, height: number) => {
@@ -364,42 +520,109 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
 
   const cur = camAt(progress());
   let last = performance.now();
-  const start = last;
+  let t = 0, drawn = 0, liftT = 0;
 
   const frame = (now: number) => {
     raf = 0;
     if (!alive) return;
+    if (onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+    /* phones draw at most thirty frames a second, to spare the battery */
+    if (phone && ready && now - drawn < 32) return;
+    drawn = now;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const t = (now - start) / 1000;
-    for (const u of timed) u.value = o.reduceMotion ? 0 : t;
-    if (grain) grain.uniforms.time.value = t;
+    const still = o.reduceMotion || paused;
+    if (!still) t += dt;
+    for (const u of timed) u.value = t;
+    if (grain) grain.uniforms.time.value = now / 1000;
     const p = progress();
     mark(p);
+    if (p !== lastP) {
+      if (lastP >= 0) scrolled = now;
+      lastP = p;
+      zoomWant = 1; // scrolling on goes back to the full view
+    }
+    if (step !== stepAt) {
+      stepAt = step;
+      liftT = now;
+    }
     const want = camAt(p);
-    const k = o.reduceMotion ? 1 : 1 - Math.exp(-dt * 3.2);
+    const k = o.reduceMotion ? 1 : 1 - Math.exp(-dt * 2.4);
     for (let i = 0; i < 4; i++) cur[i] += (want[i] - cur[i]) * k;
-    /* the camera keeps a little breath of movement even when the page is still */
-    const sway = o.reduceMotion ? 0 : Math.sin(t * 0.12) * 0.025;
+    /* a drag turns the view; let go and it drifts back after a few seconds */
+    if (!held && now - let_go > 4000) {
+      lookWant *= 1 - Math.min(1, dt * 1.2);
+      liftWant *= 1 - Math.min(1, dt * 1.2);
+    }
+    const kh = 1 - Math.exp(-dt * 6);
+    look += (lookWant - look) * kh;
+    lift += (liftWant - lift) * kh;
+    zoom += (zoomWant - zoom) * (1 - Math.exp(-dt * 3));
+    /* the camera keeps a little breath of movement when the page is still, and holds steady while it scrolls */
+    const calm = Math.min(1, Math.max(0, (now - scrolled - 600) / 1200));
+    const sway = still ? 0 : Math.sin(t * 0.12) * 0.025 * calm;
     const fit = wide() < 0.6 ? 1.5 : wide() < 0.8 ? 1.32 : wide() < 1.2 ? 1.15 : 1;
-    const [ang, dist, hgt, ty] = cur;
-    const a = ang + sway, d = dist * fit, y = Math.max(1.7, hgt);
-    /* a drone never holds perfectly still */
-    const bob = o.reduceMotion ? 0 : Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.05;
+    const [ang, dist, hgt, ty0] = cur;
+    const ty = ty0 + (zoom < 1 ? (1 - zoom) * 18 : 0);
+    const a = ang + sway + look, d = dist * fit * zoom, y = Math.max(1.7, hgt + lift);
+    const bob = still ? 0 : (Math.sin(t * 0.7) * 0.18 + Math.sin(t * 1.9) * 0.05) * calm;
     camera.position.set(Math.sin(a) * d, y + bob, Math.cos(a) * d);
     if (bokeh) (bokeh.uniforms as Record<string, { value: number }>).focus.value = Math.hypot(d, ty - y);
     camera.rotation.set(0, a, 0, "YXZ");
     frameCam(Math.atan2(ty - y, d), y);
     camera.updateMatrixWorld();
 
-    /* the lift cars: up, wait, down, wait; the two out of step */
+    /* the lift cars: up, wait, down, wait; the two out of step; quicker while their panel shows */
     capsules.forEach((c, i) => {
       if (o.reduceMotion) return;
-      const ph = ((t / 26 + i * 0.5) % 1) * 2;
+      const ph = ((t / (step === 4 ? 14 : 26) + i * 0.5) % 1) * 2;
       const leg = ph < 1 ? ph : 2 - ph;
       const e = smooth(Math.min(1, Math.max(0, (leg - 0.08) / 0.84)));
       c.position.y = 0.45 + e * (TOP + 0.8);
     });
+
+    /* the marks of each stop fade in with their panel */
+    const fade = (cur: number, on: boolean) => cur + ((on ? 1 : 0) - cur) * (1 - Math.exp(-dt * 4));
+    const since = (now - liftT) / 1000;
+    floorTags.forEach((sp, i) => {
+      const m = sp.material;
+      m.opacity = fade(m.opacity, step === 2 && (o.reduceMotion || since * 7 > i));
+    });
+    lineMat.opacity = fade(lineMat.opacity, step === 5);
+    bandMat.opacity = lineMat.opacity * 0.9;
+    liftGlow.forEach((l) => (l.intensity = fade(l.intensity / 40, step === 4) * 40));
+    marks.visible = lineMat.opacity > 0.01 || floorTags[0].material.opacity > 0.01 || step === 2;
+
+    const st = pointAt(step);
+    const panel = o.section.querySelector<HTMLElement>(`[data-i="${step}"] h2`);
+    let showLead = false;
+    if (st && panel && wide() > 1.1 && !o.reduceMotion) {
+      const v = st.clone().project(camera);
+      if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) {
+        const r = panel.getBoundingClientRect(), hr = host.getBoundingClientRect();
+        const x0 = Math.min(r.right, r.left + panel.scrollWidth) - hr.left + 24, y0 = r.top - hr.top + r.height / 2;
+        const x1 = ((v.x + 1) / 2) * hr.width, y1 = ((1 - v.y) / 2) * hr.height;
+        if (x1 > x0 + 60) {
+          const xm = x1 - Math.min(80, (x1 - x0) / 3);
+          lead.setAttribute("d", `M${x0},${y0} H${xm} L${x1},${y1}`);
+          tip.setAttribute("cx", String(x1));
+          tip.setAttribute("cy", String(y1));
+          showLead = true;
+        }
+      }
+    }
+    lead.style.opacity = tip.style.opacity = showLead ? "0.9" : "0";
+
+    birds.forEach((b) => {
+      const u = b.userData as { o: number; y: number; z: number };
+      const q = ((t * 0.018 + u.o * 0.13) % 1) * 2 - 1;
+      b.position.set(q * 420, u.y + Math.sin(t * 0.6 + u.o) * 2, u.z - 160);
+      b.scale.setScalar(1 + 0.18 * Math.sin(t * 7 + u.o * 3));
+      b.scale.y = 0.6 + 0.4 * Math.abs(Math.sin(t * 6 + u.o));
+      b.visible = !o.reduceMotion;
+    });
+    camera.getWorldDirection(view);
+    glareMat.opacity = Math.pow(Math.max(0, view.dot(sunDir)), 6) * 0.55;
 
     if (composer) composer.render();
     else renderer.render(scene, camera);
@@ -407,10 +630,10 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
       ready = true;
       o.onReady();
     }
-    if (onScreen && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const wake = () => {
     if (!raf && alive && ready && onScreen && !document.hidden) {
+      drawn = 0;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -425,6 +648,12 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
 
   /* ---------- loading: the model, its pictures and the light's strength ---------- */
   const manager = new THREE.LoadingManager();
+  let picShare = 0, glbShare = 0;
+  const shown = () => o.section.style.setProperty("--load", (picShare * 0.4 + glbShare * 0.6).toFixed(3));
+  manager.onProgress = (_u, n, total) => {
+    picShare = n / Math.max(1, total);
+    shown();
+  };
   const loader = new THREE.TextureLoader(manager);
   const pics: Record<string, THREE.Texture> = {};
   const pic = (name: string, srgb = true, repeat = true) => {
@@ -439,7 +668,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   };
   const light: Record<string, THREE.Texture> = {};
   for (const n of BAKED) {
-    const tx = pic("light_" + n, true, false);
+    const tx = pic("light_" + n + (o.roomy || n === "cars" ? "" : "_2k"), true, false);
     tx.channel = 1;
     tx.anisotropy = 1;
     light[n] = tx;
@@ -619,7 +848,13 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     });
     for (const id of ["capsule_a", "capsule_b"]) {
       const c = gltf.getObjectByName(id);
-      if (c) capsules.push(c);
+      if (c) {
+        capsules.push(c);
+        const l = new THREE.PointLight("#ffd9a0", 0, 9, 1.6);
+        l.position.set(0, 1.5, 0);
+        c.add(l);
+        liftGlow.push(l);
+      }
     }
     scene.add(gltf);
     raf = requestAnimationFrame(frame);
@@ -639,10 +874,17 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   new GLTFLoader().setDRACOLoader(draco).load(
     "/tower/tower.glb",
     (g) => {
+      glbShare = 1;
+      shown();
       gltf = g.scene;
       done();
     },
-    undefined,
+    (e) => {
+      if (e.total) {
+        glbShare = e.loaded / e.total;
+        shown();
+      }
+    },
     fail,
   );
 
@@ -653,6 +895,8 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", wake);
+      o.section.removeEventListener("tour:pause", onPause);
+      svg.remove();
       scene.traverse((n) => {
         const m = n as THREE.Mesh;
         if (m.isMesh) m.geometry.dispose();

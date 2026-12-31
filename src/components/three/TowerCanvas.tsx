@@ -6,9 +6,9 @@ import type { TowerStage } from "./towerStage";
 
 /*
   Mounts the tower (three/towerStage.ts) in the first screen. three.js loads on its own after the page.
-  The section gets data-ready once the first frame is drawn (the photograph under it then fades out), or
-  data-no3d when WebGL is missing or the model fails to load (the photograph stays and the section is one
-  screen tall).
+  The section gets data-ready once the first frame is drawn (the still under it then fades out), or
+  data-no3d when the tower is not drawn: no WebGL, the model fails to load, the visitor asks for reduced motion or
+  less data, or the connection is slow. Then the still of the tower stays and the section is one screen tall.
 */
 export default function TowerCanvas({ className }: { className?: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -25,6 +25,9 @@ export default function TowerCanvas({ className }: { className?: string }) {
       stage = undefined;
       section.setAttribute("data-no3d", "");
     };
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (net?.saveData || /(^|-)2g|3g/.test(net?.effectiveType ?? "")) return fail();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fail();
     const probe = document.createElement("canvas");
     if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return fail();
     import("./towerStage").then(({ createTowerStage }) => {
