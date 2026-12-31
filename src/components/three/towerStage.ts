@@ -1,18 +1,20 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 
 /*
-  The tower on the first screen (31 Dec 2026): the G+14 tower modelled by model/tower.py, at dusk with its rooms lit.
-  As the visitor scrolls through the section the camera goes once round it, from every side, and stops at the
-  points the side panels talk about (the floors, the elevation, the capsule lifts, the land). The two glass lift
-  cars ride up and down the front. Light is worked out here in the browser (no bake): a low warm sun, a dusk sky,
-  a soft room reflection for the glass, and a light glow on the lit windows where the device can afford it.
+  The tower on the first screen (31 Dec 2026, made to look real the same day): the G+14 tower, its plot and the town
+  round it, modelled by model/tower.py, on a clear morning (31 Dec 2026, was dusk). The morning light on the tower, the plot and the cars was worked out in Blender
+  (model/towerbake.py) and comes in as pictures, so walls carry sun, soft shade and contact shadows. Behind every
+  window pane the page draws a room in depth (walls, floor, ceiling, a sofa, curtains) in daylight, a few with a lamp
+  still on, with the bright sky reflected on the glass. Trees sway; the two glass lift cars ride the front.
+  As the visitor scrolls the camera goes once round the tower and stops where the side panels talk; it stays level,
+  so the walls stand straight, and shifts the picture instead of tilting (only the last, high view looks down).
 */
 
 export type TowerStage = { dispose(): void };
@@ -27,17 +29,18 @@ type Options = {
 
 /* where the camera is at each point of the scroll: [scroll 0..1, angle round (0 = the front), distance, height, looking at height] */
 const KEYS: [number, number, number, number, number][] = [
-  [0.0, -0.62, 104, 15, 25],
-  [0.22, -0.22, 108, 30, 29],
-  [0.41, 0.78, 66, 54, 36],
-  [0.59, 2.3, 84, 26, 28],
-  [0.7, 4.1, 86, 30, 28],
-  [0.8, 5.95, 74, 16, 24],
-  [1.0, 6.95, 140, 104, 6],
+  [0.0, -0.55, 150, 8, 27],
+  [0.22, -0.2, 152, 16, 28],
+  [0.41, 0.72, 96, 44, 37],
+  [0.59, 2.3, 132, 14, 27],
+  [0.7, 4.1, 132, 18, 27],
+  [0.8, 5.95, 112, 6, 17],
+  [1.0, 6.95, 195, 130, 5],
 ];
 /* where each side panel starts, as a share of the scroll (the first stretch is the tagline) */
 export const STEPS = [0, 0.14, 0.32, 0.5, 0.68, 0.86];
-const TOP = 49; // the roof, as model/tower.py builds it
+const TOP = 49.1; // the roof, as model/tower.py builds it
+const FOV = 30;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -49,114 +52,262 @@ function camAt(p: number) {
   return [1, 2, 3, 4].map((k) => a[k] + (b[k] - a[k]) * t);
 }
 
-const SKY_VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+/* the morning sky, shared by the sky dome and the reflections in the window glass */
+const SKY_FN = `
+  uniform vec3 zenith, mid, horizon, ground, sunDir;
+  vec3 skyCol(vec3 d){
+    float h = d.y;
+    vec3 c = h > 0.0 ? mix(horizon, mid, smoothstep(0.0, 0.2, h)) : mix(horizon, ground, smoothstep(0.0, 0.05, -h));
+    c = h > 0.2 ? mix(mid, zenith, smoothstep(0.2, 0.75, h)) : c;
+    float s = max(dot(d, sunDir), 0.0);
+    c += vec3(1.0, 0.92, 0.8) * (pow(s, 6.0) * 0.3 + pow(s, 300.0) * 3.0);
+    return c;
+  }
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }`;
+
+const SKY_VERT = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`;
 const SKY_FRAG = `
   varying vec3 vDir;
-  uniform vec3 zenith, mid, horizon, ground, sunDir;
+  uniform float time;
+  ${SKY_FN}
   void main(){
-    float h = vDir.y;
-    vec3 c = h > 0.0 ? mix(horizon, mid, smoothstep(0.0, 0.18, h)) : mix(horizon, ground, smoothstep(0.0, 0.06, -h));
-    c = h > 0.18 ? mix(mid, zenith, smoothstep(0.18, 0.7, h)) : c;
-    float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-    c += vec3(1.0, 0.62, 0.36) * pow(s, 8.0) * 0.35 * (1.0 - smoothstep(0.0, 0.4, h));
+    vec3 d = normalize(vDir);
+    vec3 c = skyCol(d);
+    float h = d.y;
+    if (h > 0.0) {
+      /* a few soft morning clouds, brighter on the sun's side, drifting */
+      vec2 q = d.xz / (h + 0.08) * vec2(0.7, 1.3) + vec2(time * 0.006, 0.0);
+      float k = smoothstep(0.55, 0.82, fbm(q)) * smoothstep(0.02, 0.12, h) * (1.0 - smoothstep(0.5, 0.9, h));
+      float s = max(dot(d, sunDir), 0.0);
+      vec3 cloud = mix(vec3(0.72, 0.76, 0.84), vec3(1.05, 1.0, 0.94), pow(s, 2.0) * 0.8 + 0.2 * fbm(q * 2.3));
+      c = mix(c, cloud, k * 0.8);
+    }
     gl_FragColor = vec4(c, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }`;
+
+/* a window pane: a room in depth behind the glass (interior mapping), lit or dark, with curtains and the sky on the glass */
+const PANE_VERT = `
+  attribute vec2 uv1;
+  attribute vec4 color;
+  varying vec2 vUv; varying vec2 vSize; varying vec4 vData; varying vec3 vWorld; varying vec3 vN;
+  #include <fog_pars_vertex>
+  void main(){
+    vUv = uv; vSize = uv1; vData = color;
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vWorld = w.xyz;
+    vN = normalize(mat3(modelMatrix) * normal);
+    vec4 mvPosition = viewMatrix * w;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }`;
+const PANE_FRAG = `
+  varying vec2 vUv; varying vec2 vSize; varying vec4 vData; varying vec3 vWorld; varying vec3 vN;
+  uniform float time;
+  ${SKY_FN}
+  #include <fog_pars_fragment>
+  float h1(float n){ return fract(sin(n * 91.7) * 43758.5453); }
+  float box(vec2 p, vec2 a, vec2 b){ return step(a.x, p.x) * step(p.x, b.x) * step(a.y, p.y) * step(p.y, b.y); }
+  void main(){
+    vec3 n = normalize(vN);
+    vec3 up = vec3(0.0, 1.0, 0.0);
+    vec3 U = normalize(cross(up, n));
+    vec3 Vw = normalize(vWorld - cameraPosition);
+    vec3 v = vec3(dot(Vw, U), dot(Vw, up), min(dot(Vw, n), -0.002));
+    float W = vSize.x, H = 1.0 - vSize.y;     // the model file stores every second coordinate as 1 - v
+    float seed = vData.x, litv = vData.y, curtain = vData.z, kind = vData.w;
+    bool lobby = kind > 0.6, door = kind > 0.35 && !lobby, small = kind < 0.1;
+    vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+    vec2 p = uv * vec2(W, H);
+
+    /* what the room's lamp is like */
+    float on = step(0.01, litv);
+    float tone = clamp((litv - 0.25) / 0.75, 0.0, 1.0);
+    vec3 lamp = tone < 0.3 ? vec3(1.0, 0.6, 0.3) : tone < 0.6 ? vec3(1.0, 0.78, 0.55) : tone < 0.9 ? vec3(0.82, 0.88, 1.0) : vec3(0.7, 0.55, 0.4);
+    if (lobby) lamp = vec3(1.0, 0.8, 0.6);
+    /* by day only a few rooms still have a lamp on */
+    lamp *= on * (lobby ? 1.0 : step(h1(seed * 5.7), 0.14)) * (0.75 + 0.5 * h1(seed * 3.3));
+    vec3 day = vec3(0.17, 0.175, 0.18);
+
+    vec3 col;
+    if (small) {
+      /* frosted bathroom glass */
+      col = lamp * (0.35 + 0.15 * uv.y) + day * (0.7 + 0.2 * uv.y);
+    } else {
+      float floorY = (door || lobby) ? -0.02 : -0.88;
+      float ceilY = H + (lobby ? 0.2 : door ? 0.35 : 0.42);
+      float D = lobby ? 6.5 : 3.4 + h1(seed * 7.0) * 1.6;
+      float x0 = -0.5 - h1(seed * 3.0) * 1.2, x1 = W + 0.5 + h1(seed * 5.0) * 1.2;
+      vec3 o = vec3(p, 0.0);
+      vec3 sv = vec3(abs(v.x) < 1e-4 ? 1e-4 : v.x, abs(v.y) < 1e-4 ? 1e-4 : v.y, v.z);
+      float tx = ((sv.x > 0.0 ? x1 : x0) - o.x) / sv.x;
+      float ty = ((sv.y > 0.0 ? ceilY : floorY) - o.y) / sv.y;
+      float tz = (-D - o.z) / sv.z;
+      float t = min(tx, min(ty, tz));
+      vec3 hp = o + v * t;
+      vec3 nrm; vec3 alb;
+      vec3 wall = mix(vec3(0.5, 0.45, 0.38), vec3(0.62, 0.6, 0.55), h1(seed * 11.0));
+      if (lobby) wall = vec3(0.32, 0.22, 0.15);
+      if (t == tz) {
+        nrm = vec3(0.0, 0.0, 1.0); alb = wall;
+        float sx0 = mix(x0, x1, 0.18 + 0.2 * h1(seed * 19.0)), sx1 = sx0 + 2.0 + h1(seed * 23.0);
+        float sofa = box(hp.xy, vec2(sx0, floorY), vec2(sx1, floorY + 0.85));
+        alb = mix(alb, mix(vec3(0.12, 0.1, 0.09), vec3(0.42, 0.36, 0.3), h1(seed * 29.0)), sofa);
+        float art = box(hp.xy, vec2(sx0 + 0.4, floorY + 1.35), vec2(sx1 - 0.4, floorY + 1.95));
+        alb = mix(alb, vec3(h1(seed * 31.0), h1(seed * 37.0), h1(seed * 41.0)) * 0.5 + 0.1, art * step(0.4, h1(seed * 43.0)));
+        if (lobby) alb = mix(alb, vec3(0.75, 0.62, 0.42), box(hp.xy, vec2(W * 0.3, floorY), vec2(W * 0.7, floorY + 1.1)));
+      } else if (t == tx) {
+        nrm = vec3(-sign(sv.x), 0.0, 0.0); alb = wall * 0.92;
+        alb = mix(alb, vec3(0.2, 0.13, 0.08), box(vec2(-hp.z, hp.y), vec2(D - 1.5, floorY), vec2(D - 0.6, floorY + 2.1)));
+      } else if (sv.y < 0.0) {
+        nrm = up;
+        alb = lobby ? vec3(0.55, 0.5, 0.45) : h1(seed * 13.0) > 0.5 ? vec3(0.3, 0.19, 0.11) : vec3(0.55, 0.52, 0.47);
+        alb = mix(alb, vec3(0.25, 0.08, 0.06), box(hp.xz, vec2(mix(x0, x1, 0.3), -D * 0.75), vec2(mix(x0, x1, 0.7), -D * 0.3)) * step(0.5, h1(seed * 47.0)));
+      } else {
+        nrm = -up; alb = vec3(0.72, 0.7, 0.66);
+      }
+      vec3 L = vec3((x0 + x1) * 0.5, ceilY - 0.25, -D * 0.5);
+      vec3 dl = L - hp;
+      float fall = 2.4 / (1.0 + 0.32 * dot(dl, dl));
+      vec3 light = lamp * fall * (0.45 + 0.55 * max(dot(nrm, normalize(dl)), 0.0));
+      light += lamp * 0.12 + day * mix(1.3, 0.3, clamp(-hp.z / D, 0.0, 1.0)) * (nrm.y < -0.5 ? 0.6 : 1.0);
+      if (tone > 0.9 && on > 0.5) light += vec3(0.25, 0.4, 0.9) * (0.5 + 0.5 * sin(time * 6.0 + seed * 40.0) * sin(time * 2.3)) * 0.6;
+      col = alb * light;
+      /* the lamp itself, on the ceiling */
+      if (t == ty && sv.y > 0.0) col += lamp * 5.0 * smoothstep(0.32, 0.18, length(hp.xz - L.xz));
+      col *= mix(1.0, 0.55, clamp(-hp.z / D, 0.0, 1.0));
+      /* curtains just behind the glass */
+      float c = curtain;
+      float cover = c > 0.9 ? 1.0 : step(p.x, c * 0.5 * W) + step(W - c * 0.5 * W, p.x);
+      if (cover > 0.5 && c > 0.01) {
+        vec3 fab = mix(vec3(0.75, 0.68, 0.55), vec3(0.42, 0.32, 0.28), h1(seed * 17.0)) * (0.82 + 0.18 * sin(p.x * 21.0 + seed * 9.0));
+        col = fab * (day * 2.6 + lamp * 0.6);
+      }
+    }
+    /* the glass: a little of the sky reflected, more at a glancing angle */
+    float F = 0.05 + 0.95 * pow(1.0 - max(dot(-Vw, n), 0.0), 5.0);
+    vec3 refl = skyCol(reflect(Vw, n));
+    col = col * (1.0 - F) * 0.9 + refl * F * 1.1;
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }`;
+
+/* film grain and a soft vignette, last of all */
+const GRAIN = {
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
+    float r(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 q = vUv - 0.5;
+      c.rgb *= 1.0 - dot(q, q) * 0.55;
+      c.rgb += (r(vUv * 913.0 + fract(time)) - 0.5) * 0.028;
+      gl_FragColor = c;
+    }`,
+};
+
+const OBJECTS = new Set(["tower", "site", "cars", "windows", "clear", "glow", "trees", "context", "capsule_a", "capsule_b"]);
+const BAKED = new Set(["tower", "site", "cars"]);
+
+/* the look of each material: [picture, colour over it]; plain colours where there is no picture */
+const SURFACE: Record<string, [string | null, string]> = {
+  plaster: ["plaster", "#ffffff"], band: ["plaster", "#e2ddd5"], soffit: ["plaster", "#ece7df"], inner: ["plaster", "#cbc3b8"], tank: ["plaster", "#bdb7ae"],
+  stone: ["stone", "#ffffff"], roof: ["roof", "#ffffff"], paver: ["paver", "#ffffff"], asphalt: ["asphalt", "#ffffff"], lawn: ["lawn", "#ffffff"],
+  scrub: ["scrub", "#d8d2b8"], solar: ["solar", "#ffffff"],
+  pvc: [null, "#9c9b96"], ac: [null, "#d2d2ce"], grille: [null, "#1c1c1c"], black: [null, "#0b0b0b"], soil: [null, "#33261b"], kerb: [null, "#a6a49e"],
+  paint: [null, "#dcdcd6"], paint_y: [null, "#d9ae2a"], red: [null, "#8c1410"], wood: [null, "#5a3a22"], pot: [null, "#7a4228"],
+  cloth_a: [null, "#b03228"], cloth_b: [null, "#2c5290"], cloth_c: [null, "#dcd2a8"], cloth_d: [null, "#3a7a52"],
+  car_white: [null, "#d8d8d4"], car_silver: [null, "#9a9c9e"], car_grey: [null, "#4a4c4e"], car_black: [null, "#0c0c0c"], car_red: [null, "#6e0d10"], car_blue: [null, "#142446"],
+  car_glass: [null, "#08090b"], tyre: [null, "#0a0a0a"], tail: [null, "#7a0a08"], head: [null, "#dcdcd6"],
+};
+const METAL: Record<string, [string, number, number]> = {
+  alu: ["#2a2826", 0.6, 0.4], bronze: ["#b08d5e", 0.85, 0.32], steel: ["#a6a8aa", 0.8, 0.38], door: ["#8a8c8e", 0.8, 0.28],
+};
+/* by day the lamps are off: their glass reads pale; only the lift cars and the light line keep a soft glow */
+const GLOW: Record<string, [number, number, number, number]> = {
+  glow: [1.0, 0.82, 0.62, 0.9], strip: [1.0, 0.9, 0.75, 0.75], lamp: [0.86, 0.84, 0.8, 0.55], cool: [0.86, 0.88, 0.9, 0.5],
+};
 
 export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   const wide = () => host.clientWidth / Math.max(1, host.clientHeight);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: !o.roomy, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, o.roomy ? 1.75 : 1.4));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMappingExposure = 1.12;
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const fogColor = new THREE.Color("#5e4f4c");
-  scene.fog = new THREE.Fog(fogColor, 160, 560);
+  const haze = new THREE.Color("#cdd3da");
+  scene.fog = new THREE.Fog(haze, 220, 1500);
 
-  const sunDir = new THREE.Vector3(-0.75, 0.32, 0.55).normalize();
+  const sunDir = new THREE.Vector3(-0.55, 0.48, 0.68).normalize(); // the same sun model/towerbake.py lit the walls with
+  const skyUniforms = {
+    zenith: { value: new THREE.Color("#5a90d8") },
+    mid: { value: new THREE.Color("#a6c6ea") },
+    horizon: { value: new THREE.Color("#f0ebe2") },
+    ground: { value: new THREE.Color("#7a7062") },
+    sunDir: { value: sunDir },
+    time: { value: 0 },
+  };
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(900, 32, 16),
-    new THREE.ShaderMaterial({
-      vertexShader: SKY_VERT,
-      fragmentShader: SKY_FRAG,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-      uniforms: {
-        zenith: { value: new THREE.Color("#121724") },
-        mid: { value: new THREE.Color("#3a3646") },
-        horizon: { value: new THREE.Color("#b4866a") },
-        ground: { value: new THREE.Color("#2b2420") },
-        sunDir: { value: sunDir },
-      },
-    }),
+    new THREE.SphereGeometry(3000, 48, 24),
+    new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUniforms }),
   );
+  sky.renderOrder = -1;
   scene.add(sky);
 
-  /* what the glass and bronze reflect: the same dusk sky, plus a soft studio room for a little shine */
+  /* what bronze, steel and glass reflect: the morning sky */
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  room.add(sky.clone());
-  const env = pmrem.fromScene(room, 0.03).texture;
-  scene.environment = env;
-  scene.environmentIntensity = 0.5;
+  const envScene = new THREE.Scene();
+  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, uniforms: skyUniforms })));
+  const env = pmrem.fromScene(envScene, 0.02).texture;
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 48), new THREE.MeshStandardMaterial({ color: "#232319", roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.08;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  scene.add(new THREE.HemisphereLight("#97a3c4", "#3a2e24", 0.7));
-  const sun = new THREE.DirectionalLight("#ffc488", 2.1);
-  sun.position.copy(sunDir).multiplyScalar(120);
-  sun.castShadow = true;
-  const size = o.roomy ? 2048 : 1024;
-  sun.shadow.mapSize.set(size, size);
-  Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 62, bottom: -62, near: 10, far: 300 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.05;
+  /* trees, the town and the lift cars are lit here; the rest carries its light in pictures */
+  scene.add(new THREE.HemisphereLight("#b8cdec", "#6b5d4c", 1.3));
+  const sun = new THREE.DirectionalLight("#fff0dc", 2.6);
+  sun.position.copy(sunDir).multiplyScalar(200);
   scene.add(sun);
-  const fill = new THREE.DirectionalLight("#8193c0", 0.45);
-  fill.position.set(70, 50, -60);
-  scene.add(fill);
 
-  const glow = (r: number, g: number, b: number, k: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b).multiplyScalar(k) });
-  const looks: Record<string, THREE.Material> = {
-    stone: new THREE.MeshStandardMaterial({ color: "#d9d1c4", roughness: 0.72 }),
-    stone_warm: new THREE.MeshStandardMaterial({ color: "#6e6056", roughness: 0.7 }),
-    underside: new THREE.MeshStandardMaterial({ color: "#4a423b", roughness: 0.8 }),
-    glass: new THREE.MeshStandardMaterial({ color: "#3a4654", metalness: 0.7, roughness: 0.12, envMapIntensity: 2.6 }),
-    lit: glow(1.0, 0.56, 0.26, 0.95),
-    rail_glass: new THREE.MeshStandardMaterial({ color: "#d3e2e6", metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
-    bronze: new THREE.MeshStandardMaterial({ color: "#b89463", metalness: 1, roughness: 0.32, envMapIntensity: 1.6 }),
-    strip: glow(1.0, 0.8, 0.55, 1.8),
-    lamp: glow(1.0, 0.78, 0.5, 1.6),
-    lawn: new THREE.MeshStandardMaterial({ color: "#2e3b1e", roughness: 1 }),
-    paving: new THREE.MeshStandardMaterial({ color: "#8f877b", roughness: 0.9 }),
-    leaf: new THREE.MeshStandardMaterial({ color: "#26361b", roughness: 0.9, flatShading: true }),
-    leaf_b: new THREE.MeshStandardMaterial({ color: "#36461e", roughness: 0.9, flatShading: true }),
-    trunk: new THREE.MeshStandardMaterial({ color: "#3a2c22", roughness: 0.9 }),
-    hedge: new THREE.MeshStandardMaterial({ color: "#22301a", roughness: 0.9 }),
-  };
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.8, 5000);
   let composer: EffectComposer | undefined;
+  let grain: ShaderPass | undefined;
   if (o.roomy) {
-    composer = new EffectComposer(renderer);
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.5, 0.95));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.5, 0.97));
     composer.addPass(new OutputPass());
+    grain = new ShaderPass(GRAIN);
+    composer.addPass(grain);
   }
 
   const capsules: THREE.Object3D[] = [];
+  const timed: { value: number }[] = [skyUniforms.time];
+  const owned: { dispose(): void }[] = [];
   let ready = false;
   let alive = true;
   let raf = 0;
   let onScreen = true;
+
+  /* the camera stays level; a vertical lens shift puts the point it looks at where it belongs in the frame */
+  let shiftX = 0;
+  const frameCam = (pitch: number, height: number) => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    const tilt = THREE.MathUtils.clamp((height - 50) / 45, 0.12, 1); // views near the ground keep 12% of the tilt; the high view keeps all of it
+    camera.rotation.x = pitch * tilt;
+    const rest = pitch - camera.rotation.x;
+    const shiftY = (Math.tan(-rest) / Math.tan(THREE.MathUtils.degToRad(FOV / 2))) * (h / 2);
+    camera.setViewOffset(w, h, shiftX, shiftY, w, h);
+  };
 
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight;
@@ -165,8 +316,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     composer?.setSize(w, h);
     camera.aspect = w / h;
     /* on a wide screen the tower stands right of centre, leaving the left for the words */
-    if (w / h > 1.1) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
-    else camera.clearViewOffset();
+    shiftX = w / h > 1.1 ? -w * 0.17 : 0;
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
@@ -191,7 +341,6 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   };
 
   const cur = camAt(progress());
-  const target = new THREE.Vector3();
   let last = performance.now();
   const start = last;
 
@@ -201,6 +350,8 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const t = (now - start) / 1000;
+    for (const u of timed) u.value = o.reduceMotion ? 0 : t;
+    if (grain) grain.uniforms.time.value = t;
     const p = progress();
     mark(p);
     const want = camAt(p);
@@ -210,9 +361,11 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
     const sway = o.reduceMotion ? 0 : Math.sin(t * 0.12) * 0.025;
     const fit = wide() < 0.8 ? 1.55 : wide() < 1.2 ? 1.22 : 1;
     const [ang, dist, hgt, ty] = cur;
-    camera.position.set(Math.sin(ang + sway) * dist * fit, hgt * (fit > 1 ? 1.08 : 1), Math.cos(ang + sway) * dist * fit);
-    target.set(0, ty, 0);
-    camera.lookAt(target);
+    const a = ang + sway, d = dist * fit, y = Math.max(1.7, hgt);
+    camera.position.set(Math.sin(a) * d, y, Math.cos(a) * d);
+    camera.rotation.set(0, a, 0, "YXZ");
+    frameCam(Math.atan2(ty - y, d), y);
+    camera.updateMatrixWorld();
 
     /* the lift cars: up, wait, down, wait; the two out of step */
     capsules.forEach((c, i) => {
@@ -220,7 +373,7 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
       const ph = ((t / 26 + i * 0.5) % 1) * 2;
       const leg = ph < 1 ? ph : 2 - ph;
       const e = smooth(Math.min(1, Math.max(0, (leg - 0.08) / 0.84)));
-      c.position.y = 0.45 + e * (TOP + 1.2);
+      c.position.y = 0.45 + e * (TOP + 0.8);
     });
 
     if (composer) composer.render();
@@ -245,30 +398,183 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
   io.observe(o.section);
   document.addEventListener("visibilitychange", wake);
 
+  /* ---------- loading: the model, its pictures and the light's strength ---------- */
+  const manager = new THREE.LoadingManager();
+  const loader = new THREE.TextureLoader(manager);
+  const pics: Record<string, THREE.Texture> = {};
+  const pic = (name: string, srgb = true, repeat = true) => {
+    if (pics[name]) return pics[name];
+    const tx = loader.load(`/tower/${name}.webp`);
+    tx.flipY = false;
+    tx.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    if (repeat) tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    owned.push(tx);
+    return (pics[name] = tx);
+  };
+  const light: Record<string, THREE.Texture> = {};
+  for (const n of BAKED) {
+    const tx = pic("light_" + n, true, false);
+    tx.channel = 1;
+    tx.anisotropy = 1;
+    light[n] = tx;
+  }
+  /* every picture starts loading at once, so the tower appears whole */
+  for (const n of ["plaster", "stone", "roof", "paver", "asphalt", "lawn", "scrub", "solar", "city"]) pic(n);
+  pic("twigs", true, false);
+  pic("frond", true, false);
+  let scales: Record<string, number> = { tower: 1, site: 1, cars: 1 };
+  let gltf: THREE.Group | undefined;
+  let failed = false;
+  const fail = () => {
+    if (!failed && alive) {
+      failed = true;
+      o.onFail();
+    }
+  };
+  manager.onError = fail;
+
+  const mats = new Map<string, THREE.Material>();
+  const made = (key: string, f: () => THREE.Material) => {
+    let m = mats.get(key);
+    if (!m) {
+      m = f();
+      mats.set(key, m);
+      owned.push(m);
+    }
+    return m;
+  };
+
+  /* a tree's leaves: the leaf picture, shaded deeper inside the crown, some flowering, swaying in the wind */
+  const leafy = (map: THREE.Texture, tint: string) => {
+    const m = new THREE.MeshLambertMaterial({ map, color: tint, alphaTest: 0.45, side: THREE.DoubleSide, alphaToCoverage: !!composer });
+    const time = { value: 0 };
+    timed.push(time);
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uTime = time;
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute vec4 color;\nuniform float uTime;\nvarying vec2 vLeaf;")
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+          vLeaf = color.rg;
+          float sw = color.b * color.b;
+          transformed.x += sin(uTime * 1.3 + position.x * 0.31 + position.z * 0.17) * 0.09 * sw;
+          transformed.z += cos(uTime * 1.05 + position.z * 0.27 + position.x * 0.11) * 0.07 * sw;`,
+        );
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec2 vLeaf;")
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.2, 0.06) * lum * 3.2, step(0.5, vLeaf.y)) * (0.35 + 0.65 * vLeaf.x);`,
+        );
+    };
+    return m;
+  };
+
+  const paneMat = () =>
+    new THREE.ShaderMaterial({
+      vertexShader: PANE_VERT,
+      fragmentShader: PANE_FRAG,
+      fog: true,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),
+    });
+
+  const lookFor = (obj: string, name: string): THREE.Material => {
+    if (name === "pane") {
+      return made("pane", () => {
+        const m = paneMat();
+        Object.assign(m.uniforms, skyUniforms, { time: skyUniforms.time });
+        return m;
+      });
+    }
+    if (GLOW[name]) {
+      const [r, g, b, k] = GLOW[name];
+      return made("glow:" + name, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b).multiplyScalar(k), fog: true }));
+    }
+    if (name === "rail_glass" || name === "cap_glass") {
+      return made(name, () => new THREE.MeshStandardMaterial({ color: "#cfe0e2", metalness: 0.2, roughness: 0.05, envMap: env, envMapIntensity: 1.4, transparent: true, opacity: name === "cap_glass" ? 0.28 : 0.2, depthWrite: false }));
+    }
+    const lm = BAKED.has(obj) ? light[obj] : null;
+    if (METAL[name]) {
+      const [c, metal, rough] = METAL[name];
+      return made(obj + ":" + name, () => new THREE.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough, envMap: env, envMapIntensity: 1.5, lightMap: lm, lightMapIntensity: lm ? scales[obj] * Math.PI : 1 }));
+    }
+    if (obj === "trees") {
+      if (name === "leaf") return made("leaf", () => leafy(pic("twigs", true, false), "#8fc07a"));
+      if (name === "frond") return made("frond", () => leafy(pic("frond", true, false), "#9cc684"));
+      if (name === "flower") return made("flower", () => new THREE.MeshLambertMaterial({ color: "#c8401c" }));
+      return made("bark:" + name, () => new THREE.MeshLambertMaterial({ color: name === "palmbark" ? "#6a5a48" : "#3e3026" }));
+    }
+    if (obj === "context") {
+      if (name === "city") return made("city", () => new THREE.MeshLambertMaterial({ map: pic("city"), color: "#bdb4aa", emissive: "#000000" }));
+      if (name === "hill") return made("hill", () => new THREE.MeshBasicMaterial({ color: "#a3afbd", fog: false }));
+      if (name === "farland") return made("farland", () => new THREE.MeshLambertMaterial({ map: pic("scrub"), color: "#a09a7c" }));
+      if (name === "leaf") return made("cleaf", () => new THREE.MeshLambertMaterial({ color: "#233019", flatShading: true }));
+      if (name === "bark") return made("cbark", () => new THREE.MeshLambertMaterial({ color: "#3e3026" }));
+      return made("c:" + name, () => new THREE.MeshLambertMaterial({ color: "#6c665e" }));
+    }
+    const [p, c] = SURFACE[name] ?? [null, "#8a8580"];
+    if (!lm) return made("lit:" + name, () => new THREE.MeshLambertMaterial({ map: p ? pic(p) : null, color: c }));
+    return made(obj + ":" + name, () => new THREE.MeshBasicMaterial({ map: p ? pic(p) : null, color: c, lightMap: lm, lightMapIntensity: scales[obj] * Math.PI }));
+  };
+
+  const owner = (n: THREE.Object3D) => {
+    for (let a: THREE.Object3D | null = n; a; a = a.parent) if (OBJECTS.has(a.name)) return a.name;
+    return "";
+  };
+
+  const finish = () => {
+    if (!alive || failed || !gltf) return;
+    gltf.traverse((n) => {
+      const m = n as THREE.Mesh;
+      if (!m.isMesh) return;
+      const obj = owner(m);
+      /* the model file carries a plain white colour set first; the leaves' and panes' own numbers are the second */
+      const own = m.geometry.getAttribute("color_1");
+      if (own) {
+        m.geometry.setAttribute("color", own);
+        m.geometry.deleteAttribute("color_1");
+      }
+      const name = (m.material as THREE.Material).name;
+      /* only the one tower: the town's buildings are left out (asked for 31 Dec 2026) */
+      if (obj === "context" && (name === "city" || name === "cityroof")) {
+        m.visible = false;
+        return;
+      }
+      (m.material as THREE.Material).dispose();
+      m.material = lookFor(obj, name);
+      if (name === "rail_glass" || name === "cap_glass") m.renderOrder = 2;
+    });
+    for (const id of ["capsule_a", "capsule_b"]) {
+      const c = gltf.getObjectByName(id);
+      if (c) capsules.push(c);
+    }
+    scene.add(gltf);
+    raf = requestAnimationFrame(frame);
+  };
+
+  let pending = 3;
+  const done = () => --pending === 0 && finish();
+  manager.onLoad = done;
+  fetch("/tower/light.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((j) => {
+      scales = j;
+      done();
+    })
+    .catch(fail);
   const draco = new DRACOLoader().setDecoderPath("/draco/");
   new GLTFLoader().setDRACOLoader(draco).load(
     "/tower/tower.glb",
-    (gltf) => {
-      if (!alive) return;
-      gltf.scene.traverse((n) => {
-        const m = n as THREE.Mesh;
-        if (!m.isMesh) return;
-        const name = (m.material as THREE.Material).name;
-        const look = looks[name];
-        if (look) m.material = look;
-        const solid = !["lit", "strip", "lamp", "rail_glass", "lawn", "paving"].includes(name);
-        m.castShadow = solid;
-        m.receiveShadow = name !== "lit" && name !== "strip" && name !== "lamp";
-      });
-      for (const id of ["capsule_a", "capsule_b"]) {
-        const c = gltf.scene.getObjectByName(id);
-        if (c) capsules.push(c);
-      }
-      scene.add(gltf.scene);
-      raf = requestAnimationFrame(frame);
+    (g) => {
+      gltf = g.scene;
+      done();
     },
     undefined,
-    () => alive && o.onFail(),
+    fail,
   );
 
   return {
@@ -282,7 +588,8 @@ export function createTowerStage(host: HTMLElement, o: Options): TowerStage {
         const m = n as THREE.Mesh;
         if (m.isMesh) m.geometry.dispose();
       });
-      Object.values(looks).forEach((m) => m.dispose());
+      sky.material.dispose();
+      owned.forEach((x) => x.dispose());
       env.dispose();
       pmrem.dispose();
       draco.dispose();
