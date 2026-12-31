@@ -132,9 +132,10 @@ export default function Opening() {
     */
     const done = { fonts: false, photo: false, page: false };
     void document.fonts?.ready.then(() => (done.fonts = true));
+    /* the first view's picture: whichever of its pictures this screen actually shows (the others never download) */
     const photo = () => {
-      const img = document.querySelector<HTMLImageElement>("#top img");
-      return !img || (img.complete && img.naturalWidth > 0);
+      const shown = Array.from(document.querySelectorAll<HTMLImageElement>("#top img")).filter((i) => i.getClientRects().length > 0);
+      return shown.length === 0 || shown.some((i) => i.complete && i.naturalWidth > 0);
     };
     const page = () => document.readyState === "complete";
     const own = () =>
