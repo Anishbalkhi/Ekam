@@ -12,7 +12,8 @@
 */
 export const TRACK = "/audio/opening.mp3";
 const VOLUME = 0.4; // never loud: the music sits under the page
-const KEY_SOUND = "ekam:sound";
+/* a new name (31 Dec 2026): sound is on by default for everyone again, so a sound-off choice saved under the old name ("ekam:sound") no longer counts */
+const KEY_SOUND = "ekam:sound-v2";
 const KEY_SEEN = "ekam:entered";
 
 let checked: Promise<boolean> | null = null;

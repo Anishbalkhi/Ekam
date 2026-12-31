@@ -119,7 +119,6 @@ export default function Landing({ id }: { id: string }) {
         <p className={styles.cue} aria-hidden="true">
           Scroll to fly round
         </p>
-        <p className={styles.note}>Illustration. Not the final design.</p>
       </div>
     </section>
   );
