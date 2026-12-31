@@ -12,7 +12,8 @@ import styles from "./Landing.module.css";
 */
 const SAY = ["Welcome", "Featured development: Vihighar", "Floors: G+14", "Distinctive architectural elevation", "Innovative capsule lifts", "Land: 1.5 acres"];
 
-export default function TourControls() {
+/* film: the hero shows the scroll-driven film (TowerFilm) instead of the 3D tower, so there is nothing to pause or drag */
+export default function TourControls({ film = false }: { film?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -108,16 +109,20 @@ export default function TourControls() {
           </button>
         ))}
       </nav>
-      <button type="button" className={styles.pause} onClick={toggle} aria-pressed={paused}>
-        <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
-        <span className={styles.pauseText}>{paused ? "Play" : "Pause"}</span>
-      </button>
+      {!film && (
+        <button type="button" className={styles.pause} onClick={toggle} aria-pressed={paused}>
+          <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
+          <span className={styles.pauseText}>{paused ? "Play" : "Pause"}</span>
+        </button>
+      )}
       <button type="button" className={styles.skip} onClick={skip}>
         Skip the tour <span aria-hidden="true">↓</span>
       </button>
-      <p className={styles.hint} aria-hidden="true">
-        Drag to look around · double-click to zoom
-      </p>
+      {!film && (
+        <p className={styles.hint} aria-hidden="true">
+          Drag to look around · double-click to zoom
+        </p>
+      )}
       <p className={styles.reader} aria-live="polite">
         {step > 0 ? `Tour stop ${step + 1} of ${STOPS.length}: ${SAY[step]}` : ""}
       </p>

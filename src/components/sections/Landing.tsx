@@ -1,19 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND, PROJECTS } from "@/content/site";
-import TowerCanvas from "@/components/three/TowerCanvas";
 import TourControls from "./TourControls";
+import TowerFilm from "./TowerFilm";
 import styles from "./Landing.module.css";
 
 /*
-  The first view. Since 31 Dec 2026 a 3D G+14 tower (three/towerStage.ts, modelled by model/tower.py) stands
-  behind the tagline, as the client asked in the 30 Dec meeting: a building seen from every angle with its
-  details beside it, in place of the old bungalow walk-through. The section is several screens tall; its
-  inner stage stays put while the camera goes round the tower and the panels below change, one per stop.
-  The facts are Vihighar's, from the deck (content/site.ts); the building itself is an illustration, and says so.
-  A still of the same tower (rendered from the 3D scene) shows until the tower is drawn. When 3D is not used (no
-  WebGL, a slow connection or data saver, or reduced motion) a photo-like illustration of it shows instead (made
-  from that still with Higgsfield, 31 Dec 2026; loaded only then), and the panels show as a plain row.
+  The first view: a G+14 tower behind the tagline, as the client asked in the 30 Dec meeting (a building seen from
+  every angle with its details beside it). Since 31 Dec 2026 (late) it is a drone film of the tower (TowerFilm,
+  made with Higgsfield from the site's illustrations) in place of the 3D scene (three/TowerCanvas, kept unused).
+  The section is several screens tall; its inner stage stays put while scrolling moves the film on and the panels
+  below change, one per stop. The facts are Vihighar's, from the deck (content/site.ts); the building itself is an
+  illustration, and says so. The film's first frame shows until the film has loaded. When the film is not used
+  (a slow connection or data saver, or reduced motion) a photo-like illustration shows instead (loaded only
+  then), and the panels show as a plain row.
 */
 const V = PROJECTS.find((p) => p.slug === "vihighar")!;
 const fact = (label: string) => V.facts.find((f) => f.label === label)?.value ?? "";
@@ -25,17 +25,17 @@ export default function Landing({ id }: { id: string }) {
         <div className={styles.photo}>
           <Image
             className={styles.wideStill}
-            src="/photos/tower-still.webp"
+            src="/tower/film-wide.webp"
             alt="Illustration of Vihighar, a G+14 residential tower with balconies and a lift frame, among trees on a clear morning."
             fill
             priority
             sizes="100vw"
           />
-          <Image className={styles.tallStill} src="/photos/tower-still-tall.webp" alt="" fill priority sizes="100vw" />
+          <Image className={styles.tallStill} src="/tower/film-tall.webp" alt="" fill priority sizes="100vw" />
           <Image className={styles.realWide} src="/photos/tower-real.webp" alt="" fill sizes="100vw" />
           <Image className={styles.realTall} src="/photos/tower-real-tall.webp" alt="" fill sizes="100vw" />
         </div>
-        <TowerCanvas className={styles.tower} />
+        <TowerFilm className={styles.tower} wide="/tower/film-wide.mp4" tall="/tower/film-tall.mp4" />
         <span className={styles.loading} aria-hidden="true" />
         <div className={styles.shade} aria-hidden="true" />
 
@@ -91,17 +91,17 @@ export default function Landing({ id }: { id: string }) {
           <li data-i="3">
             <p className="eyebrow">Elevation</p>
             <h2>{V.highlights[1]}</h2>
-            <p>Go round to see the tower from every side.</p>
+            <p>Rise round the tower to see it from every side.</p>
           </li>
           <li data-i="4">
             <p className="eyebrow">Lifts</p>
             <h2>{V.highlights[2]}</h2>
-            <p>Shown here riding up the front of the tower.</p>
+            <p>Glass capsules in the lift frame at the front of the tower.</p>
           </li>
           <li data-i="5">
             <p className="eyebrow">Land</p>
             <h2>{fact("Land")}</h2>
-            <p>The plot the tower stands on, outlined.</p>
+            <p>The walled plot the tower stands on, seen from above.</p>
             <div className={styles.moreRow}>
               <Link className={styles.more} href={`/projects/${V.slug}`}>
                 Explore {V.name} <span aria-hidden="true">→</span>
@@ -113,9 +113,9 @@ export default function Landing({ id }: { id: string }) {
           </li>
         </ul>
 
-        <TourControls />
+        <TourControls film />
         <p className={styles.cue} aria-hidden="true">
-          Scroll to go round
+          Scroll to fly round
         </p>
         <p className={styles.note}>Illustration. Not the final design.</p>
       </div>
