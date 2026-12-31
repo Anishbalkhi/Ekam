@@ -94,21 +94,23 @@ export default function TourControls({ film = false }: { film?: boolean }) {
 
   return (
     <div ref={root} className={styles.controls}>
-      <nav className={styles.stops} aria-label="Tour of the tower">
-        {STOPS.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            data-stop={i}
-            aria-current={step === i ? "step" : undefined}
-            onClick={() => go(i)}
-            onKeyDown={(e) => keys(e, i)}
-          >
-            <span className={styles.stopName}>{name}</span>
-            <span className={styles.dot} aria-hidden="true" />
-          </button>
-        ))}
-      </nav>
+      {!film && (
+        <nav className={styles.stops} aria-label="Tour of the tower">
+          {STOPS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              data-stop={i}
+              aria-current={step === i ? "step" : undefined}
+              onClick={() => go(i)}
+              onKeyDown={(e) => keys(e, i)}
+            >
+              <span className={styles.stopName}>{name}</span>
+              <span className={styles.dot} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
+      )}
       {!film && (
         <button type="button" className={styles.pause} onClick={toggle} aria-pressed={paused}>
           <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>

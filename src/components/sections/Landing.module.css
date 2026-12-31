@@ -671,7 +671,7 @@
 }
 
 /* the hero film (TowerFilm), in place of the 3D canvas */
-.tower video {
+video.tower {
   display: block;
   width: 100%;
   height: 100%;
