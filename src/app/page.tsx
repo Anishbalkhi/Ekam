@@ -4,6 +4,7 @@ import Feeling from "@/components/v2/Feeling";
 import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
 import Landmark from "@/components/v2/Landmark";
+import Legacy from "@/components/v2/Legacy";
 import TopBar from "@/components/v2/TopBar";
 import Values from "@/components/v2/Values";
 import s from "./home.module.css";
@@ -25,6 +26,7 @@ export default function Home() {
       <Feeling id="feeling" />
       <Landmark id="vihighar" />
       <Developments id="developments" />
+      <Legacy id="legacy" />
       <Reveal />
     </main>
   );

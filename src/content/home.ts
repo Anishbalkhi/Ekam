@@ -123,3 +123,12 @@ export const DEVELOPMENTS = {
     alt: p.photos[0].alt,
   })),
 };
+
+/* The legacy quote: the deck's tagline, split into its two lines, over a house at dusk. */
+export const LEGACY = {
+  mark: BRAND.mark,
+  lines: ["Building Landmarks.", "Creating Legacies."],
+  credit: BRAND.full,
+  venture: BRAND.venture,
+  image: "/photos/about-dusk.webp",
+};
