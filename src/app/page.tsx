@@ -1,3 +1,5 @@
+import Reveal from "@/components/Reveal";
+import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
 import TopBar from "@/components/v2/TopBar";
 import s from "./home.module.css";
@@ -14,6 +16,8 @@ export default function Home() {
     <main className={s.page}>
       <TopBar />
       <Hero id="top" />
+      <Founders id="founders" />
+      <Reveal />
     </main>
   );
 }

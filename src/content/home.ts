@@ -1,4 +1,4 @@
-import { BRAND } from "@/content/site";
+import { BRAND, LEADERS } from "@/content/site";
 
 /*
   The new home page's words and pictures (new design, 2 Jan 2027). Every line
@@ -27,4 +27,16 @@ export const HERO = {
   /* the living room the client saw on the Theme 02 page they chose */
   image: "/house/biz-lounge.webp",
   alt: "A calm living room with a wooden ceiling, soft sofas and a wide window onto green hills.",
+};
+
+/* The founders, third on the page: the client asked to show their faces in the 2nd or 3rd section. */
+export const FOUNDERS = {
+  label: "Our leadership",
+  title: "The people behind",
+  gold: "Ekam",
+  /* a draft, drawn only from the two co-founders' own profiles */
+  line: "Two co-founders bringing together development strategy and design sensibility, with one focus: thoughtful projects of lasting value.",
+  venture: BRAND.venture,
+  more: { href: "/about#leadership", label: "Read full profiles" },
+  people: LEADERS,
 };
