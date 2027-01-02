@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Cinzel, Cormorant_Garamond, Inter, Inter_Tight, Karla, Marcellus, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
 
@@ -16,6 +16,9 @@ const fine = Cormorant_Garamond({ variable: "--font-fine", subsets: ["latin"], w
 const clean = Inter({ variable: "--font-clean", subsets: ["latin"] });
 /* The one handwritten word, "signature", on the first view. */
 const script = Mrs_Saint_Delafield({ variable: "--font-script", subsets: ["latin"], weight: "400" });
+/* The new design (2 Jan 2027, client's pick): Marcellus for headings, carved like the logo's lettering; Karla for everything that is read. */
+const head = Marcellus({ variable: "--font-head", subsets: ["latin"], weight: "400" });
+const body = Karla({ variable: "--font-body", subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"] });
 
 /*
   The share picture (opengraph-image.jpg) and the tab icons (icon.png,
@@ -60,7 +63,7 @@ const FONTS_READY = `(function(){var d=document.documentElement,go=function(){d.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     /* suppressHydrationWarning: RESCUE may have marked this element before React got to it */
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${fine.variable} ${clean.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${brand.variable} ${script.variable} ${serif.variable} ${fine.variable} ${clean.variable} ${head.variable} ${body.variable}`}>
       <body>
         {children}
         <Cursor />

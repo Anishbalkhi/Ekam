@@ -163,3 +163,36 @@ html .eyebrow::before {
   height: 1px;
   background: var(--gold);
 }
+
+/* ==========================================================================
+   The new design (2 Jan 2027): Theme 02, pearl and champagne gold, chosen by
+   the client. Headings Marcellus, text Karla, the name EKAM stays Cinzel.
+   Ideas taken from the client's reference (lodhagroup.com): calm light pages,
+   a small label over every heading, image and text side by side; never its
+   layout, fonts, colours or words. Square image corners, no arch shapes.
+   ========================================================================== */
+:root {
+  --pearl: #faf7f1; /* the page */
+  --cream: #efe7da; /* panels and cards */
+  --champagne: #b8976a; /* lines, marks, large fills */
+  --antique: #94743f; /* hover, italic words in large headings */
+  --gold-text: #7a5e30; /* gold for small text on pearl (5.6:1) */
+  --gold-button: #86683a; /* button fill, white text on it (4.9:1) */
+  --charcoal: #2a2520; /* text, the footer */
+  --charcoal-soft: #5b524a; /* quiet text on pearl (7.3:1) */
+  --hairline: rgba(148, 116, 63, 0.32);
+
+  --head: var(--font-head), "Times New Roman", serif;
+  --body: var(--font-body), "Segoe UI", system-ui, sans-serif;
+
+  --t-display: clamp(42px, 5.6vw, 96px);
+  --t-h2: clamp(32px, 3.4vw, 58px);
+  --t-h3: clamp(22px, 1.7vw, 30px);
+  --t-lead: clamp(17px, 1.25vw, 21px);
+  --t-body: 16.5px;
+  --t-small: 13.5px;
+
+  --edge: clamp(20px, 6vw, 120px); /* space at the page's sides */
+  --section: clamp(96px, 11vw, 190px); /* space between sections */
+  --max: 1480px;
+}
