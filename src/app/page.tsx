@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import Feeling from "@/components/v2/Feeling";
 import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
 import TopBar from "@/components/v2/TopBar";
@@ -19,6 +20,7 @@ export default function Home() {
       <Hero id="top" />
       <Founders id="founders" />
       <Values id="values" />
+      <Feeling id="feeling" />
       <Reveal />
     </main>
   );

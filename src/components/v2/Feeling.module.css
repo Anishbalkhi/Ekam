@@ -1,0 +1,119 @@
+.section {
+  padding: var(--section) 0;
+  background: var(--pearl);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.title {
+  margin-top: 26px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(80px, 10vw, 170px);
+  margin-top: clamp(60px, 7vw, 120px);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(36px, 6vw, 110px);
+  align-items: center;
+}
+/* every second row swaps sides */
+.row:nth-child(even) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.row:nth-child(even) .frame {
+  order: 2;
+}
+.row:nth-child(even) .text {
+  justify-self: end;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--cream);
+}
+.drift {
+  position: absolute;
+  inset: -8% 0;
+}
+.img {
+  object-fit: cover;
+  filter: sepia(0.08) saturate(1.02) brightness(1.02);
+}
+/* the slow drift, where the browser can tie an animation to scrolling */
+@supports (animation-timeline: view()) {
+  .drift {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(-6%);
+    }
+    to {
+      transform: translateY(6%);
+    }
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: 460px;
+}
+.num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 500 12px / 1 var(--body);
+  letter-spacing: 0.24em;
+  color: var(--gold-text);
+}
+.num::after {
+  content: "";
+  width: 48px;
+  height: 1px;
+  background: var(--champagne);
+}
+.name {
+  font-size: clamp(30px, 2.8vw, 48px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none !important;
+    inset: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .head {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .row,
+  .row:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .row:nth-child(even) .text {
+    justify-self: start;
+  }
+  .row:nth-child(even) .frame {
+    order: 0;
+  }
+  .text {
+    gap: 16px;
+  }
+}

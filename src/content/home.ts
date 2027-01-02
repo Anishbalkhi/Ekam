@@ -48,3 +48,33 @@ export const VALUES = {
   gold: REASONS.titleAccent,
   items: REASONS.items,
 };
+
+/*
+  The feeling of home: three photos from morning to evening, each beside a short heading and
+  one of Ekam's own lines (the Commitment and About text). The headings are drafts.
+*/
+export const FEELING = {
+  label: "The feeling of home",
+  title: "The space to",
+  gold: "live in",
+  items: [
+    {
+      title: "Something meaningful",
+      text: "We believe that every development is an opportunity to create something meaningful.",
+      image: "/photos/strip-living.webp",
+      alt: "A sunlit living room with a leather sofa, plants and tall windows.",
+    },
+    {
+      title: "Thoughtfully planned",
+      text: "From the first vision to the final structure, we are committed to thoughtful planning, responsible development and uncompromising dedication to quality.",
+      image: "/photos/estate-kitchen.webp",
+      alt: "A calm kitchen in morning light, with a wide window onto a green garden.",
+    },
+    {
+      title: "Lasting value",
+      text: "We strive to create spaces that deliver lasting value and contribute meaningfully to the evolving urban landscape.",
+      image: "/photos/estate-evening.webp",
+      alt: "A modern white villa at dusk, its rooms glowing warm behind tall glass.",
+    },
+  ],
+};
