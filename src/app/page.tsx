@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import Developments from "@/components/v2/Developments";
 import Feeling from "@/components/v2/Feeling";
 import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
@@ -23,6 +24,7 @@ export default function Home() {
       <Values id="values" />
       <Feeling id="feeling" />
       <Landmark id="vihighar" />
+      <Developments id="developments" />
       <Reveal />
     </main>
   );

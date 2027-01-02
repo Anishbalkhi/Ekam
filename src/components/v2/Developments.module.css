@@ -1,0 +1,134 @@
+.section {
+  padding: var(--section) 0;
+  background: var(--pearl);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  padding-bottom: clamp(36px, 4vw, 60px);
+  border-bottom: 1px solid var(--hairline);
+}
+.title {
+  margin-top: 26px;
+}
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 380px;
+}
+
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 44px);
+  margin-top: clamp(48px, 5vw, 80px);
+}
+/* the middle card sits lower */
+.card:nth-child(2) {
+  margin-top: clamp(40px, 6vw, 110px);
+}
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--cream);
+}
+.img {
+  object-fit: cover;
+  transform: scale(1.06);
+  filter: sepia(0.08) saturate(1.02);
+  transition: transform 1.4s var(--ease-move, var(--ease));
+}
+.link:hover .img,
+.link:focus-visible .img {
+  transform: scale(1);
+}
+.tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 10px;
+  background: rgba(250, 247, 241, 0.85);
+  font: 500 10px / 1 var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--charcoal-soft);
+}
+.meta {
+  margin-top: 24px;
+  font: 500 11.5px / 1.4 var(--body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.name {
+  position: relative;
+  display: inline-block;
+  margin-top: 12px;
+  padding-bottom: 8px;
+}
+.name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--champagne);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+}
+.link:hover .name::after,
+.link:focus-visible .name::after {
+  transform: scaleX(1);
+}
+.line {
+  margin-top: 10px;
+}
+.more {
+  display: inline-flex;
+  gap: 10px;
+  margin-top: 18px;
+  font: 500 12px / 1 var(--body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+.more span {
+  transition: transform 0.5s var(--ease);
+}
+.link:hover .more span {
+  transform: translateX(6px);
+}
+.link:focus-visible {
+  outline: 1px solid var(--antique);
+  outline-offset: 8px;
+}
+
+@media (max-width: 900px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+  .card:nth-child(2) {
+    margin-top: 0;
+  }
+  .frame {
+    aspect-ratio: 4 / 3.6;
+  }
+}

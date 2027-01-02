@@ -1,4 +1,4 @@
-import { BRAND, LEADERS, PROJECTS, REASONS } from "@/content/site";
+import { BRAND, LEADERS, PORTFOLIO, PROJECTS, REASONS } from "@/content/site";
 
 /*
   The new home page's words and pictures (new design, 2 Jan 2027). Every line
@@ -101,4 +101,25 @@ export const LANDMARK = {
     { label: "Lifts", title: V.highlights[2], text: "Shown here riding up the front of the tower." },
     { label: "Land", title: fact("Land"), text: "The plot the tower stands on, outlined.", more: true },
   ],
+};
+
+/*
+  Developments: the three projects after Vihighar (which has the 3D section just above), in the deck's words.
+  Their photos are stand-ins until Ekam sends its own, so each card says Illustration.
+*/
+export const DEVELOPMENTS = {
+  label: PORTFOLIO.tag,
+  title: "Our",
+  gold: "developments",
+  line: PORTFOLIO.line,
+  all: { label: "View all developments", href: "/projects" },
+  items: PROJECTS.filter((p) => p.slug !== "vihighar").map((p) => ({
+    name: p.name,
+    kind: p.kind,
+    place: p.place,
+    line: p.line,
+    href: `/projects/${p.slug}`,
+    image: p.photos[0].src,
+    alt: p.photos[0].alt,
+  })),
 };
