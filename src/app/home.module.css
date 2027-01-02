@@ -1,0 +1,6 @@
+.page {
+  min-height: 100vh;
+  background: var(--pearl);
+  color: var(--charcoal);
+  font-family: var(--body);
+}

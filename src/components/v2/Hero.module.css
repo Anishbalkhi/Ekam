@@ -1,0 +1,126 @@
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  min-height: max(100svh, 680px);
+  background: var(--pearl);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 150px clamp(28px, 4vw, 72px) 48px var(--edge);
+}
+.copy {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.title {
+  margin-top: 30px;
+  font-size: clamp(38px, 3.7vw, 66px);
+  line-height: 1.12;
+  max-width: 14ch;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 44px;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+.tagline {
+  font: 400 17px / 1.3 var(--head);
+  color: var(--antique);
+}
+.venture {
+  font: 500 11px / 1.6 var(--body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--charcoal-soft);
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--cream);
+}
+.img {
+  object-fit: cover;
+  filter: sepia(0.08) saturate(1.02) brightness(1.02);
+  animation: settle 2.6s var(--ease) both;
+}
+/* a soft darkening at the top so the white menu reads over the photo */
+.shade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 180px;
+  background: linear-gradient(rgba(20, 16, 12, 0.38), rgba(20, 16, 12, 0));
+  pointer-events: none;
+}
+
+.in {
+  animation: rise 1.2s var(--ease) both;
+  animation-delay: calc(0.25s + var(--i, 0) * 0.16s);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .in,
+  .img {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .photo {
+    order: -1;
+    height: 58svh;
+    min-height: 340px;
+  }
+  .shade {
+    display: none;
+  }
+  .panel {
+    padding: 44px var(--edge) 40px;
+    gap: 48px;
+  }
+  .title {
+    margin-top: 22px;
+    max-width: none;
+  }
+  .actions {
+    margin-top: 32px;
+  }
+  .actions a {
+    flex: 1 1 220px;
+  }
+}
