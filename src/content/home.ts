@@ -1,4 +1,4 @@
-import { BRAND, LEADERS } from "@/content/site";
+import { BRAND, LEADERS, REASONS } from "@/content/site";
 
 /*
   The new home page's words and pictures (new design, 2 Jan 2027). Every line
@@ -39,4 +39,12 @@ export const FOUNDERS = {
   venture: BRAND.venture,
   more: { href: "/about#leadership", label: "Read full profiles" },
   people: LEADERS,
+};
+
+/* Ekam's four values, from the deck: tall photo columns; the one under the pointer opens wider. */
+export const VALUES = {
+  label: REASONS.tag,
+  title: REASONS.title,
+  gold: REASONS.titleAccent,
+  items: REASONS.items,
 };
