@@ -1,4 +1,4 @@
-import { BRAND, LEADERS, PORTFOLIO, PROJECTS, REASONS } from "@/content/site";
+import { BRAND, CONTACT, FOOTPRINT, LEADERS, PORTFOLIO, PROJECTS, REASONS } from "@/content/site";
 
 /*
   The new home page's words and pictures (new design, 2 Jan 2027). Every line
@@ -143,4 +143,17 @@ export const BOOK = {
     { key: "visit", label: "Site visit" },
     { key: "enquiry", label: "Project enquiry" },
   ] as const,
+};
+
+/* The charcoal footer. The year is written in: the page is built ahead of time. */
+export const FOOT = {
+  mark: BRAND.mark,
+  tagline: BRAND.tagline,
+  legal: BRAND.legal,
+  venture: BRAND.venture,
+  year: 2027,
+  explore: MENU,
+  developments: PROJECTS.map((p) => ({ label: p.name, href: `/projects/${p.slug}` })),
+  places: FOOTPRINT.places,
+  contact: CONTACT,
 };

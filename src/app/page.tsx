@@ -1,6 +1,7 @@
 import Reveal from "@/components/Reveal";
 import Developments from "@/components/v2/Developments";
 import Feeling from "@/components/v2/Feeling";
+import Foot from "@/components/v2/Foot";
 import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
 import Landmark from "@/components/v2/Landmark";
@@ -29,6 +30,7 @@ export default function Home() {
       <Developments id="developments" />
       <Legacy id="legacy" />
       <Visit id="contact" />
+      <Foot />
       <Reveal />
     </main>
   );
