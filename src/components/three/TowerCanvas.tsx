@@ -26,7 +26,8 @@ export default function TowerCanvas({ className }: { className?: string }) {
       section.setAttribute("data-no3d", "");
     };
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (net?.saveData || /(^|-)2g|3g/.test(net?.effectiveType ?? "")) return fail();
+    const force = new URLSearchParams(location.search).has("3d"); // ?3d: draw the tower even on a slow connection (for testing)
+    if (!force && (net?.saveData || /(^|-)2g|3g/.test(net?.effectiveType ?? ""))) return fail();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fail();
     const probe = document.createElement("canvas");
     if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return fail();

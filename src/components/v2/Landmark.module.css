@@ -1,0 +1,208 @@
+/* several screens tall: the stage stays put while the camera goes round */
+.section {
+  position: relative;
+  height: 430vh;
+  height: 430svh;
+  background: var(--pearl);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1s var(--ease);
+}
+.wide,
+.tall {
+  object-fit: cover;
+}
+.tall {
+  display: none;
+}
+.tower {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+.tower canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.section[data-ready] .tower {
+  opacity: 1;
+}
+.section[data-ready] .photo {
+  opacity: 0;
+}
+
+/* a thin gold line that fills while the tower loads */
+.loading {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: calc(var(--load, 0) * 100%);
+  background: var(--champagne);
+  transition: width 0.4s var(--ease), opacity 0.6s var(--ease);
+}
+.section[data-ready] .loading {
+  opacity: 0;
+}
+
+/* a soft pearl wash on the left so the panel sits calmly over the sky */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(250, 247, 241, 0.55) 0%, rgba(250, 247, 241, 0) 45%);
+  pointer-events: none;
+}
+
+.reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stops {
+  list-style: none;
+}
+.stop {
+  position: absolute;
+  left: var(--edge);
+  bottom: clamp(72px, 10vh, 120px);
+  width: min(440px, calc(100% - 2 * var(--edge)));
+  padding: clamp(26px, 2.4vw, 38px);
+  background: rgba(250, 247, 241, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--champagne);
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.section[data-step="0"] .stop[data-i="0"],
+.section[data-step="1"] .stop[data-i="1"],
+.section[data-step="2"] .stop[data-i="2"],
+.section[data-step="3"] .stop[data-i="3"],
+.section[data-step="4"] .stop[data-i="4"],
+.section[data-step="5"] .stop[data-i="5"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.15s;
+}
+.title {
+  margin-top: 18px;
+  font-size: clamp(28px, 2.6vw, 44px);
+}
+.text {
+  margin-top: 14px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: 22px;
+}
+
+/* how far round: a hairline with a mark at each stop */
+.track {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 40px;
+  height: 1px;
+  background: rgba(42, 37, 32, 0.18);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  background: var(--antique);
+}
+.track i {
+  position: absolute;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: var(--pearl);
+  border: 1px solid var(--antique);
+  transform: rotate(45deg);
+}
+.note {
+  position: absolute;
+  right: var(--edge);
+  bottom: 54px;
+  font: 500 10.5px / 1 var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--charcoal-soft);
+  background: rgba(250, 247, 241, 0.8);
+  padding: 6px 10px;
+}
+
+/* no 3D: one screen with the still, and every stop listed as a row */
+.section[data-no3d] {
+  height: auto;
+}
+.section[data-no3d] .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 140px var(--edge) 90px;
+}
+.section[data-no3d] .tower,
+.section[data-no3d] .loading,
+.section[data-no3d] .track {
+  display: none;
+}
+.section[data-no3d] .stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.section[data-no3d] .stop {
+  position: static;
+  width: auto;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (max-width: 900px) {
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: block;
+  }
+  .shade {
+    background: linear-gradient(0deg, rgba(250, 247, 241, 0.6) 0%, rgba(250, 247, 241, 0) 45%);
+  }
+  .stop {
+    bottom: 76px;
+  }
+  .note {
+    top: 90px;
+    bottom: auto;
+  }
+  .section[data-no3d] .stops {
+    grid-template-columns: 1fr;
+  }
+}

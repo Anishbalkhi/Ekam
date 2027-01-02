@@ -1,4 +1,4 @@
-import { BRAND, LEADERS, REASONS } from "@/content/site";
+import { BRAND, LEADERS, PROJECTS, REASONS } from "@/content/site";
 
 /*
   The new home page's words and pictures (new design, 2 Jan 2027). Every line
@@ -76,5 +76,29 @@ export const FEELING = {
       image: "/photos/estate-evening.webp",
       alt: "A modern white villa at dusk, its rooms glowing warm behind tall glass.",
     },
+  ],
+};
+
+/*
+  The one 3D moment: Vihighar, the site's own G+14 tower model (three/towerStage.ts). The camera goes once round it
+  as the visitor scrolls; one panel per stop. Facts from the deck (content/site.ts). The building is an illustration.
+*/
+const V = PROJECTS.find((p) => p.slug === "vihighar")!;
+const fact = (label: string) => V.facts.find((f) => f.label === label)?.value ?? "";
+export const LANDMARK = {
+  name: V.name,
+  href: `/projects/${V.slug}`,
+  still: "/photos/tower-still.webp",
+  stillTall: "/photos/tower-still-tall.webp",
+  alt: `Illustration of ${V.name}, a ${fact("Floors")} residential tower with balconies and glass lifts, among trees on a clear morning.`,
+  reader: `An illustrated 3D view of ${V.name}, a ${fact("Floors")} ${V.kind.toLowerCase()} tower in ${V.place} on ${fact("Land")} of land. Scrolling takes the camera round it.`,
+  note: "Illustration. Not the final design.",
+  stops: [
+    { label: "Featured development", title: V.name, text: `${V.kind} · ${V.place}. Scroll to go round the tower.` },
+    { label: V.place, title: V.line, text: "One address, designed to be recognised from every side.", more: true },
+    { label: "Floors", title: fact("Floors"), text: `${V.highlights[0]}: the ground floor and fourteen floors above it.` },
+    { label: "Elevation", title: V.highlights[1], text: "Go round to see the tower from every side." },
+    { label: "Lifts", title: V.highlights[2], text: "Shown here riding up the front of the tower." },
+    { label: "Land", title: fact("Land"), text: "The plot the tower stands on, outlined.", more: true },
   ],
 };
