@@ -124,3 +124,9 @@
     flex: 1 1 220px;
   }
 }
+
+/* while the opening plays over it, the hero waits: its photo and words come in as the opening fades */
+:global(html[data-stage="opening"]) .img,
+:global(html[data-stage="opening"]) .in {
+  animation-play-state: paused;
+}

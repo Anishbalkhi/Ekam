@@ -1,0 +1,401 @@
+/*
+  The opening in pearl and gold (v2/Opening.tsx). Laid out like the hero under it (45/55): the brand, the spoken
+  words and the counter on pearl at the left, the photographs on the right, one by one, settling slowly.
+*/
+.opening {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  overflow: hidden;
+  background: var(--pearl);
+  color: var(--charcoal);
+  font-family: var(--body);
+  transition: opacity 0.9s ease, visibility 0s 0.9s;
+}
+.opening[data-phase="out"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+:global(html[data-stage="revealed"]:not([data-opening])) .opening {
+  display: none;
+}
+
+/* ---------- the photographs, on the right ---------- */
+.shots {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+  background: var(--cream);
+}
+.shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.shot img {
+  object-fit: cover;
+  transform: scale(1.1);
+  filter: sepia(0.08) saturate(1.02);
+}
+.shot[data-on],
+.shot[data-past] {
+  opacity: 1;
+}
+.shot[data-on] {
+  z-index: 1;
+}
+.shot[data-on] img,
+.shot[data-past] img {
+  transform: scale(1);
+  transition: transform 6s var(--ease-out);
+}
+/* a soft shade at the foot so the kind of building reads */
+.shots::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 30%;
+  background: linear-gradient(0deg, rgba(42, 37, 32, 0.45), transparent);
+  pointer-events: none;
+}
+.kind {
+  position: absolute;
+  left: clamp(20px, 3vw, 44px);
+  bottom: clamp(22px, 3.4vh, 38px);
+  z-index: 3;
+  display: grid;
+}
+.kind span {
+  grid-area: 1 / 1;
+  font: 500 11.5px / 1 var(--body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--pearl);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out);
+}
+.kind span[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.illus {
+  position: absolute;
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(22px, 3.4vh, 38px);
+  z-index: 3;
+  font: 500 9.5px / 1 var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(250, 247, 241, 0.75);
+}
+
+/* ---------- the pearl panel, on the left ---------- */
+.brand,
+.words,
+.meta,
+.bar,
+.skip,
+.sound {
+  grid-column: 1;
+  grid-row: 1;
+}
+.brand {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(24px, 4vh, 40px) var(--edge) 0;
+  animation: appear 1s 0.2s var(--ease-out) both;
+}
+.emblem {
+  width: 42px;
+  height: auto;
+}
+.brand > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.brand b {
+  font: 500 17px / 1 var(--brand);
+  letter-spacing: 0.34em;
+}
+.brand i {
+  font: normal 500 9.5px / 1 var(--body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.words {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 0 var(--edge);
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 500 11.5px / 1.4 var(--body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.name::before {
+  content: "";
+  width: 0;
+  height: 1px;
+  background: var(--champagne);
+  transition: width 1s var(--ease-out);
+}
+.name[data-on] {
+  opacity: 1;
+}
+.name[data-on]::before {
+  width: 40px;
+}
+.sub {
+  font: 400 13.5px / 1.4 var(--body);
+  color: var(--charcoal-soft);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.8s ease, transform 0.9s var(--ease-out);
+}
+.sub[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* each spoken group takes the middle in turn */
+.stage {
+  display: grid;
+  width: 100%;
+  margin-top: clamp(22px, 4vh, 44px);
+}
+.group {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  visibility: hidden;
+}
+.group[data-on] {
+  visibility: visible;
+}
+.group[data-past] {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.35s ease, transform 0.5s var(--ease-out), visibility 0s 0.4s;
+}
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+  font: 400 clamp(28px, 3vw, 48px) / 1.14 var(--head);
+  color: var(--charcoal);
+}
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.word > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 0.9s var(--ease-out);
+  transition-delay: calc(0.3s + var(--i) * 70ms); /* after the last group has gone */
+}
+.say[data-on] .word > span {
+  transform: none;
+}
+.key {
+  color: var(--antique);
+}
+.note {
+  margin-top: 16px;
+  font: 500 11.5px / 1.4 var(--body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.note[data-on] {
+  opacity: 1;
+}
+
+/* ---------- the counter and the loading line ---------- */
+.meta {
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0 var(--edge) clamp(26px, 4.4vh, 46px);
+  animation: appear 1s 0.4s var(--ease-out) both;
+  transition: opacity 0.6s ease;
+}
+.meta small {
+  font: 500 10.5px / 1 var(--body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--charcoal-soft);
+}
+.count {
+  font: 400 clamp(40px, 4.4vw, 64px) / 1 var(--head);
+  color: var(--antique);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  align-self: end;
+  height: 1px;
+  margin: 0 var(--edge) clamp(14px, 2.2vh, 22px);
+  background: linear-gradient(var(--antique), var(--antique)) 0 0 / calc(var(--load, 0) * 100%) 100% no-repeat, var(--hairline);
+  transition: opacity 0.6s ease;
+}
+.opening[data-loaded] .meta,
+.opening[data-loaded] .bar {
+  opacity: 0;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- sound and skip ---------- */
+.sound,
+.skip {
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(36px, 5.6vh, 58px) var(--edge);
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  font: 500 11px / 1 var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.sound svg,
+.skip svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.sound svg path:first-child {
+  fill: currentColor;
+  stroke: none;
+}
+.sound {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+/* Skip takes the sound hint's place once everything has loaded */
+.skip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.opening[data-ready][data-phase="gate"] .skip {
+  opacity: 1;
+  pointer-events: auto;
+}
+.opening[data-ready] .sound {
+  display: none;
+}
+.sound:focus-visible,
+.skip:focus-visible {
+  outline: 1px solid var(--antique);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot img,
+  .shot[data-on] img,
+  .shot[data-past] img {
+    transform: none;
+    transition: none;
+  }
+  .word > span {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* phones and narrow screens: the photographs on top, the words below */
+@media (max-width: 900px) {
+  .opening {
+    grid-template-columns: 1fr;
+    grid-template-rows: 42svh 1fr;
+  }
+  .shots {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .brand {
+    grid-row: 1;
+    z-index: 4;
+    color: var(--pearl);
+  }
+  .brand i {
+    color: #e6cfa6;
+  }
+  .shots::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 30%;
+    background: linear-gradient(180deg, rgba(42, 37, 32, 0.45), transparent);
+  }
+  .words,
+  .meta,
+  .bar,
+  .skip,
+  .sound {
+    grid-row: 2;
+  }
+  .words {
+    align-self: start;
+    gap: 10px;
+    padding-top: clamp(20px, 3svh, 32px);
+  }
+  .meta {
+    padding-bottom: clamp(30px, 4.6svh, 40px);
+  }
+  .stage {
+    margin-top: 16px;
+  }
+  .say {
+    font-size: clamp(24px, 6.6vw, 32px);
+  }
+  .count {
+    font-size: 38px;
+  }
+}

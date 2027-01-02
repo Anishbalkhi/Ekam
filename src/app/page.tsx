@@ -6,6 +6,8 @@ import Founders from "@/components/v2/Founders";
 import Hero from "@/components/v2/Hero";
 import Landmark from "@/components/v2/Landmark";
 import Legacy from "@/components/v2/Legacy";
+import Opening from "@/components/v2/Opening";
+import OpeningGate from "@/components/OpeningGate";
 import TopBar from "@/components/v2/TopBar";
 import Values from "@/components/v2/Values";
 import Visit from "@/components/v2/Visit";
@@ -21,6 +23,8 @@ import s from "./home.module.css";
 export default function Home() {
   return (
     <main className={s.page}>
+      <Opening />
+      <OpeningGate />
       <TopBar />
       <Hero id="top" />
       <Founders id="founders" />
