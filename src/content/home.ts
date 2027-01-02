@@ -132,3 +132,15 @@ export const LEGACY = {
   venture: BRAND.venture,
   image: "/photos/about-dusk.webp",
 };
+
+/* Book a visit: the form on cream. The line under the heading is the enquiry section's draft line. */
+export const BOOK = {
+  label: "Book a visit",
+  title: "Come and see",
+  gold: "for yourself",
+  line: "Tell us what you are looking for and the Ekam team will get back to you.",
+  tabs: [
+    { key: "visit", label: "Site visit" },
+    { key: "enquiry", label: "Project enquiry" },
+  ] as const,
+};

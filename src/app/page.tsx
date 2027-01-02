@@ -7,6 +7,7 @@ import Landmark from "@/components/v2/Landmark";
 import Legacy from "@/components/v2/Legacy";
 import TopBar from "@/components/v2/TopBar";
 import Values from "@/components/v2/Values";
+import Visit from "@/components/v2/Visit";
 import s from "./home.module.css";
 
 /*
@@ -27,6 +28,7 @@ export default function Home() {
       <Landmark id="vihighar" />
       <Developments id="developments" />
       <Legacy id="legacy" />
+      <Visit id="contact" />
       <Reveal />
     </main>
   );
