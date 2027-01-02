@@ -25,12 +25,12 @@ export default function Visit({ id }: { id: string }) {
 
   /* read the chosen project from the address and today's date once the page is in the browser */
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
+    const timer = setTimeout(() => {
       const p = new URLSearchParams(window.location.search).get("project");
       if (p && PROJECTS.some((x) => x.slug === p)) setForm((f) => ({ ...f, project: p }));
       setToday(new Date().toISOString().slice(0, 10));
-    });
-    return () => cancelAnimationFrame(frame);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const set = <K extends keyof Enquiry>(k: K, v: Enquiry[K]) => {
